@@ -50,8 +50,8 @@ theorem positive_transversal
         apply Set.eq_empty_iff_forall_notMem.mpr
         intro y hy
         exact h hy.2.2
-      rw [he, mk_empty]
-      exact zero_le _
+      rw [he]
+      simp
   have hback (x : V) : #(back x) ≤ μ :=
     (mk_iUnion_le_mul (B x) (hB x)).trans
       ((mul_le_mul' hI le_rfl).trans (mul_eq_self hμ).le)
