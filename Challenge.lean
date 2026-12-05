@@ -48,11 +48,14 @@ def GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order
 
 end Cardinal
 
+universe v
+
 namespace Erdos1168.erdos_1168.variants
 
 /-- The classical negative partition relation of Erdős, Hajnal and Rado
 under the generalized continuum hypothesis. The ZFC problem remains open. -/
-theorem under_GCH (hGCH : GCH) : ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1)) := by
+theorem under_GCH (hGCH : GCH) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
   sorry
 
 end Erdos1168.erdos_1168.variants
