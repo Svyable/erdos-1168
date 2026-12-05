@@ -2,11 +2,14 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Erdos1168.erdos_1168.variants.under_GCH"
+    "Erdos1168.erdos_1168.variants.under_GCH",
+    "Erdos1168.erdos_1168.variants.under_local_power_eq",
+    "Erdos1168.erdos_1168.variants.under_stick"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",
-    "Cardinal.GCH"
+    "Cardinal.GCH",
+    "Erdos1168.StickAtAlephOmega"
   ],
   "permitted_axioms": [
     "propext",
