@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos1168.erdos_1168.variants.under_GCH"
+  ],
+  "definition_names": [
+    "CardinalCountableColorRamsey",
+    "Cardinal.GCH"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
