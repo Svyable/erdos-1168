@@ -1,0 +1,3 @@
+Erdős 1168 GCH formalization
+
+The definition bodies in Challenge.lean and Erdos1218/FCDefs.lean are from Google DeepMind's Formal Conjectures project, Copyright 2026 The Formal Conjectures Authors, Apache License 2.0. See the pinned sources in formalization.yaml. The standalone proof was extracted from the supplied Svyable research bundle. Prior argument credited to Ian Qvist, PR #3357. The mathematical theorem is by Erdős, Hajnal and Rado (1965). Verification scripts adapted from the Palomar starter via Svyable/erdos-1218-palomar, Apache-2.0.
