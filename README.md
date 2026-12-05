@@ -1,6 +1,6 @@
 # Erdős 1168 — the classical GCH variant
 
-**Candidate Palomar snapshot; standalone verification and provenance review pending.**
+**Expanded research snapshot; independent comparison of the additional variants pending.**
 
 This repository formalizes the known negative pair partition relation
 at ℵ_(ω+1), assuming GCH, from Erdős, Hajnal and Rado (1965).
@@ -18,6 +18,10 @@ Matches [Formal Conjectures at 74e67e9](https://github.com/google-deepmind/forma
 The two referenced definitions are separately compared by Comparator.
 The standalone Solution transports the original universe-zero proof to the universe-polymorphic upstream type; this bridge is independently checked in CI.
 GCH is an explicit hypothesis, not a new axiom.
+
+## Additional conditional results
+
+The local power equality and stick-family hypotheses each suffice for the negative relation. The latter is a specialization of [Garti–Hayut–Shelah, Theorem 3.3](https://arxiv.org/abs/2502.16625). Both proof modules built with standard axioms at `4ea2a0d6a58e9a896a99ececc4e50aa074c3f116`; the expanded Comparator now checks both additional universe-polymorphic statements and the independent stick definition. The previously verified GCH-only snapshot remains `14b3cdc7d803a143e762a5b6d96f5e2f280aff98`. No new mathematics or unconditional solution is claimed.
 
 ## Layout and evidence
 

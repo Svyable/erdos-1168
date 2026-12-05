@@ -1,6 +1,8 @@
 module
 
 public import Erdos1218.EHR1168
+public import Erdos1218.LocalArithmetic
+public import Erdos1218.Stick
 
 /-! # Erdős 1168: proof matching the independently stated Challenge.
 
@@ -47,6 +49,14 @@ theorem ramsey_of_lift {κ : Cardinal.{0}}
     · exact fun eq => had (e.injective eq)
     · exact fun eq => hbd (e.injective eq)
 
+/-- Stick at the singular cardinal aleph omega: a small family of aleph-omega
+subsets of the successor, with a member contained in every full-size subset. -/
+def StickAtAlephOmega : Prop :=
+  ∃ F : Set {S : Set (ℵ_ (ω + 1) : Cardinal.{0}).ord.ToType // #S = ℵ_ ω},
+    #F ≤ #((ℵ_ (ω + 1) : Cardinal.{0}).ord.ToType) ∧
+      ∀ X : Set (ℵ_ (ω + 1) : Cardinal.{0}).ord.ToType,
+        #X = ℵ_ (ω + 1) → ∃ S : F, S.1.1 ⊆ X
+
 namespace erdos_1168.variants
 
 /-- The classical negative partition relation of Erdős, Hajnal and Rado
@@ -62,8 +72,36 @@ theorem under_GCH (hGCH : GCH) :
   rw [← succ_aleph]
   simpa only [Cardinal.lift_succ, Cardinal.lift_aleph, Ordinal.lift_omega0] using hLift
 
+/-- The classical negative partition relation assuming the local power equality. -/
+theorem under_local_power_eq
+    (hpow : (2 : Cardinal.{0}) ^ ℵ_ ω = ℵ_ (ω + 1)) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
+  have h0 : ¬ CardinalCountableColorRamsey (Order.succ (ℵ_ ω : Cardinal.{0})) := by
+    rw [succ_aleph]
+    exact Erdos1218.EHR.not_cardinalCountableColorRamsey_of_power_eq hpow
+  have hLift : ¬ CardinalCountableColorRamsey
+      (Cardinal.lift.{v} (Order.succ (ℵ_ ω : Cardinal.{0}))) :=
+    fun h => h0 (ramsey_of_lift h)
+  rw [← succ_aleph]
+  simpa only [Cardinal.lift_succ, Cardinal.lift_aleph, Ordinal.lift_omega0] using hLift
+
+/-- Garti–Hayut–Shelah, Theorem 3.3, specialized to aleph omega. -/
+theorem under_stick (hstick : StickAtAlephOmega) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
+  have h0 : ¬ CardinalCountableColorRamsey (Order.succ (ℵ_ ω : Cardinal.{0})) := by
+    rw [succ_aleph]
+    exact Erdos1168.Stick.negative_of_stick hstick
+  have hLift : ¬ CardinalCountableColorRamsey
+      (Cardinal.lift.{v} (Order.succ (ℵ_ ω : Cardinal.{0}))) :=
+    fun h => h0 (ramsey_of_lift h)
+  rw [← succ_aleph]
+  simpa only [Cardinal.lift_succ, Cardinal.lift_aleph, Ordinal.lift_omega0] using hLift
+
 end erdos_1168.variants
 
 end Erdos1168
 
 #print axioms Erdos1168.erdos_1168.variants.under_GCH
+
+#print axioms Erdos1168.erdos_1168.variants.under_local_power_eq
+#print axioms Erdos1168.erdos_1168.variants.under_stick
