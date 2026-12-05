@@ -16,6 +16,7 @@ theorem Erdos1168.erdos_1168.variants.under_GCH (hGCH : GCH) :
 
 Matches [Formal Conjectures at 74e67e9](https://github.com/google-deepmind/formal-conjectures/blob/74e67e9e4ae8a0ed75c27b24738b998387477332/FormalConjectures/ErdosProblems/1168.lean).
 The two referenced definitions are separately compared by Comparator.
+The standalone Solution transports the original universe-zero proof to the universe-polymorphic upstream type; this bridge is independently checked in CI.
 GCH is an explicit hypothesis, not a new axiom.
 
 ## Layout and evidence
