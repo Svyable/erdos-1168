@@ -165,7 +165,7 @@ theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
     have hle := Cardinal.mk_le_of_injective hinj
     rwa [hI, mk_ord_toType] at hle
   · rintro ⟨hμκ, hθκ⟩ V W c hW hdis hsmall
-    apply positive_transversal_forward_local μ W c _ hdis
+    refine positive_transversal_forward_local μ W c ?_ hdis ?_
     · intro i
       have hi : #(Set.Iio i) < θ := Erdos1218.EHR.mk_Iio_toType_lt i
       let ν := max (#(Set.Iio i)) μ
