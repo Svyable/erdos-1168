@@ -112,3 +112,12 @@ not covered by E2/E3.
    counting may use V's arithmetic λ^{ℵ_k} = κ.
 2. Independently review E1 steps 3–4 (Easton-lemma bookkeeping for full-support products) and E3's
    dependence on PR #14 §3.
+
+**Update (follow-up).** `IN-EXTENSION-WITNESSES.md` treats Θ_n = ℵ_{ω+2} for all n and leaves
+it undecided. It contains:
+* M0: the model's arithmetic.
+* E2′: every coordinate remainder P_B fails κ-cc.
+* O1–O3: three witness classes ruled out. They are method obstructions only.
+* O4: a reduction to a tree problem at heights ω₂, ω₃, ….
+
+The κ-Knaster preservation core is formalized in `Erdos1218/KnasterPreservation.lean`.
