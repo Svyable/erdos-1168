@@ -29,14 +29,20 @@ jobs:
       - name: Replay transversal sharpness witnesses and audit axioms
         run: |
           set -o pipefail
-          lake env lean -R research -o research/TransversalSharpness.olean research/TransversalSharpness.lean | tee sharpness-audit.txt
-          lake env bash -c 'LEAN_PATH="research:$LEAN_PATH" lean -R research research/CardinalTransversalWitness.lean' | tee -a sharpness-audit.txt
+          lake env lean research/TransversalSharpness.lean | tee sharpness-audit.txt
+          lake env lean research/CardinalTransversalWitness.lean | tee -a sharpness-audit.txt
+          lake env lean Erdos1218/TransversalThreshold.lean | tee -a sharpness-audit.txt
           python3 - <<'PY'
           import pathlib, re
           s = pathlib.Path('sharpness-audit.txt').read_text()
           assert 'sorry' not in s, s
+          expected = {'color_symm', 'no_positive_triangle', 'no_positive_transversal',
+                      'every_finite_prefix', 'block_cardinal', 'backward_cardinal',
+                      'no_cardinal_transversal', 'weakened_block_bound_false', 'countable_transversal_iff'}
+          reported = re.findall(r"'Erdos1168\.TransversalSharpness\.(\w+)' (?:depends on axioms|does not depend on any axioms)", s)
+          assert len(reported) == len(expected) and set(reported) == expected, s
           groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
-          assert len(groups) + s.count('does not depend on any axioms') == 8, s
+          assert len(groups) + s.count('does not depend on any axioms') == 9, s
           for group in groups:
               assert set(x.strip() for x in group.split(',') if x.strip()) <= {'propext', 'Classical.choice', 'Quot.sound'}, group
           PY

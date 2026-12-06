@@ -32,3 +32,21 @@ Configure upstream once: git remote add upstream https://github.com/google-deepm
 - 1218 frontier: formalize the paper-only bounded-common-neighborhood sufficient condition (Theorem A-prime) and its obstruction for usual cofinality lifts; investigate whether a suitable coloring exists at the target cardinal. Any use of square or tree principles must be stated as a hypothesis, not smuggled into GCH. Do not claim independence without appropriate models and consistency-strength analysis.
 
 Keep research, verification and upstream indexing as separate milestones. Pin successful proof revisions; run compatibility checks against latest upstream on a separate branch rather than updating proof dependencies blindly.
+
+## Local threshold registration gate
+
+The exact countable transversal theorem is not an upstream solved Erdős
+variant. Do not attach a Palomar proof link for it to the open 1168 or 1218
+statement. Before submitting the expanded result, verify the exact candidate
+SHA with the default comparator configuration (all four theorems and four
+definitions); inspect the nine named sharpness axiom reports; validate the
+v0.4 metadata and obtain the provenance and responsible-maintainer approval
+required by the registry. The manually dispatched full preflight workflow
+accepts an explicit immutable commit: supply the actual verified SHA rather
+than its historical default. A successful preflight is not registration.
+
+The [Palomar policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md)
+and [submission instructions](https://palomar-registry.org/how-to-submit)
+apply at the time of submission. Check prior work on free-set and transversal
+thresholds; avoid priority claims and determine whether the local result
+belongs in the expanded entry or a separate one before submitting.
