@@ -43,6 +43,50 @@ and full finite successor statement are formalized in
 Erdos1218/FiniteLocalization.lean (CI pending). The theorem should
 have a separate Mathlib-only Challenge before a registry claim.
 
+## 1a. Dual bounding identity and general index ideals
+
+Let B_loc(r_d,μ) be the least cardinal of a family of rows which
+cannot all be eventually captured by one width-μ slalom. Let b(r_j)
+be the least size of a family with no common eventual ordinal upper
+bound in the j-th product. For fixed d>0,
+
+    B_loc(r_d,μ) = min_{1≤j≤d} b(r_j).
+
+Proof of ≤: lift an unbounded family in an intermediate product into
+the top alphabet. A slalom capturing all its lifted rows would,
+by restriction and successor regularity, give one common eventual
+bound in the intermediate product.
+
+Proof of ≥: suppose a family F of rows has size less than all d
+intermediate bounding numbers. By induction on d, choose one common
+eventual strict bound g in the top product. Encode each row using the
+same coordinate injections from g(n) into the lower alphabet, padding
+initial failures individually. The resulting family has size ≤|F|.
+By induction one slalom captures all encoded rows; pull it back to
+capture all original rows. The base d=0 is the full-width slalom.
+
+The two identities can be stated uniformly for any nonempty index set
+I and any proper ideal K on I, with "eventually" meaning outside a
+member of K. The proofs only use closure of K under finite unions
+and regularity of each successor coordinate; the countable length
+and finite-exception ideal are not essential. For the dominating
+identity take a common infinite cardinal bound on the d families;
+finite products of such bounds do not increase it. The bounding
+identity requires no cardinal product calculation. This gives a
+self-contained theorem about relational invariants, independent of
+Erdős 1168. No priority claim; only the countable dominating theorem
+is currently implemented in Lean.
+
+### Why the dual does not solve the open problem
+
+A strong unbounded family of cut-code rows in ∏b_n (no slalom
+captures κ many of them) need not yield a strong chromatic Luzin
+family of shift-graph *vertices* in ∏[θ_n]^2. The cofinality
+reduction maps partitions to cuts they respect, not individual
+graph vertices to cuts with a membership equivalence. Confusing
+the two would reverse the reduction. A direct construction from
+a PCF scale needs additional combinatorial work.
+
 ## 2. Gap-free parameters give no improvement on SCH
 
 Take λ=aleph_omega strong limit, μ_n increasing cofinal in λ,
