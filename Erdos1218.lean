@@ -1,5 +1,6 @@
 module
 
+public import Erdos1218.Caliber
 public import Erdos1218.EHR1168
 public import Erdos1218.LocalArithmetic
 public import Erdos1218.Stick
@@ -7,4 +8,3 @@ public import Erdos1218.TransversalObstruction
 public import Erdos1218.TransversalThreshold
 public import Erdos1218.ScheduledStick
 public import Erdos1218.CoordinateCollision
-public import Erdos1218.Caliber
