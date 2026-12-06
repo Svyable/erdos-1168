@@ -53,14 +53,14 @@ form includes the countable witness. For arbitrary λ initial ordinal,
 a descending ordinal-height counterexample (height μ⁺, positive edge
 from earlier to later iff height decreases) gives the same lower bound;
 any infinite increasing sequence of indices forces infinite descent.
-The collision witness above gives the additional lower bound λ.
+A stronger one-sided star obstruction gives the strict lower bound κ > λ. Take every block to have labels from the set of nonzero indices j < λ. The initial block has one vertex x_j for each later block j. Forbid exactly the pairs between x_j and every vertex in block j. Every backward neighborhood has size at most one: for a later vertex in block j, only x_j is forbidden, and only in the initial block. Yet any transversal selects some x_j in the initial block, and then cannot select anything in block j. The nonzero indices have cardinality λ since λ is infinite. Thus the universal guarantee fails already at κ = λ, including when μ is finite but positive. The Lean candidate `backward_star_obstruction` proves the construction for any distinguished index a, with block cardinality |Ioi a|.
 The existing free-transversal theorem applied with ν=max(μ,λ) gives
 a sufficient bound ν⁺⁺, by taking the union of all backward neighborhoods.
 Thus the candidate research interval is
 
-    max(μ⁺⁺, λ) ≤ T_backward(μ,λ) ≤ (max(μ,λ))⁺⁺.
+    max(μ⁺⁺, λ⁺) ≤ T_backward(μ,λ) ≤ (max(μ,λ))⁺⁺.
 
-No claim that these bounds meet for λ>μ. The direct greedy argument is
+For λ > μ the only two remaining candidates are λ⁺ and λ⁺⁺. No claim that these bounds meet for λ>μ. The direct greedy argument is
 invalid for backward-only bounds: a previously selected vertex may have
 an unbounded forbidden neighborhood in a later block. A reduction that
 simply reverses an infinite well-order also destroys well-foundedness.
