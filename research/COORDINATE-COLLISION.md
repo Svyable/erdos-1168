@@ -80,3 +80,7 @@ Prior-art coverage here is title/abstract and selected search-result review, not
 Complementary work: [PR #9](https://github.com/Svyable/erdos-1168/pull/9) develops the stronger partition-refinement / mixed-cardinal localization calculation, including independent binary cut families. Its paper results and Lean build require their own verification. Treat §2A here as the distinct Knaster/caliber route; do not duplicate the full localization formalization. Shelah's [Sh:620](https://arxiv.org/abs/math/9804156) is important prior art identified in that parallel branch.
 
 Next: independently review §2A and §3–4; formalize shift-cut independence and counting; compare restricted Knaster failure with stick and small-support guessing; build or refute a κ-sized family of ordered two-point-per-level conditions with no κ common extension. Preserve the independent Palomar Challenge targets until additional results pass independent comparison and provenance checks.
+
+## Follow-up: direct signed separation
+
+See [SIGNED-SEPARATION.md](SIGNED-SEPARATION.md) for the direct two-direction cross-collision proof, the arbitrary-base reduction, and an exact nested nowhere-dense-cover characterization. The direct transfer removes the thinning assumptions in §2A when only the negative partition relation is sought; small-alphabet shift representation remains a separate claim.
