@@ -48,7 +48,8 @@ variable [LinearOrder V]
 
 def directed (a b : V → ℕ → Option X) (i j : ℕ) : Sym2 V → Prop :=
   Sym2.lift ⟨fun x y => Cross a b i j (min x y) (max x y), fun x y => by
-    rw [min_comm x y, max_comm x y]⟩
+    change Cross a b i j (min x y) (max x y) = Cross a b i j (min y x) (max y x)
+    simp only [min_comm x y, max_comm x y]⟩
 
 theorem directed_mk (a b : V → ℕ → Option X) (i j : ℕ) {x y : V}
     (hxy : x < y) : directed a b i j s(x, y) ↔ Cross a b i j x y := by
