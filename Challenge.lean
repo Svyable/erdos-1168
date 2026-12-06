@@ -183,3 +183,47 @@ theorem finite_successor_iff (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u})
   sorry
 
 end Erdos1168.FiniteLocalization
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- For an initial-ordinal family of exactly `λ` disjoint blocks, each
+of size at least `κ`, require zero-neighborhoods into later blocks
+to have size at most `μ`. If `twoSided` is true also require the
+backward bounds. -/
+def ForwardTransversalProperty (μ λ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : λ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : λ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- The binary restriction of the forward transversal property, with
+the same forbidden color zero. -/
+def BinaryForwardTransversalProperty (μ λ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : λ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ p, c p ≤ 1) →
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : λ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- The exact threshold with forward bounds, with or without additional
+backward bounds, is `max μ⁺ λ` for infinite `μ, λ`. -/
+theorem forward_transversal_iff (μ λ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+    (hλ : ℵ₀ ≤ λ) (twoSided : Bool) :
+    ForwardTransversalProperty μ λ κ twoSided ↔ μ < κ ∧ λ ≤ κ := by
+  sorry
+
+/-- Every local positive-transversal question reduces to two colors
+without changing the zero-neighborhoods. -/
+theorem forward_binary_iff (μ λ κ : Cardinal.{0}) (twoSided : Bool) :
+    ForwardTransversalProperty μ λ κ twoSided ↔
+      BinaryForwardTransversalProperty μ λ κ twoSided := by
+  sorry
+
+end Erdos1168.TransversalSharpness
