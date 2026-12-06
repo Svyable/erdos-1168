@@ -64,7 +64,9 @@ extending every partial map of size ≤ ν. Each condition has size ≤ ν. Pige
 2^{ℵ_m} > λ and ν = ℵ_{m-1}. Then for every regular μ ≤ ℵ_m and every Θ,
 V^{Add(μ,Θ)} ⊨ N(ℵ_{ω+1}).
 
-*Proof.* Lemma K applies. A κ-Knaster forcing preserves a ground witness (PR #19 §2, PR #14 §4.4,
+Here κ is the ground ℵ_{ω+1}; it remains ℵ_{ω+1} in the extension.
+
+*Proof.* Lemma K applies (Lean: `Erdos1168.EngelkingKarlowicz.knaster_of_card`). A κ-Knaster forcing preserves a ground witness (PR #19 §2, PR #14 §4.4,
 audited in PR19-LAMPORT-AUDIT.md T2c). The forcing is κ-cc, so κ stays a cardinal. It may collapse
 2^{<μ} to μ, finitely many alephs below λ, but ℵ_ω stays ℵ_ω and κ stays its successor. ∎
 
@@ -85,8 +87,8 @@ Add(ℵ_{k_1},Θ_1) × ⋯ × Add(ℵ_{k_r},Θ_r) with 1 ≤ k_1 < ⋯ < k_r < �
 if cf Θ_r ≤ λ or Θ_r ≤ κ, after the usual count). Each later factor Add(ℵ_k,Θ) is computed the same
 in the intermediate model, because the earlier factors are ℵ_{k+1}-closed. At that point the least m
 with 2^{ℵ_m} > λ (if any) is at least k, so B1 applies with μ = ℵ_k. If no 2^{ℵ_m} exceeds λ yet, the
-intermediate model is in Z2 (it satisfies GCH at λ), and the next factor either keeps 2^λ = κ or
-creates the failure point at k itself; in the latter case use B2's factoring argument over that
+intermediate model is in Z2 (it satisfies GCH at λ), and the next factor either keeps 2^λ = κ
+(Θ_k < λ, or λ ≤ Θ_k ≤ κ, which gives 2^{ℵ_k} = 2^λ = κ) or creates the failure point at k itself (Θ_k > κ); in the latter case use B2's factoring argument over that
 intermediate model, which satisfies 2^λ = κ and GCH below ℵ_k (all that argument uses). Adding Add(ω,Θ) at any stage preserves N
 (σ-centered, so σ-3-linked, so κ-Knaster). ∎
 
@@ -135,7 +137,10 @@ No known consistency result yields a model of the positive relation ℵ_{ω+1} �
    the simplest R_nsl model not covered by B3. Either a witness survives (look for a κ-Knaster
    factorization along a pcf scale), or this is the first candidate model for the positive relation.
 2. In R_sl, test whether GHS (C) or W(λ) holds in the Gitik–Shelah V₁ model.
-3. Formalize Lemma K (Engelking–Karłowicz) in Lean. It is purely combinatorial.
+3. Done: Lemma K is in `Erdos1218/EngelkingKarlowicz.lean`. The full-support Easton product is analysed in
+   [EASTON-FULL-PRODUCT.md](EASTON-FULL-PRODUCT.md): its closest variant (finitely many big blocks) is settled
+   by Theorem E1, and the obstruction for infinitely many big blocks is isolated. The adversarial pass is in
+   [REDTEAM-OBSERVATION-B.md](REDTEAM-OBSERVATION-B.md).
 
 ## Sources checked for this note
 
