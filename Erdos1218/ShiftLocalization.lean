@@ -106,7 +106,7 @@ theorem proper_iff_endpoint_labels (A : Set (V × V)) (hC : ℵ₀ ≤ #C) :
     have hmk : #(C × Bool) ≤ #C := by
       rw [mk_prod, mk_bool]
       exact (mul_le_mul' le_rfl (show (2 : Cardinal.{u}) ≤ #C from
-        (natCast_lt_aleph0 2).le.trans hC)).trans (mul_eq_self hC).le
+        (show (2 : Cardinal.{u}) < ℵ₀ from by exact_mod_cast (natCast_lt_aleph0 (n := 2))).le.trans hC)).trans (mul_eq_self hC).le
     obtain ⟨emb⟩ := (Cardinal.le_def _ _).mp hmk
     exact ⟨emb ∘ f, fun e g hj he => hf e g hj (emb.injective he)⟩
 
