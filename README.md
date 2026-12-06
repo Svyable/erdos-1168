@@ -51,7 +51,7 @@ The threshold candidate requires fresh CI and registry preflight.
 - comparator.json: exact declaration and definition names, standard three axioms.
 - formalization.yaml: source, authorship, scope, automation, and limitations.
 
-The supplied archive reports a successful Lean 4.35.0-rc2 build and standard axioms for its proof. That is evidence for the original project, not fresh verification of this snapshot. Two deprecated tactic-name warnings occur in the original proof. They are not changed in this extraction. Challenge intentionally contains a statement-only sorry; Solution must not depend on sorryAx or any custom axiom.
+The supplied archive reports a successful Lean 4.35.0-rc2 build and standard axioms for its proof. Separately, the eight local sharpness declarations and existing Comparator targets passed CI at `b860f441cc42ca6ec8dc54164538dd6d09085c04`; that evidence does not certify the new threshold candidate. Two deprecated tactic-name warnings occur in the original proof. They are not changed in this extraction. Challenge intentionally contains a statement-only sorry; Solution must not depend on sorryAx or any custom axiom.
 
 ## Reproduce
 

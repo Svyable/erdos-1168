@@ -46,7 +46,7 @@ sources:
     id: "https://github.com/Svyable/erdos-1168/pull/5"
     type: "web page"
     location: "https://github.com/Svyable/erdos-1168/pull/5"
-    relationship: "builds-on"
+    relationship: "background"
     note: "AI-assisted explicit ordinal counterexample, combined here with the existing free-transversal sufficiency theorem. No mathematical priority claim."
     author_endorsement: "n/a"
   - title: "Erdős Problem #1168"
@@ -103,7 +103,9 @@ automation:
       prompting_notes: "n/a"
   spend_usd: "not tracked"
   notes: >-
-    The mathematical result is classical. No priority claim is made.
+    The conditional partition relations are classical or source-based. The local
+    threshold is derived from the stated sufficient condition and the explicit
+    ordinal witness; its mathematical priority has not been established.
     The supplied source is preserved byte for byte. Standalone mechanical
     verification and human source review must be completed before submission.
 
@@ -111,7 +113,7 @@ fidelity:
   divergences: >-
     Same definition bodies and theorem type as upstream at the pinned commit.
     Each conditional variant uses its stated hypothesis; Comparator compares
-    the three predicates and each theorem. The stick theorem specializes the
+    the four named definitions and each theorem. The stick theorem specializes the
     general singular-cardinal statement to aleph omega; it is not a proof
     of the paper's full general theorem. The threshold is a local theorem
     for countably indexed blocks in universe zero, not an upstream Erdős
@@ -124,7 +126,7 @@ review:
   notes: "No external review asserted. Human maintainer and provenance review and standalone CI remain pending."
 
 alignment:
-  namespace: "Erdos1168.erdos_1168.variants"
+  namespace: "Erdos1168"
   statements:
     - source: "Erdős–Hajnal–Rado (1965); Formal Conjectures 1168 GCH variant"
       lean: "Erdos1168.erdos_1168.variants.under_GCH"
