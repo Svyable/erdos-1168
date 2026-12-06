@@ -162,7 +162,7 @@ theorem simultaneous_extension {I J V : Type u} {μ : Cardinal.{u}}
     exact ⟨⟨B, hB⟩, hh⟩
   choose f hf using hex
   let fiber (b : F) : Set V := {v | f v = b}
-  have hu : (⋃ b, fiber b) = univ := by ext v; simp [fiber]
+  have hu : (⋃ b, fiber b) = Set.univ := by ext v; simp [fiber]
   have hlarge : ∃ b, μ < #(fiber b) := by
     by_contra! h
     have hle := Erdos1218.EHR.mk_iUnion_le_mul fiber h
