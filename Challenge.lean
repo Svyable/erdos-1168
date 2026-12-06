@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.SetTheory.Cardinal.Aleph
+public import Mathlib.SetTheory.Cardinal.Arithmetic
 public import Mathlib.Data.Sym.Sym2
 
 /-!
@@ -82,3 +83,30 @@ theorem under_stick (hstick : StickAtAlephOmega) :
 end erdos_1168.variants
 
 end Erdos1168
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Set
+
+/-- Universal countable-block positive-transversal property at lower bound `κ`.
+The blocks are pairwise disjoint; zero-neighborhoods are bounded by `μ`
+only in the backward direction. There is no restriction on positive colors. -/
+def CountableTransversalProperty (μ κ : Cardinal.{0}) : Prop :=
+  ∀ (V : Type) (W : ℕ → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : ℕ → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- For every infinite cardinal `μ`, the universal countable-block
+positive-transversal property holds exactly when the common lower bound
+on block size strictly exceeds `μ⁺`. In particular the least sufficient
+lower bound is `μ⁺⁺`. This is a local ZFC threshold, not a solution of
+Erdős 1168 or 1218. -/
+theorem countable_transversal_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) :
+    CountableTransversalProperty μ κ ↔ Order.succ μ < κ := by
+  sorry
+
+end Erdos1168.TransversalSharpness

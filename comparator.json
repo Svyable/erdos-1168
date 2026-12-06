@@ -4,12 +4,14 @@
   "theorem_names": [
     "Erdos1168.erdos_1168.variants.under_GCH",
     "Erdos1168.erdos_1168.variants.under_local_power_eq",
-    "Erdos1168.erdos_1168.variants.under_stick"
+    "Erdos1168.erdos_1168.variants.under_stick",
+    "Erdos1168.TransversalSharpness.countable_transversal_iff"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",
     "Cardinal.GCH",
-    "Erdos1168.StickAtAlephOmega"
+    "Erdos1168.StickAtAlephOmega",
+    "Erdos1168.TransversalSharpness.CountableTransversalProperty"
   ],
   "permitted_axioms": [
     "propext",

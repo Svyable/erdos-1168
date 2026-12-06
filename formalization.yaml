@@ -2,14 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem 1168: negative partition relations under cardinal arithmetic and stick"
+  name: "Erdős Problem 1168: conditional negative partition relations and exact countable transversal threshold"
   description: >-
     Source-based Lean formalization of the classical negative pair partition
     relation at aleph_(omega+1) under GCH. The proof constructs small free
     transversals and a countable coloring by transfinite recursion. This is
     the solved GCH variant of Erdős Problem 1168, the classical local power
     equality variant, and the stick-based conditional result of Garti, Hayut
-    and Shelah (Theorem 3.3, specialized to aleph omega). The ZFC problem is open.
+    and Shelah (Theorem 3.3, specialized to aleph omega). Also isolates the exact
+    local ZFC threshold for countable backward-zero transversals: a uniform
+    lower block-size bound κ suffices for all such families exactly when
+    κ > μ⁺, for infinite μ and backward neighborhood bound μ. The unconditional
+    Erdős 1168 problem remains open.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -37,6 +41,14 @@ sources:
     relationship: "formalizes"
     note: "Theorem 3.3 specialized to aleph omega; Definition 3.1 and proof, Sh:1249 version 2025-02-23, pp. 19–20."
     author_endorsement: "not-contacted"
+  - title: "Countable backward-zero transversal sharpness construction"
+    authors: ["Svyable contributors"]
+    id: "https://github.com/Svyable/erdos-1168/pull/5"
+    type: "web page"
+    location: "https://github.com/Svyable/erdos-1168/pull/5"
+    relationship: "builds-on"
+    note: "AI-assisted explicit ordinal counterexample, combined here with the existing free-transversal sufficiency theorem. No mathematical priority claim."
+    author_endorsement: "n/a"
   - title: "Erdős Problem #1168"
     contributors:
       - name: "Thomas Bloom"
@@ -68,7 +80,10 @@ status:
     The GCH proof passed Lean, Comparator, NanoDa, and con-ron at commit
     14b3cdc7d803a143e762a5b6d96f5e2f280aff98. The local and stick proof modules
     built with the three standard axioms at 4ea2a0d6a58e9a896a99ececc4e50aa074c3f116.
-    Expanded statement comparison is a separate verification gate.
+    The countable sharpness witness passed Lean and standard-axiom checks at
+    b860f441cc42ca6ec8dc54164538dd6d09085c04. The exact threshold combines
+    this witness with the sufficiency theorem; expanded independent comparison
+    of the candidate revision is a separate verification gate.
     No resolution of the unconditional problem or of the corrected triple
     relation of Erdős 1218 is claimed.
   sorry_count: 0
@@ -98,7 +113,10 @@ fidelity:
     Each conditional variant uses its stated hypothesis; Comparator compares
     the three predicates and each theorem. The stick theorem specializes the
     general singular-cardinal statement to aleph omega; it is not a proof
-    of the paper's full general theorem.
+    of the paper's full general theorem. The threshold is a local theorem
+    for countably indexed blocks in universe zero, not an upstream Erdős
+    statement; its independent Challenge explicitly quantifies over all
+    vertex types in that universe and imposes no triangle-free hypothesis.
 
 review:
   status: "self-assessed"
@@ -124,6 +142,12 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Aleph-omega specialization; explicit stick hypothesis."
+
+    - source: "Existing positive_transversal theorem and PR #5 ordinal counterexample"
+      lean: "Erdos1168.TransversalSharpness.countable_transversal_iff"
+      module: "Challenge"
+      status: "in-progress"
+      note: "Exact lower-bound threshold; independent comparison pending at candidate revision; no priority claim."
 
 acknowledgements: >-
   Erdős, Hajnal and Rado for the mathematics; Ian Qvist for the prior Lean

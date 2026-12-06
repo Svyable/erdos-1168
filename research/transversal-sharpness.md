@@ -24,15 +24,43 @@ backward-only neighborhoods and triangle-free positive colors. It also refutes u
 the weaker bound in the contradiction lemma when every injective sequence has a zero
 edge. The hand proof above specializes the order to κ; the companion Lean file checks
 the color rule, finite prefixes and impossibility of infinite descent for any
-well-founded height order. [The cardinal witness](CardinalTransversalWitness.lean) also checks the exact block sizes, the bound on each backward neighborhood, disjointness, and failure using the same `Sym2` colors as the original theorem. Its declarations use only the standard Lean axioms.
+well-founded height order. [The cardinal witness](../Erdos1218/CardinalTransversalWitness.lean) also checks the exact block sizes, the bound on each backward neighborhood, disjointness, and failure using the same `Sym2` colors as the original theorem. Its declarations use only the standard Lean axioms.
 
-Replay (Lean 4.35.0-rc2, no mathlib cache required):
+Replay (Lean 4.35.0-rc2):
 
-    lake exe cache get Mathlib.SetTheory.Cardinal.Arithmetic Mathlib.Data.Sym.Sym2
-    lake env lean -R research -o research/TransversalSharpness.olean research/TransversalSharpness.lean
-    lake env bash -c 'LEAN_PATH="research:$LEAN_PATH" lean -R research research/CardinalTransversalWitness.lean'
+    lake exe cache get
+    lake build
+    lake env lean research/TransversalSharpness.lean
+    lake env lean research/CardinalTransversalWitness.lean
+    lake env lean Erdos1218/TransversalThreshold.lean
+    bash scripts/verify-comparator.sh
 
 For DeepMind: this is a useful regression alongside the local zero-neighborhood lemma,
 not a reason to change the upstream 1168 status or to submit a standalone priority
 claim. The separate positive target remains the conditional stick theorem of
 [Garti–Hayut–Shelah, Theorem 3.3](https://arxiv.org/abs/2502.16625).
+
+## Exact uniform lower-bound threshold
+
+Define P(μ,κ) to say that **every** countable family of pairwise disjoint blocks
+with sizes at least κ, equipped with a natural-number Sym2 coloring and at most
+μ backward zero-neighbors per earlier block, admits an injective positive
+transversal. Vertex types range over universe zero. For infinite μ:
+
+    P(μ,κ) ↔ μ⁺ < κ.
+
+If μ⁺ < κ, the existing positive_transversal theorem applies. Conversely,
+if κ ≤ μ⁺, the blocks above have size μ⁺ and satisfy the lower bound κ,
+but any positive transversal would give an impossible descending ordinal
+sequence. This proves sharpness for *all* smaller lower bounds, not just the
+equality case. Equivalently the least sufficient lower bound is μ⁺⁺.
+No assumptions on positive colors are needed for sufficiency; the explicit
+counterexample also has triangle-free individual positive color classes,
+as explained above. The independent Comparator target is the exact P iff
+statement, not the triangle-free strengthening or a claim about novelty.
+
+The original research witnesses are now library modules, with the original
+research paths retained as audit entry points. The new theorem and predicate
+have independent definitions in Challenge and are selected for comparison.
+Candidate verification and provenance/authorization checks remain necessary
+before any registry submission. No new statement about 1168 or 1218 follows.
