@@ -1,6 +1,6 @@
 # Weaker hypotheses for Erdős 1168 — research ledger, 2026-12-06
 
-Status: conditional paper arguments and a candidate Lean implementation; not a ZFC solution, not a priority claim. The exact registry snapshot and its Challenge are unchanged.
+Status: conditional paper arguments and a Lean-checked scheduled guessing implementation; not a ZFC solution, not a priority claim. The independent Challenge and Comparator targets are unchanged.
 
 Let lambda = aleph_omega and kappa = lambda^+. Write N(kappa) for kappa ↛ (kappa,(3)_omega)^2, where color zero is forbidden on a kappa-sized homogeneous set and each positive color is triangle-free.
 
@@ -14,7 +14,7 @@ Let lambda = aleph_omega and kappa = lambda^+. Write N(kappa) for kappa ↛ (kap
 * [Komjáth's survey, 2025](https://www.cambridge.org/core/journals/bulletin-of-symbolic-logic/article/abs/erdoshajnal-problem-list/9FBE6099BE9441516445D0B95F4B1208); full text unavailable in this review. [Qvist Lean GCH proof](https://github.com/lefttosolve2/open-math-agents/pull/3357), merged Nov 27, 2026. Earlier formalization priority for GCH already lost.
 * Searches for singular-cardinal stick weakenings, chromatic slaloms, tree-Luzin negative partitions, and citations of 2502.16625 did not locate the exact scheduled guessing or tree-slalom criteria below. A search miss is not priority evidence. No exhaustive MathSciNet/Zentralblatt or historical monograph review performed.
 
-## 2. Scheduled small guessing (paper proof and Lean candidate)
+## 2. Scheduled small guessing (paper proof and Lean implementation)
 
 Choose families G(beta,n) of subsets of beta, for beta<kappa, n<omega, satisfying
 
@@ -30,7 +30,7 @@ Full-sized stick implies this criterion: enumerate a stick family by kappa; at b
 
 Smaller requirements are genuinely allowed in the data: replace any individual set in a given bucket by a subset of size aleph_(n+2). This maintains its size bound and all existing successful containment guesses. Thus if ordinary stick holds, there is a covering schedule ALL of whose sets have strictly smaller size than lambda. This does not imply ordinary smaller stick alone yields a schedule; it retains the multiplicity requirement.
 
-Lean: Erdos1218/ScheduledStick.lean isolates this theorem and the implication from full stick. CI pending. No new Challenge target.
+Lean: Erdos1218/ScheduledStick.lean isolates this theorem and the implication from full stick. The schedule construction, implication from full stick, and trimming declarations passed the [PR #7 Lean and axiom audit](https://github.com/Svyable/erdos-1168/actions/runs/47695522706) at `73d22baa76fe5cc7767588b306b1e737816c6f4c`, with only `propext`, `Classical.choice`, and `Quot.sound`. Existing Comparator targets also passed; the new schedule declarations are not independent Comparator targets. No new Challenge target.
 
 ## 3. Necessary obstruction: uniform small budgets cannot work
 
@@ -70,9 +70,13 @@ All slaloms can be coded by subsets of a set of size lambda (countably many leve
 
 For any regular infinite coordinate cardinal, any triangle-free graph on that many vertices has an independent subset of full size by Erdős–Dushnik–Miller, hence an unbounded subset in an initial ordinal labeling. If an ordinal scale exists in the product, coordinatewise increasing cofinal enumerations into these independent sets map it to another increasing cofinal scale with all global first-difference edges zero. This does not show no useful scale can exist; it shows that mere tcf/scalehood of the chosen rows cannot guarantee the desired first-difference witness.
 
-## 5. Next gates
+## 5. Additional research record
 
-- Kernel-check the schedule construction; prove the small-set trimming statement and the necessary degree obstruction as independent Lean declarations.
+The [PR #7 discussion](https://github.com/Svyable/erdos-1168/pull/7#issuecomment-7464017824) records three further paper-level observations: classical shift graphs as local input (including smaller induced-subgraph colorability), strict weakening of the filter-tail condition **for fixed row data**, not separation of existential principles, and reduction of tree slaloms to coordinatewise chromatic slaloms when the prefix cardinal fits the local budget. The remaining cofinality upper bound under SCH failure is unproved. See the linked discussion for arguments and references; no new Lean declarations or priority are asserted for these observations.
+
+## 6. Next gates
+
+- Schedule construction and small-set trimming are kernel-checked at the cited revision. Formalize the necessary degree obstruction as an independent Lean declaration.
 - Formalize the abstract tree-slalom diagonal lemma separately from any cardinal cofinality assumption; keep the construction of shift graphs explicit and audit existing Mathlib graph lemmas.
 - Seek actual cofinality bounds for this ideal under SCH failure or an explicit construction of a suitable tree-Luzin family; compare slalom localization and generalized Lusin literature before claiming priority.
 - Search for consistency/separation of scheduled guessing from full stick, especially small-stick or covering-matrix principles with local multiplicity control.
