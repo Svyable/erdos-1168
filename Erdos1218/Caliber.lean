@@ -19,29 +19,29 @@ universe u
 
 namespace Erdos1168.Caliber
 
-abbrev Code (J : Type u) :=
-  ((J × J) → Set J) × Set J × (J → Set (J × J))
+abbrev Code (J K : Type u) :=
+  ((J × J) → K) × Set J × (J → Set (J × J))
 
-def trace {I J : Type u} (label : I → Set (Set J)) (test : J × J → Set J)
+def trace {I J K : Type u} (label : I → Set K) (test : J × J → K)
     (x : I) : Set (J × J) := {k | test k ∈ label x}
 
-def decode {I J : Type u} (label : I → Set (Set J)) (c : Code J) : Set I :=
+def decode {I J K : Type u} (label : I → Set K) (c : Code J K) : Set I :=
   {x | ∃ j ∈ c.2.1, trace label c.1 x = c.2.2 j}
 
 /-- Every assignment on at most `#J` points agrees with one decoded set. -/
-theorem exists_code {I J : Type u} (label : I ↪ Set (Set J))
+theorem exists_code {I J K : Type u} [Nonempty K] (label : I ↪ Set K)
     (D A : Set I) (hD : #D ≤ #J) :
-    ∃ c : Code J, ∀ x ∈ D, x ∈ decode label c ↔ x ∈ A := by
+    ∃ c : Code J K, ∀ x ∈ D, x ∈ decode label c ↔ x ∈ A := by
   classical
   by_cases hd : Nonempty D
   · letI : Nonempty D := hd
     obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hD
     let g : J → D := Function.invFun e
     have hg (a : D) : g (e a) = a := Function.leftInverse_invFun e.injective a
-    have sep (k : J × J) : ∃ t : Set J, g k.1 ≠ g k.2 →
+    have sep (k : J × J) : ∃ t : K, g k.1 ≠ g k.2 →
         ¬ (t ∈ label (g k.1).1 ↔ t ∈ label (g k.2).1) := by
       by_cases he : g k.1 = g k.2
-      · exact ⟨∅, fun hn => (hn he).elim⟩
+      · exact ⟨Classical.choice (inferInstance : Nonempty K), fun hn => (hn he).elim⟩
       · by_contra hn
         apply he
         apply Subtype.ext
@@ -68,24 +68,71 @@ theorem exists_code {I J : Type u} (label : I ↪ Set (Set J))
       simpa only [he] using hj
     · intro ha
       exact ⟨e a, by simpa only [hg] using ha, by rw [hg]⟩
-  · exact ⟨(fun _ => ∅, ∅, fun _ => ∅), fun x hx => (hd ⟨⟨x, hx⟩⟩).elim⟩
+  · exact ⟨(fun _ => Classical.choice (inferInstance : Nonempty K), ∅, fun _ => ∅), fun x hx => (hd ⟨⟨x, hx⟩⟩).elim⟩
 
-theorem mk_code (J : Type u) (h : ℵ₀ ≤ #J) : #(Code J) = 2 ^ #J := by
+/-- Size of the index set for tests and positive traces. -/
+theorem mk_code (J K : Type u) (h : ℵ₀ ≤ #J) :
+    #(Code J K) = (#K ^ #J) * (2 ^ #J) := by
   have hbig : ℵ₀ ≤ 2 ^ #J := h.trans (Cardinal.cantor _).le
   simp [Code, mk_prod, mk_arrow, mk_set, ← power_mul, mul_eq_self h, mul_eq_self hbig]
 
-/-- A single family of at most `2 ^ #J` total assignments serves all
-supports and all sign patterns on an alphabet of size at most `2 ^ (2 ^ #J)`. -/
-theorem universal_extensions {I J : Type u} (hJ : ℵ₀ ≤ #J)
-    (hI : #I ≤ 2 ^ (2 ^ #J)) :
-    ∃ family : Set (Set I), #family ≤ 2 ^ #J ∧
-      ∀ (D A : Set I), #D ≤ #J → ∃ B ∈ family, ∀ x ∈ D, x ∈ B ↔ x ∈ A := by
-  classical
-  obtain ⟨label⟩ := (Cardinal.le_def I (Set (Set J))).mp (by simpa only [mk_set] using hI)
-  refine ⟨range (decode label), mk_range_le.trans (mk_code J hJ).le, ?_⟩
+/-- Each partial binary assignment is represented by a support and a
+positive set. A family is universal if one of its members agrees on
+the entire support of each such assignment. -/
+def Universal {I : Type u} (ν : Cardinal.{u}) (F : Set (Set I)) : Prop :=
+  ∀ (D A : Set I), #D ≤ ν → ∃ B ∈ F, ∀ x ∈ D, x ∈ B ↔ x ∈ A
+
+theorem extensions_of_labels {I J K : Type u} [Nonempty K] (hJ : ℵ₀ ≤ #J)
+    (label : I ↪ Set K) :
+    ∃ F : Set (Set I), #F ≤ (#K ^ #J) * (2 ^ #J) ∧ Universal (#J) F := by
+  refine ⟨range (decode (J := J) label), mk_range_le.trans (mk_code J K hJ).le, ?_⟩
   intro D A hD
   obtain ⟨c, hc⟩ := exists_code label D A hD
   exact ⟨_, mem_range_self c, hc⟩
+
+/-- Already the two-point assignments force an injection of the alphabet
+into the power set of any universal family. -/
+theorem alphabet_bound {I : Type u} {ν : Cardinal.{u}} (hν : ℵ₀ ≤ ν)
+    {F : Set (Set I)} (hF : Universal ν F) : #I ≤ 2 ^ #F := by
+  let signature (x : I) : Set F := {B | x ∈ B.1}
+  have hinj : Function.Injective signature := by
+    classical
+    intro a b he
+    by_contra hne
+    let D : Set I := {a, b}
+    have hf : D.Finite := by dsimp [D]; simp
+    letI : Fintype D := hf.fintype
+    have hD : #D ≤ ν := (Cardinal.lt_aleph0_of_finite D).le.trans hν
+    obtain ⟨B, hb, hh⟩ := hF D {a} hD
+    have haB : a ∈ B := (hh a (by simp [D])).2 (by simp)
+    have hbB : b ∈ B := (Set.ext_iff.mp he (⟨B, hb⟩ : F)).mp haB
+    exact hne ((Set.mem_singleton_iff.mp ((hh b (by simp [D])).1 hbB)).symm)
+  simpa only [mk_set] using (mk_le_of_injective hinj)
+
+/-- Exact criterion at any infinite budget closed under support-sized
+powers. The forward direction needs only two-point tests. -/
+theorem universal_iff {I J K : Type u} [Nonempty K] (hJ : ℵ₀ ≤ #J)
+    (hbits : 2 ^ #J ≤ #K) (hclosed : #K ^ #J = #K) :
+    (∃ F : Set (Set I), #F ≤ #K ∧ Universal (#J) F) ↔ #I ≤ 2 ^ #K := by
+  constructor
+  · rintro ⟨F, hF, hall⟩
+    refine (alphabet_bound hJ hall).trans ?_
+    gcongr
+  · intro hI
+    obtain ⟨label⟩ := (Cardinal.le_def I (Set K)).mp (by simpa only [mk_set] using hI)
+    obtain ⟨F, hF, hall⟩ := extensions_of_labels hJ label
+    have hk : ℵ₀ ≤ #K := hJ.trans ((Cardinal.cantor _).le.trans hbits)
+    rw [hclosed] at hF
+    exact ⟨F, hF.trans ((mul_le_mul' le_rfl hbits).trans (mul_eq_self hk).le), hall⟩
+
+/-- The double-power bound supplies a closed budget at every infinite support size. -/
+theorem universal_extensions {I J : Type u} (hJ : ℵ₀ ≤ #J)
+    (hI : #I ≤ 2 ^ (2 ^ #J)) :
+    ∃ F : Set (Set I), #F ≤ 2 ^ #J ∧ Universal (#J) F := by
+  have hb : 2 ^ #J ≤ #(Set J) := by rw [mk_set]
+  have hc : #(Set J) ^ #J = #(Set J) := by rw [mk_set, ← power_mul, mul_eq_self hJ]
+  simpa only [mk_set] using
+    ((universal_iff (I := I) (K := Set J) hJ hb hc).2 (by simpa only [mk_set] using hI))
 
 /-- At any infinite successor, a single total binary assignment extends
 a full-sized subfamily whenever the double-power coding bounds hold. -/
@@ -120,5 +167,6 @@ theorem simultaneous_extension {I J V : Type u} {μ : Cardinal.{u}}
 
 end Erdos1168.Caliber
 
+#print axioms Erdos1168.Caliber.universal_iff
 #print axioms Erdos1168.Caliber.universal_extensions
 #print axioms Erdos1168.Caliber.simultaneous_extension
