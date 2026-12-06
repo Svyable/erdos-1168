@@ -104,7 +104,7 @@ theorem proper_iff_endpoint_labels (A : Set (V × V)) (hC : ℵ₀ ≤ #C) :
   · rintro ⟨L, hL⟩
     obtain ⟨f, hf⟩ := proper_of_labels A L (fun e => hL e.2)
     have hmk : #(C × Bool) ≤ #C := by
-      simp only [mk_prod, lift_id, mk_bool]
+      simp only [mk_prod, mk_bool, Cardinal.lift_id, Cardinal.lift_umax]
       exact (mul_le_mul' le_rfl (show (2 : Cardinal.{u}) ≤ #C from
         (show (2 : Cardinal.{u}) < ℵ₀ from by exact_mod_cast (natCast_lt_aleph0 (n := 2))).le.trans hC)).trans (mul_eq_self hC).le
     obtain ⟨emb⟩ := (Cardinal.le_def _ _).mp hmk

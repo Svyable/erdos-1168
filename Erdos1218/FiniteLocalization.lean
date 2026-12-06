@@ -81,7 +81,7 @@ theorem compose_loc {X Y : ℕ → Type u} {A : Type u}
   let G (p : A × D) (n : ℕ) : Set (X n) :=
     {x | ∃ hx : x ∈ B p.1 n, e p.1 n ⟨x, hx⟩ ∈ F p.2 n}
   refine ⟨A × D, G, ?_, ?_, ?_⟩
-  · simp only [mk_prod, lift_id]
+  · simp only [mk_prod, Cardinal.lift_id]
     exact (mul_le_mul' hA hD).trans (mul_eq_self hκ).le
   · intro p n
     let k (x : G p n) : F p.2 n :=
