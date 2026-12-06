@@ -218,7 +218,38 @@ theorem schedule_of_stick (hstick : Erdos1168.Stick.Stick1168) :
   obtain ⟨index⟩ := (Cardinal.le_def F Vtx).mp hF
   exact ⟨ofIndex index, ofIndex_covers index hcover⟩
 
+/-- Each scheduled requirement may be thinned to the exact minimum
+cardinality needed by the free-transversal theorem. -/
+theorem exists_trim (G : Schedule) (β : Vtx) (n : ℕ) (S : G.family β n) :
+    ∃ T : Set Vtx, T ⊆ S.1 ∧ #T = Order.succ (Order.succ (ℵ_ (n : Ordinal))) :=
+  le_mk_iff_exists_subset.mp (Order.succ_le_of_lt (G.large β n S))
+
+noncomputable def trim (G : Schedule) : Schedule where
+  family β n := range (fun S : G.family β n => (exists_trim G β n S).choose)
+  small β n := mk_range_le.trans (G.small β n)
+  large β n := by
+    rintro ⟨S, T, rfl⟩
+    rw [(exists_trim G β n T).choose_spec.2]
+    exact Order.lt_succ _
+  below β n := by
+    rintro ⟨S, T, rfl⟩
+    exact (exists_trim G β n T).choose_spec.1.trans (G.below β n T)
+
+theorem trim_covers (G : Schedule) (hG : Covers G) : Covers (trim G) := by
+  intro X hX
+  obtain ⟨β, hβ, n, S, hS⟩ := hG X hX
+  refine ⟨β, hβ, n, ⟨(exists_trim G β n S).choose, ⟨S, rfl⟩⟩, ?_⟩
+  exact (exists_trim G β n S).choose_spec.1.trans hS
+
+theorem trim_cardinal (G : Schedule) (β : Vtx) (n : ℕ)
+    (S : (trim G).family β n) :
+    #S.1 = Order.succ (Order.succ (ℵ_ (n : Ordinal))) := by
+  obtain ⟨S, T, rfl⟩ := S
+  exact (exists_trim G β n T).choose_spec.2
+
 end Erdos1168.ScheduledStick
 
 #print axioms Erdos1168.ScheduledStick.negative_of_schedule
 #print axioms Erdos1168.ScheduledStick.schedule_of_stick
+#print axioms Erdos1168.ScheduledStick.trim_covers
+#print axioms Erdos1168.ScheduledStick.trim_cardinal
