@@ -43,7 +43,11 @@ definitions); inspect the nine named sharpness axiom reports; validate the
 v0.4 metadata and obtain the provenance and responsible-maintainer approval
 required by the registry. The manually dispatched full preflight workflow
 accepts an explicit immutable commit: supply the actual verified SHA rather
-than its historical default. A successful preflight is not registration.
+than relying on a stale default. Pushes to `ci/palomar-preflight` test the exact
+pushed commit; manual dispatch requires a full source SHA. The fixed local
+request ID `erdos1168new` is twelve lowercase alphanumeric characters, as
+required by the pinned pipeline; it is not a registry entry ID. A successful
+preflight is not registration.
 
 The [Palomar policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md)
 and [submission instructions](https://palomar-registry.org/how-to-submit)
