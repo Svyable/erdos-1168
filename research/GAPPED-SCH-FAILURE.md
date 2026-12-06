@@ -150,3 +150,39 @@ cofinality must reside outside these finite successor windows.
   be clearly separated from every kernel-verified declaration.
 - No upstream category change or registry ID until the exact statement
   is verified and the registry process is complete.
+
+## Independent cross-check: use the authors' own local ideals
+
+The shift graph is not essential for the consistency derivation.
+Apply GHS Claim 2.1 directly at the regular cardinals
+χ_n=ρ_n^{+3}, θ_n=ρ_n^{+4}. GCH below λ ensures
+θ_n^{<χ_n}=θ_n: since χ_n=ρ_n^{+3} is regular and 2^χ_n=θ_n,
+(2^χ_n)^δ=2^χ_n for 0<δ<χ_n. The dual ideal I_n is
+χ_n-complete (closed under ≤ρ_n^{++} unions), proper, and contains
+all singletons and all zero-homogeneous sets of the local triangle-free
+coloring. Enumerate I_n by at most 2^θ_n=ρ_n^{+5} codes.
+A width-ρ_n^{++} slalom cover of the code product produces a small
+cofinal family of ideal sequences by taking the unions of the listed
+sets. The same diagonal argument builds λ^+ rows eventually avoiding
+every sequence of null sets, after a bounded initial set of rows.
+This is precisely the tail property (C)(ג) in GHS Theorem 2.2.
+Apply the first-difference proof with its indexing correction:
+evaluate the local coloring at the first differing coordinate itself,
+and keep the cardinal λ^+ (not λ) in the final size bounds.
+
+Thus the application needs only the finite-successor localization
+lemma plus the authors' Claims 2.1, 2.2 (corrected), and 4.10 and
+their appendix's forcing properties. It does not need the novel
+exact local partition-cofinality identity, independent cuts, or a
+new forcing iteration. This simpler derivation should be preferred
+for independent expert audit. It strengthens confidence in the
+candidate but is still not an independently verified forcing result.
+
+## Registry gate
+
+The finite-successor criterion has its own Mathlib-only declarations
+in Challenge.lean and is now selected in comparator.json. The local
+coloring/ideal and forcing implications are not represented as
+checked targets. Do not submit this snapshot until the independent
+comparison and Palomar's own full preflight both pass, the metadata
+is aligned, and proof provenance is checked.
