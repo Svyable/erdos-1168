@@ -1,5 +1,7 @@
 module
 
+public import Erdos1218.CaliberAtOmega
+public import Erdos1218.OmittingChain
 public import Erdos1218.EHR1168
 public import Erdos1218.LocalArithmetic
 public import Erdos1218.Stick
