@@ -200,8 +200,75 @@ theorem forward_binary_iff (μ θ κ : Cardinal.{0}) (twoSided : Bool) :
     obtain ⟨g, hgi, hgw, hgp⟩ := h V W d hd hW hdis hb
     exact ⟨g, hgi, hgw, fun i j hij hzero => hgp i j hij ((hz _).mpr hzero)⟩
 
+/-- One early block can be exhausted by the later blocks, even with
+backward forbidden neighborhoods of size one. The labels of every block
+are the indices strictly above the distinguished index. -/
+theorem backward_star_obstruction {I : Type} [LinearOrder I] (a : I) :
+    ∃ (W : I → Set (I × Set.Ioi a)) (c : Sym2 (I × Set.Ioi a) → ℕ),
+      (∀ i, #(W i) = #(Set.Ioi a)) ∧
+      (∀ i j, i ≠ j → Disjoint (W i) (W j)) ∧
+      (∀ i j, i < j → ∀ x ∈ W j,
+        #({y : I × Set.Ioi a | y ∈ W i ∧ c s(y, x) = 0} : Set _) ≤ 1) ∧
+      ¬ ∃ f : I → I × Set.Ioi a, (∀ i, f i ∈ W i) ∧
+        ∀ i j, i < j → c s(f i, f j) ≠ 0 := by
+  classical
+  let V := I × Set.Ioi a
+  let W (i : I) : Set V := {x | x.1 = i}
+  let bad (x y : V) : Prop :=
+    (x.1 = a ∧ (x.2 : I) = y.1) ∨ (y.1 = a ∧ (y.2 : I) = x.1)
+  let c : Sym2 V → ℕ :=
+    Sym2.lift ⟨fun x y => if bad x y then 0 else 1,
+      fun x y => by simp [bad, or_comm]⟩
+  have hc (x y : V) : c s(x, y) = if bad x y then 0 else 1 := rfl
+  have hzero (x y : V) (h : c s(x, y) = 0) : bad x y := by
+    by_contra hn
+    simp [hc, hn] at h
+  refine ⟨W, c, ?_, ?_, ?_, ?_⟩
+  · intro i
+    let e : W i ≃ Set.Ioi a :=
+      { toFun := fun x => x.1.2
+        invFun := fun l => ⟨(i, l), rfl⟩
+        left_inv := by
+          rintro ⟨⟨j, l⟩, hj⟩
+          change j = i at hj
+          subst j
+          rfl
+        right_inv := fun _ => rfl }
+    exact mk_congr e
+  · intro i j hij
+    rw [Set.disjoint_left]
+    intro x hi hj
+    exact hij ((show x.1 = i from hi).symm.trans (show x.1 = j from hj))
+  · intro i j hij x hx
+    let S : Set V := {y | y ∈ W i ∧ c s(y, x) = 0}
+    have hlabel (y : S) : (y.1.2 : I) = j := by
+      have hi : y.1.1 = i := y.2.1
+      have hj : x.1 = j := hx
+      rcases hzero y.1 x y.2.2 with h | h
+      · exact h.2.trans hj
+      · have hlt : a < (x.2 : I) := x.2.2
+        have hai : a < i := by simpa only [h.2, hi] using hlt
+        have hja : j = a := hj.symm.trans h.1
+        exact (lt_irrefl a (hai.trans (hja ▸ hij))).elim
+    have hinj : Function.Injective (fun _ : S => ()) := by
+      intro y z _
+      apply Subtype.ext
+      apply Prod.ext
+      · exact (show y.1.1 = i from y.2.1).trans
+          (show z.1.1 = i from z.2.1).symm
+      · exact Subtype.ext ((hlabel y).trans (hlabel z).symm)
+    simpa using (mk_le_of_injective hinj)
+  · rintro ⟨f, hf, hp⟩
+    let j : I := (f a).2
+    have haj : a < j := (f a).2.2
+    have hbad : bad (f a) (f j) :=
+      Or.inl ⟨hf a, (show (f j).1 = j from hf j).symm⟩
+    exact hp a j haj (by rw [hc, if_pos hbad])
+
 end Erdos1168.TransversalSharpness
 
 #print axioms Erdos1168.TransversalSharpness.positive_transversal_forward_local
 #print axioms Erdos1168.TransversalSharpness.forward_transversal_iff
 #print axioms Erdos1168.TransversalSharpness.forward_binary_iff
+
+#print axioms Erdos1168.TransversalSharpness.backward_star_obstruction
