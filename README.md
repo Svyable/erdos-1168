@@ -75,3 +75,7 @@ Both source and target repositories currently report Apache-2.0, but a full comp
 Read [Palomar's instructions](https://palomar-registry.org/how-to-submit).
 After verification and maintainer review, use the full immutable commit SHA in
 https://submit.palomar-registry.org/. Retain the private status URL. Once registered, open a small Formal Conjectures PR adding the real Palomar link to the GCH variant only; leave the open main theorem unchanged. See [CONTRIBUTION-PIPELINE.md](CONTRIBUTION-PIPELINE.md).
+
+## Directional transversal thresholds (candidate extension)
+
+See [the ordered transversal dichotomy](research/ordered-transversal-dichotomy.md): the proposed exact bound is μ⁺⁺ for backward-only neighborhoods and μ⁺ for two-sided neighborhoods, uniformly over well-ordered index families of size at most μ. Fresh independent verification required; no change to Erdős problem status.

@@ -155,3 +155,7 @@ acknowledgements: >-
   Erdős, Hajnal and Rado for the mathematics; Ian Qvist for the prior Lean
   formalization and argument; The Formal Conjectures Authors for definitions;
   Mathlib; the Palomar starter template.
+
+# Candidate extension: see research/ordered-transversal-dichotomy.md.
+# The two new local equivalences are independently stated in Challenge.
+# No priority or registry status is asserted; fresh CI is required.

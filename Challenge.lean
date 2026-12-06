@@ -110,3 +110,34 @@ theorem countable_transversal_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) :
   sorry
 
 end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- Universal independent transversal property for well-ordered block families
+of cardinality at most `μ`. With `twoSided = false` only backward zero
+neighborhoods are bounded; with `true` both directions are bounded.
+Colors are arbitrary natural numbers, and zero is the forbidden color. -/
+def OrderedTransversalProperty (μ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (I : Type) [LinearOrder I] [WellFoundedLT I], #I ≤ μ →
+    ∀ (V : Type) (W : I → Set V) (c : Sym2 V → ℕ),
+      (∀ i, κ ≤ #(W i)) →
+      (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+      (∀ i j, (if twoSided then i ≠ j else i < j) → ∀ x ∈ W j,
+        #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+      ∃ f : I → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+        ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- The exact universal bound for one-sided neighborhoods. -/
+theorem ordered_transversal_one_sided_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) :
+    OrderedTransversalProperty μ κ false ↔ Order.succ μ < κ := by
+  sorry
+
+/-- With two-sided neighborhood bounds the exact threshold drops by one
+successor cardinal. -/
+theorem ordered_transversal_two_sided_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) :
+    OrderedTransversalProperty μ κ true ↔ μ < κ := by
+  sorry
+
+end Erdos1168.TransversalSharpness
