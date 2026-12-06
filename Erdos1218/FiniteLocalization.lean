@@ -89,7 +89,9 @@ theorem compose_loc {X Y : ℕ → Type u} {A : Type u}
     have hk : Function.Injective k := by
       intro x z he
       apply Subtype.ext
-      exact congrArg Subtype.val ((e p.1 n).injective (congrArg Subtype.val he))
+      have hsub : (⟨x.1, x.2.choose⟩ : B p.1 n) = ⟨z.1, z.2.choose⟩ :=
+        (e p.1 n).injective (congrArg Subtype.val he)
+      exact congrArg (fun y : B p.1 n => y.1) hsub
     exact (mk_le_of_injective hk).trans (hsmall p.2 n)
   · intro f
     obtain ⟨a, N, hN⟩ := hB f
@@ -103,7 +105,7 @@ theorem compose_loc {X Y : ℕ → Type u} {A : Type u}
     simp only [g, dite_eq_left hb] at hf
     exact ⟨hb, hf⟩
 
-def up (c : Cardinal.{u}) : ℕ → Cardinal.{u}
+noncomputable def up (c : Cardinal.{u}) : ℕ → Cardinal.{u}
   | 0 => c
   | d + 1 => Order.succ (up c d)
 
@@ -122,14 +124,14 @@ theorem alph_nonempty (μ : ℕ → Cardinal.{u}) (hμ : ∀ n, ℵ₀ ≤ μ n)
     (d n : ℕ) : Nonempty (Alph μ d n) := by
   apply mk_ne_zero_iff.mp
   rw [mk_alph]
-  exact (zero_lt_aleph0.trans_le ((hμ n).trans (le_up _ _))).ne'
+  exact (aleph0_pos.trans_le ((hμ n).trans (le_up _ _))).ne'
 
 theorem loc_zero (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u})
     (hκ : ℵ₀ ≤ κ) : HasLoc (Alph μ 0) μ κ := by
   have hne : Nonempty κ.ord.ToType := by
     apply mk_ne_zero_iff.mp
     rw [mk_ord_toType]
-    exact (zero_lt_aleph0.trans_le hκ).ne'
+    exact (aleph0_pos.trans_le hκ).ne'
   obtain ⟨a⟩ := hne
   refine ⟨κ.ord.ToType, fun _ _ => univ, (mk_ord_toType κ).le, ?_, ?_⟩
   · intro b n
@@ -173,7 +175,8 @@ theorem loc_succ (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u})
   have he (a : A) (n : ℕ) : #(B a n) ≤ #(Alph μ d n) := by
     rw [mk_alph]
     apply Order.lt_succ_iff.mp
-    exact mk_Iio_toType_lt (g a n)
+    have h := mk_Iio_lt (g a n) (by rw [mk_alph, type_toType])
+    rwa [mk_alph] at h
   exact compose_loc μ κ hκ B hA hB
     (fun a n => ((Cardinal.le_def _ _).mp (he a n)).some)
     (fun n => (alph_nonempty μ hμ d n).some) hloc
