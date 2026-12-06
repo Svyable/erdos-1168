@@ -11,29 +11,29 @@ open Cardinal Ordinal Set
 
 namespace Erdos1168.TransversalSharpness
 
-/-- For an initial-ordinal family of exactly `λ` disjoint blocks, each
+/-- For an initial-ordinal family of exactly `θ` disjoint blocks, each
 of size at least `κ`, require zero-neighborhoods into later blocks
 to have size at most `μ`. If `twoSided` is true also require the
 backward bounds. -/
-def ForwardTransversalProperty (μ λ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
-  ∀ (V : Type) (W : λ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+def ForwardTransversalProperty (μ θ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
     (∀ i, κ ≤ #(W i)) →
     (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
     (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
       #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
-    ∃ f : λ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
       ∀ i j, i < j → c s(f i, f j) ≠ 0
 
 /-- The binary restriction of the forward transversal property, with
 the same forbidden color zero. -/
-def BinaryForwardTransversalProperty (μ λ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
-  ∀ (V : Type) (W : λ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+def BinaryForwardTransversalProperty (μ θ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
     (∀ p, c p ≤ 1) →
     (∀ i, κ ≤ #(W i)) →
     (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
     (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
       #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
-    ∃ f : λ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
       ∀ i j, i < j → c s(f i, f j) ≠ 0
 
 /-- Greedy recursion requires only a local predecessor-product bound.
@@ -102,15 +102,15 @@ private theorem labelBlock_disjoint (I : Type) (τ : Cardinal.{0})
   exact hij ((show x.1 = i from hi).symm.trans (show x.1 = j from hj))
 
 /-- The exact threshold with forward bounds, with or without additional
-backward bounds, is `max μ⁺ λ` for infinite `μ, λ`. -/
-theorem forward_transversal_iff (μ λ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
-    (hλ : ℵ₀ ≤ λ) (twoSided : Bool) :
-    ForwardTransversalProperty μ λ κ twoSided ↔ μ < κ ∧ λ ≤ κ := by
+backward bounds, is `max μ⁺ θ` for infinite `μ, θ`. -/
+theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+    (hθ : ℵ₀ ≤ θ) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔ μ < κ ∧ θ ≤ κ := by
   constructor
   · intro h
     classical
-    let I := λ.ord.ToType
-    have hI : #I = λ := mk_ord_toType _
+    let I := θ.ord.ToType
+    have hI : #I = θ := mk_ord_toType _
     have hμκ : μ < κ := by
       by_contra hn
       have hκ : κ ≤ μ := le_of_not_gt hn
@@ -125,7 +125,7 @@ theorem forward_transversal_iff (μ λ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
       obtain ⟨g, _, _, hg⟩ := h _ W c
         (fun i => hκ.trans (labelBlock_card I μ i).ge)
         (labelBlock_disjoint I μ) (fun i j _ => hsmall i j)
-      have hnI : #(ℕ) ≤ #I := by simpa only [Cardinal.mk_nat, hI] using hλ
+      have hnI : #(ℕ) ≤ #I := by simpa only [Cardinal.mk_nat, hI] using hθ
       obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hnI
       have hne : e 0 ≠ e 1 := fun he => Nat.zero_ne_one (e.injective he)
       rcases lt_or_gt_of_ne hne with hlt | hgt
@@ -164,12 +164,12 @@ theorem forward_transversal_iff (μ λ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
       · exact hg j i hgt (by rw [hc, if_pos he.symm])
     have hle := Cardinal.mk_le_of_injective hinj
     rwa [hI, mk_ord_toType] at hle
-  · rintro ⟨hμκ, hλκ⟩ V W c hW hdis hsmall
+  · rintro ⟨hμκ, hθκ⟩ V W c hW hdis hsmall
     apply positive_transversal_forward_local μ W c _ hdis
     · intro i
-      have hi : #(Set.Iio i) < λ := Erdos1218.EHR.mk_Iio_toType_lt i
+      have hi : #(Set.Iio i) < θ := Erdos1218.EHR.mk_Iio_toType_lt i
       let ν := max (#(Set.Iio i)) μ
-      have hν : ν < κ := max_lt (hi.trans_le hλκ) hμκ
+      have hν : ν < κ := max_lt (hi.trans_le hθκ) hμκ
       have hνinf : ℵ₀ ≤ ν := hμ.trans (le_max_right _ _)
       calc #(Set.Iio i) * μ ≤ ν * ν := mul_le_mul' (le_max_left _ _) (le_max_right _ _)
         _ = ν := mul_eq_self hνinf
@@ -180,9 +180,9 @@ theorem forward_transversal_iff (μ λ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
 
 /-- Every local positive-transversal question reduces to two colors
 without changing the zero-neighborhoods. -/
-theorem forward_binary_iff (μ λ κ : Cardinal.{0}) (twoSided : Bool) :
-    ForwardTransversalProperty μ λ κ twoSided ↔
-      BinaryForwardTransversalProperty μ λ κ twoSided := by
+theorem forward_binary_iff (μ θ κ : Cardinal.{0}) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔
+      BinaryForwardTransversalProperty μ θ κ twoSided := by
   constructor
   · intro h V W c _ hW hdis hsmall
     exact h V W c hW hdis hsmall
@@ -193,7 +193,7 @@ theorem forward_binary_iff (μ λ κ : Cardinal.{0}) (twoSided : Bool) :
       by_cases hc : c p = 0 <;> simp [d, hc]
     have hd (p : Sym2 V) : d p ≤ 1 := by
       by_cases hc : c p = 0 <;> simp [d, hc]
-    have hb (i j : λ.ord.ToType) (hij : if twoSided then i ≠ j else j < i)
+    have hb (i j : θ.ord.ToType) (hij : if twoSided then i ≠ j else j < i)
         (x : V) (hx : x ∈ W j) :
         #({y : V | y ∈ W i ∧ d s(y, x) = 0} : Set V) ≤ μ := by
       simpa only [hz] using hsmall i j hij x hx
