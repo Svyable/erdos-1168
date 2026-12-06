@@ -14,3 +14,4 @@ public import Erdos1218.OrderedTransversalThreshold
 public import Erdos1218.WeakLocalization
 public import Erdos1218.TriangleAmalgamation
 public import Erdos1218.RadoReduction
+public import Erdos1218.ShiftLocalization
