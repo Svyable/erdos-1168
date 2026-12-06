@@ -181,3 +181,11 @@ Not formalized:
 2. Get an independent review of M0 and O2, which carry the Easton-lemma and nice-name
    bookkeeping, and of E1 steps 3–4.
 3. Formalize O3 in Lean. It is pure tree combinatorics plus regularity of κ.
+
+**Update (follow-up).** §5 at μ = ω₂ is taken up in `GENERIC-TREE-OMEGA2.md`:
+* the natural generic tree fails for every h (G1);
+* every first-difference witness has a cofinality-ω core (O5);
+* Claim R gives a local sufficient condition.
+
+O3 is now Lean-checked in the stronger node-count form O3′ (`Erdos1218/FirstDifference.lean`).
+The review list is in `REVIEW-REQUEST.md`.

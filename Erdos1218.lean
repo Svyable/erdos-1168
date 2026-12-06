@@ -17,3 +17,4 @@ public import Erdos1218.RadoReduction
 public import Erdos1218.LinkRefinement
 public import Erdos1218.EngelkingKarlowicz
 public import Erdos1218.KnasterPreservation
+public import Erdos1218.FirstDifference
