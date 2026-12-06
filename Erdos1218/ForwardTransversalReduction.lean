@@ -1,6 +1,7 @@
 module
 
 public import Erdos1218.OrderedTransversalThreshold
+public import Mathlib.SetTheory.Cardinal.Cofinality.Club
 
 /-! Forward-bounded independent transversals: predecessor-local greedy
 reduction and exact two-cardinal classification. -/
@@ -265,6 +266,69 @@ theorem backward_star_obstruction {I : Type} [LinearOrder I] (a : I) :
       Or.inl ⟨hf a, (show (f j).1 = j from hf j).symm⟩
     exact hp a j haj (by rw [hc, if_pos hbad])
 
+/-- Press down the forbidden ranks separately for each block, then choose
+strictly increasing ranks from the resulting cofinal sets. The remaining
+cardinal application must supply stationarity of the local good-rank sets. -/
+theorem rank_transversal_of_stationary_good
+    {I A : Type} [LinearOrder I] [WellFoundedLT I]
+    [LinearOrder A] [WellFoundedLT A] [NoMaxOrder A] [IsRegularCardinalOrder A]
+    (hA : Order.cof A ≠ ℵ₀) (hI : #I < Order.cof A)
+    (B : I → A → Set A)
+    (hstat : ∀ j, IsStationary {a : A | ∃ b < a,
+      ∀ z < a, z ∈ B j a → z ≤ b}) :
+    ∃ rank : I → A, StrictMono rank ∧
+      ∀ i j, i < j → rank i ∉ B j (rank j) := by
+  classical
+  have uniform (j : I) : ∃ b : A, ∀ t : A, ∃ a : A, t < a ∧
+      ∀ z < a, z ∈ B j a → z ≤ b := by
+    let S : Set A := {a | ∃ b < a, ∀ z < a, z ∈ B j a → z ≤ b}
+    let g (a : A) : A := if h : a ∈ S then h.choose else a
+    have hg (a : A) (ha : a ∈ S) : g a < a := by
+      rw [g, dif_pos ha]
+      exact ha.choose_spec.1
+    obtain ⟨b, hb⟩ := exists_isStationary_preimage_singleton hA
+      (show IsStationary S from hstat j) hg
+    refine ⟨b, ?_⟩
+    intro t
+    obtain ⟨u, hu⟩ := exists_gt t
+    obtain ⟨a, ha, hua⟩ := hb.isCofinal u
+    have hs : a ∈ S := ha.1
+    have he : g a = b := ha.2
+    have hgb : hs.choose = b := by simpa only [g, dif_pos hs] using he
+    refine ⟨a, hu.trans_le hua, ?_⟩
+    intro z hz hm
+    exact hgb ▸ (hs.choose_spec.2 z hz hm)
+  choose b hb using uniform
+  have bound_range {D : Type} (f : D → A) (hD : #D < Order.cof A) :
+      ∃ t : A, ∀ d, f d ≤ t := by
+    by_contra! h
+    have hcof : IsCofinal (range f) := by
+      intro a
+      obtain ⟨d, hd⟩ := h a
+      exact ⟨f d, mem_range_self d, hd.le⟩
+    exact (not_le_of_gt hD) ((Order.cof_le hcof).trans mk_range_le)
+  obtain ⟨t, ht⟩ := bound_range b hI
+  have fresh (j : I) (prev : ∀ i, i < j → A) :
+      ∃ a : A, t < a ∧ (∀ i (hi : i < j), prev i hi < a) ∧
+        ∀ z < a, z ∈ B j a → z ≤ b j := by
+    have hi : #(Iio j) ≤ #I := mk_le_of_injective Subtype.val_injective
+    obtain ⟨s, hs⟩ := bound_range (fun i : Iio j => prev i.1 i.2) (hi.trans_lt hI)
+    obtain ⟨a, ha, hsafe⟩ := hb j (max t s)
+    exact ⟨a, (le_max_left _ _).trans_lt ha,
+      fun i hij => ((hs ⟨i, hij⟩).trans (le_max_right _ _)).trans_lt ha, hsafe⟩
+  let F (j : I) (prev : ∀ i, i < j → A) : A := (fresh j prev).choose
+  let rank : I → A := wellFounded_lt.fix F
+  have hr (j : I) : rank j = F j (fun i _ => rank i) :=
+    WellFounded.fix_eq wellFounded_lt F j
+  have hsafe (j : I) : t < rank j ∧ (∀ i, i < j → rank i < rank j) ∧
+      ∀ z < rank j, z ∈ B j (rank j) → z ≤ b j := by
+    rw [hr j]
+    exact (fresh j (fun i _ => rank i)).choose_spec
+  refine ⟨rank, fun i j hij => (hsafe j).2.1 i hij, ?_⟩
+  intro i j hij hm
+  exact (not_le_of_gt ((ht j).trans_lt (hsafe i).1))
+    ((hsafe j).2.2 _ ((hsafe j).2.1 i hij) hm)
+
 end Erdos1168.TransversalSharpness
 
 #print axioms Erdos1168.TransversalSharpness.positive_transversal_forward_local
@@ -272,3 +336,5 @@ end Erdos1168.TransversalSharpness
 #print axioms Erdos1168.TransversalSharpness.forward_binary_iff
 
 #print axioms Erdos1168.TransversalSharpness.backward_star_obstruction
+
+#print axioms Erdos1168.TransversalSharpness.rank_transversal_of_stationary_good
