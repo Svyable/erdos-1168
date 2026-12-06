@@ -25,14 +25,14 @@ private theorem enumerate_support {I : Type u} (T : Set I) (hT : #T ≤ ℵ₀) 
   have ht : Countable T := by
     exact Cardinal.mk_le_aleph0_iff.mp hT
   letI : Encodable T := @Encodable.ofCountable T ht
-  refine ⟨fun n => (Encodable.decode T n).map Subtype.val, ?_⟩
+  refine ⟨fun n => ((Encodable.decode n : Option T)).map Subtype.val, ?_⟩
   intro x
   constructor
   · intro hx
     let t : T := ⟨x, hx⟩
     exact ⟨Encodable.encode t, by simp [Encodable.encodek, t]⟩
   · rintro ⟨n, hn⟩
-    cases he : Encodable.decode T n with
+    cases he : (Encodable.decode n : Option T) with
     | none => simp [he] at hn
     | some t =>
       have htx : t.1 = x := Option.some.inj (by simpa only [he, Option.map_some] using hn)
@@ -71,7 +71,7 @@ theorem negative_of_omitting_chain {I : Type u} (κ : Cardinal.{u})
     have htail : ∃ γ ∈ S, β ≤ γ := by
       by_contra! h
       have hsmall := Erdos1218.EHR.mk_Iio_toType_lt β
-      exact (not_le_of_gt hsmall) (by rw [← hS]; exact mk_le_mk_of_subset (show S ⊆ Iio β from h))
+      exact (not_le_of_gt hsmall) (by exact hS.symm.le.trans (mk_le_mk_of_subset (show S ⊆ Iio β from h)))
     obtain ⟨γ, hγ, hle⟩ := htail
     have hex : ∃ t ∈ neg γ, t ∈ B := by
       by_contra! h
