@@ -34,7 +34,7 @@ theorem exists_code {I J K : Type u} [Nonempty K] (label : I ↪ Set K)
     ∃ c : Code J K, ∀ x ∈ D, x ∈ decode label c ↔ x ∈ A := by
   classical
   by_cases hd : Nonempty D
-  · letI : Nonempty D := hd
+  · let : Nonempty D := hd
     obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hD
     let g : J → D := Function.invFun e
     have hg (a : D) : g (e a) = a := Function.leftInverse_invFun e.injective a
@@ -74,7 +74,7 @@ theorem exists_code {I J K : Type u} [Nonempty K] (label : I ↪ Set K)
 theorem mk_code (J K : Type u) (h : ℵ₀ ≤ #J) :
     #(Code J K) = (#K ^ #J) * (2 ^ #J) := by
   have hbig : ℵ₀ ≤ 2 ^ #J := h.trans (Cardinal.cantor _).le
-  simp [Code, mk_prod, mk_arrow, mk_set, ← power_mul, mul_eq_self h, mul_eq_self hbig]
+  simp [Code, mk_prod, mk_set, ← power_mul, mul_eq_self h, mul_eq_self hbig]
 
 /-- Each partial binary assignment is represented by a support and a
 positive set. A family is universal if one of its members agrees on
@@ -101,13 +101,26 @@ theorem alphabet_bound {I : Type u} {ν : Cardinal.{u}} (hν : ℵ₀ ≤ ν)
     by_contra hne
     let D : Set I := {a, b}
     have hf : D.Finite := by dsimp [D]; simp
-    letI : Fintype D := hf.fintype
+    let : Fintype D := hf.fintype
     have hD : #D ≤ ν := (Cardinal.lt_aleph0_of_finite D).le.trans hν
     obtain ⟨B, hb, hh⟩ := hF D {a} hD
     have haB : a ∈ B := (hh a (by simp [D])).2 (by simp)
     have hbB : b ∈ B := (Set.ext_iff.mp he (⟨B, hb⟩ : F)).mp haB
     exact hne ((Set.mem_singleton_iff.mp ((hh b (by simp [D])).1 hbB)).symm)
   simpa only [mk_set] using (mk_le_of_injective hinj)
+
+theorem two_pow_mono {a b : Cardinal.{u}} (hab : a ≤ b) :
+    (2 : Cardinal.{u}) ^ a ≤ 2 ^ b := by
+  classical
+  obtain ⟨e⟩ := (Cardinal.le_def a.ord.ToType b.ord.ToType).mp
+    (by simpa only [mk_ord_toType] using hab)
+  have hm (S : Set a.ord.ToType) (x : a.ord.ToType) : e x ∈ e '' S ↔ x ∈ S :=
+    ⟨fun ⟨y, hy, he⟩ => e.injective he ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
+  have hinj : Function.Injective (fun S : Set a.ord.ToType => e '' S) := by
+    intro S T he
+    ext x
+    exact (hm S x).symm.trans ((Set.ext_iff.mp he (e x)).trans (hm T x))
+  simpa only [mk_set, mk_ord_toType] using mk_le_of_injective hinj
 
 /-- Exact criterion at any infinite budget closed under support-sized
 powers. The forward direction needs only two-point tests. -/
@@ -117,7 +130,7 @@ theorem universal_iff {I J K : Type u} [Nonempty K] (hJ : ℵ₀ ≤ #J)
   constructor
   · rintro ⟨F, hF, hall⟩
     refine (alphabet_bound hJ hall).trans ?_
-    gcongr
+    exact two_pow_mono hF
   · intro hI
     obtain ⟨label⟩ := (Cardinal.le_def I (Set K)).mp (by simpa only [mk_set] using hI)
     obtain ⟨F, hF, hall⟩ := extensions_of_labels hJ label
@@ -127,7 +140,7 @@ theorem universal_iff {I J K : Type u} [Nonempty K] (hJ : ℵ₀ ≤ #J)
 
 /-- The double-power bound supplies a closed budget at every infinite support size. -/
 theorem universal_extensions {I J : Type u} (hJ : ℵ₀ ≤ #J)
-    (hI : #I ≤ 2 ^ (2 ^ #J)) :
+    (hI : #I ≤ 2 ^ ((2 : Cardinal.{u}) ^ #J)) :
     ∃ F : Set (Set I), #F ≤ 2 ^ #J ∧ Universal (#J) F := by
   have hb : 2 ^ #J ≤ #(Set J) := by rw [mk_set]
   have hc : #(Set J) ^ #J = #(Set J) := by rw [mk_set, ← power_mul, mul_eq_self hJ]
@@ -138,7 +151,7 @@ theorem universal_extensions {I J : Type u} (hJ : ℵ₀ ≤ #J)
 a full-sized subfamily whenever the double-power coding bounds hold. -/
 theorem simultaneous_extension {I J V : Type u} {μ : Cardinal.{u}}
     (hμ : ℵ₀ ≤ μ) (hV : #V = Order.succ μ) (hJ : ℵ₀ ≤ #J)
-    (hI : #I ≤ 2 ^ (2 ^ #J)) (hsmall : 2 ^ #J ≤ μ)
+    (hI : #I ≤ 2 ^ ((2 : Cardinal.{u}) ^ #J)) (hsmall : 2 ^ #J ≤ μ)
     (D A : V → Set I) (hsupp : ∀ v, #(D v) ≤ #J) :
     ∃ (B : Set I) (S : Set V), #S = #V ∧
       ∀ v ∈ S, ∀ x ∈ D v, x ∈ B ↔ x ∈ A v := by
