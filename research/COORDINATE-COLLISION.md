@@ -33,19 +33,19 @@ Fix an infinite μ, δ=2^μ and θ=δ⁺. The shift graph on [θ]² has chromati
 
 More generally let H ⊆ [θ]² be μ-colorable, and fix a proper coloring of H into μ. Define S_b using incoming pairs in H. If (a,b)∈H, then S_b is not a subset of S_a. In particular no edge-pair in H joins two endpoints of the same signature.
 
-**Claim:** H contains C_D for at most θ choices of D⊆θ.
+**Claim:** H contains C_D for at most 2^δ choices of D⊆θ (in particular, at most θ if 2^δ=θ).
 
-Proof: in any one signature fiber F, C_D⊆H forbids a<b in F with a∈D and b∉D. Therefore D∩F must be a final segment of the well-ordered fiber. Each fiber has at most θ+1=θ possible final segments; at most δ fibers exist. So there are at most θ^δ=θ choices of D. The equality holds because θ is regular and >δ: each function δ→θ has bounded range, and each bounded initial segment has cardinal at most δ, with δ^δ=(2^μ)^δ=δ.
+Proof: in any one signature fiber F, C_D⊆H forbids a<b in F with a∈D and b∉D. Therefore D∩F must be a final segment of the well-ordered fiber. Each fiber has at most θ+1=θ possible final segments; at most δ fibers exist. So there are at most θ^δ=2^δ choices of D: 2≤θ≤2^δ gives both inequalities by exponentiation. In particular θ^δ need not equal θ; this refinement is essential without local GCH.
 
-There are 2^θ distinct nonempty cuts: take D containing 0 and omitting 1; for each b>1 the presence of (0,b) recovers whether b∉D. Consequently any cofinal family of μ-colorable subsets under containment has at least 2^θ members (each covers ≤θ of these cuts, and θ<2^θ), and the trivial upper bound is 2^θ. This exact **local** cofinality result uses only cardinal arithmetic and the classical shift graph. No priority claim.
+There are 2^θ distinct nonempty cuts: take D containing 0 and omitting 1; for each b>1 the presence of (0,b) recovers whether b∉D. Consequently **if 2^δ<2^θ**, any cofinal family of μ-colorable subsets under containment has at least 2^θ members (each covers ≤2^δ of these cuts), and the trivial upper bound is 2^θ. When the powers plateau, this counting argument does not calculate the local cofinality. The conditional exact local result uses only cardinal arithmetic and the classical shift graph. No priority claim.
 
 ## 4. Product lower bound: a warning about the earlier full cofinality target
 
-Assume λ is a strong limit of countable cofinality. Pick cofinal increasing μ_n<λ and θ_n=(2^{μ_n})⁺<λ. Let ρ_n be regular with θ_n<ρ_n≤2^{θ_n} (e.g. θ_n⁺). At each n index ρ_n distinct nonempty cuts C_{n,ξ}. For a sequence H=(H_n) of μ_n-colorable sets let
+Assume λ is a strong limit of countable cofinality. Pick cofinal increasing μ_n<λ, δ_n=2^{μ_n} and θ_n=δ_n⁺<λ. Assume the local gaps permit regular ρ_n with 2^{δ_n}<ρ_n≤2^{θ_n} (e.g. θ_n⁺ when GCH holds at δ_n and θ_n). At each n index ρ_n distinct nonempty cuts C_{n,ξ}. For a sequence H=(H_n) of μ_n-colorable sets let
 
     B_H(n) = { ξ < ρ_n : C_{n,ξ} ⊆ H_n }.
 
-By §3, |B_H(n)|≤θ_n, so g_H(n)=sup{ξ+1: ξ∈B_H(n)} < ρ_n. For every f∈∏ρ_n, if the eventual-membership box E(C_f) is contained in E(H), then C_{n,f(n)}⊆H_n for all sufficiently large n. Otherwise choose a row in ∏ C_{n,f(n)} outside H_n at each of infinitely many failure coordinates, using nonemptiness at every other coordinate. Thus f<*g_H.
+By §3, |B_H(n)|≤2^{δ_n}<ρ_n, so g_H(n)=sup{ξ+1: ξ∈B_H(n)} < ρ_n. For every f∈∏ρ_n, if the eventual-membership box E(C_f) is contained in E(H), then C_{n,f(n)}⊆H_n for all sufficiently large n. Otherwise choose a row in ∏ C_{n,f(n)} outside H_n at each of infinitely many failure coordinates, using nonemptiness at every other coordinate. Thus f<*g_H.
 
 It follows that any family of chromatic boxes cofinal for the independent-cut boxes has size at least cof(∏ρ_n, ≤*). In particular the full chromatic-box ideal cofinality is at least this PCF-type product cofinality. The same bound transfers to the earlier tree-slalom ideal when the cardinality of the level-n prefix set is at most μ_n, by replacing H(s) with its union over prefixes of length n (still μ_n-colorable). If a given product has true cofinality > κ, **that choice of parameters cannot prove the earlier cof(J)=κ hypothesis**. This is a conditional obstruction to one sufficient route, not an obstruction to a direct cut-avoiding family L or to Erdős 1168. No claim that all choices of θ_n fail under SCH failure.
 
@@ -61,6 +61,6 @@ For example, under GCH below λ, one can align θ_n⁺ with suitably spaced fini
 * [Meeting numbers and pseudopowers](https://doi.org/10.1002/malq.201900039): possible PCF connection. The necessary cofinality bound above is elementary; an actual calculation of the restricted box-avoidance invariant would be new work.
 * [May the successor of a singular cardinal be Jónsson?](https://doi.org/10.1007/s40574-025-00525-z): modern survey of strong coloring and stick-related hypotheses. Check exact assumptions before importing any implication.
 
-Prior-art coverage here is title/abstract and selected search-result review, not exhaustive mathematical literature review. The exact local cut-counting result, product lower bound, and restricted binary nonextension reformulation were not located in this search; absence is not novelty evidence.
+Prior-art coverage here is title/abstract and selected search-result review, not exhaustive mathematical literature review. The local cut-counting bound, conditional product lower bound, and restricted binary nonextension reformulation were not located in this search; absence is not novelty evidence.
 
 Next: independently review §3–4; formalize shift-cut independence and counting; compare restricted Knaster failure with stick and small-support guessing; build or refute a κ-sized family of ordered two-point-per-level conditions with no κ common extension. Preserve the independent Palomar Challenge targets until additional results pass independent comparison and provenance checks.
