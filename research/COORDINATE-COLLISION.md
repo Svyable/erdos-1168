@@ -1,0 +1,66 @@
+# Coordinate collision, cut localization, and a PCF obstruction
+
+Research note, 2026-12-06. AI-assisted. The paper arguments below are candidates for independent review, not priority claims. The abstract least-adjacency lemma has a Lean candidate; the shift-graph and cardinal-invariant arguments are paper-only. The original Erdős 1168 ZFC question remains open.
+
+## 1. Remove the first-difference restriction
+
+Let κ = λ⁺, λ = ℵω. Let (G_n : n < ω) be triangle-free graphs on alphabets X_n. For L ⊆ ∏ X_n of size κ, define c(x,y) = 0 if no coordinate is adjacent, and otherwise let c(x,y) = n+1 for the least n where x(n) and y(n) are adjacent in G_n.
+
+A positive monochromatic triangle would project to a triangle in G_n (adjacency implies distinctness). A zero-homogeneous A ⊆ L is exactly a set whose projections π_n[A] are independent in every G_n. Hence the sufficient and necessary condition **for this coloring on these rows** is
+
+    |L ∩ ∏ I_n| < κ for every sequence of independent sets I_n ⊆ X_n.
+
+This is weaker than first-difference success for the same rows: every edge detected by first difference is detected somewhere by the new rule. Strictness as a pair-level rule is trivial: two rows can have nonadjacent distinct vertices at coordinate 0 and adjacent vertices at coordinate 1. No strict implication between existential principles follows. This is the standard union-of-graphs idea; the [2026 working report](https://erdosproblemaday.com/report/1168) already gives an exact countable free-cover matrix reduction, so do not claim novelty for the abstract coloring lemma. The specific point is to focus the product construction on independent boxes rather than independent-successor trees, with no prefix cardinality bound. The abstract reduction is in Erdos1218/CoordinateCollision.lean.
+
+## 2. Specialize to shift graphs: a binary nonextension problem
+
+For an infinite ordinal θ, use the classical shift graph on pairs (a,b), a<b<θ. Two pairs are adjacent iff the second endpoint of one is the first endpoint of the other. It is triangle-free: orient edges by increasing first endpoint; a directed 3-cycle is impossible, and a transitive triple x→y→z with x→z forces the first endpoints of y,z equal, also impossible.
+
+For B ⊆ [θ]² (ordered increasingly), B is independent iff its first-endpoint set P and second-endpoint set Q are disjoint. Indeed an intersection gives a shift edge; conversely every edge witnesses an intersection. Thus every independent set is contained in a cut C_D = {(a,b): a<b, a∈D, b∉D}, for D⊆θ, and each cut is independent.
+
+Choose increasing θ_n cofinal in λ, and L of κ distinct rows of increasing pairs in ∏ [θ_n]². Each row x specifies a countable partial binary function p_x on the disjoint union of the θ_n: it assigns 0 to its first endpoint and 1 to its second at each level. Two rows are compatible as partial functions iff they have no shift adjacency at any level. Thus the following are equivalent:
+
+* every κ-sized subset of L contains a shift collision;
+* no sequence of cuts captures κ rows;
+* every total binary function on the disjoint union extends fewer than κ of the p_x;
+* the family of p_x has no κ-sized pairwise compatible subfamily.
+
+The last equivalence uses that pairwise compatible partial functions have a common union, extendible to a total function. This is a restricted failure of the κ-Knaster property for countable partial binary functions, with exactly two points of opposite signs in each level, ordered by their endpoints. It is **not** asserted to follow from failure of Knaster for the unrestricted poset, nor to be equivalent to all of 1168. It gives a precise search target in splitting, generalized Luzin families, countable-support products and compatibility graphs. An arbitrary pair of endpoints cannot be swapped without changing its binary condition.
+
+## 3. A local counting theorem for chromatic slaloms
+
+Fix an infinite μ, δ=2^μ and θ=δ⁺. The shift graph on [θ]² has chromatic number > μ: if μ colors suffice, assign to each endpoint b the set S_b of colors on incoming pairs (a,b). For any a<b the color of (a,b) is in S_b but not S_a, contradiction to θ>2^μ.
+
+More generally let H ⊆ [θ]² be μ-colorable, and fix a proper coloring of H into μ. Define S_b using incoming pairs in H. If (a,b)∈H, then S_b is not a subset of S_a. In particular no edge-pair in H joins two endpoints of the same signature.
+
+**Claim:** H contains C_D for at most θ choices of D⊆θ.
+
+Proof: in any one signature fiber F, C_D⊆H forbids a<b in F with a∈D and b∉D. Therefore D∩F must be a final segment of the well-ordered fiber. Each fiber has at most θ+1=θ possible final segments; at most δ fibers exist. So there are at most θ^δ=θ choices of D. The equality holds because θ is regular and >δ: each function δ→θ has bounded range, and each bounded initial segment has cardinal at most δ, with δ^δ=(2^μ)^δ=δ.
+
+There are 2^θ distinct nonempty cuts: take D containing 0 and omitting 1; for each b>1 the presence of (0,b) recovers whether b∉D. Consequently any cofinal family of μ-colorable subsets under containment has at least 2^θ members (each covers ≤θ of these cuts, and θ<2^θ), and the trivial upper bound is 2^θ. This exact **local** cofinality result uses only cardinal arithmetic and the classical shift graph. No priority claim.
+
+## 4. Product lower bound: a warning about the earlier full cofinality target
+
+Assume λ is a strong limit of countable cofinality. Pick cofinal increasing μ_n<λ and θ_n=(2^{μ_n})⁺<λ. Let ρ_n be regular with θ_n<ρ_n≤2^{θ_n} (e.g. θ_n⁺). At each n index ρ_n distinct nonempty cuts C_{n,ξ}. For a sequence H=(H_n) of μ_n-colorable sets let
+
+    B_H(n) = { ξ < ρ_n : C_{n,ξ} ⊆ H_n }.
+
+By §3, |B_H(n)|≤θ_n, so g_H(n)=sup{ξ+1: ξ∈B_H(n)} < ρ_n. For every f∈∏ρ_n, if the eventual-membership box E(C_f) is contained in E(H), then C_{n,f(n)}⊆H_n for all sufficiently large n. Otherwise choose a row in ∏ C_{n,f(n)} outside H_n at each of infinitely many failure coordinates, using nonemptiness at every other coordinate. Thus f<*g_H.
+
+It follows that any family of chromatic boxes cofinal for the independent-cut boxes has size at least cof(∏ρ_n, ≤*). In particular the full chromatic-box ideal cofinality is at least this PCF-type product cofinality. The same bound transfers to the earlier tree-slalom ideal when the cardinality of the level-n prefix set is at most μ_n, by replacing H(s) with its union over prefixes of length n (still μ_n-colorable). If a given product has true cofinality > κ, **that choice of parameters cannot prove the earlier cof(J)=κ hypothesis**. This is a conditional obstruction to one sufficient route, not an obstruction to a direct cut-avoiding family L or to Erdős 1168. No claim that all choices of θ_n fail under SCH failure.
+
+For example, under GCH below λ, one can align θ_n⁺ with suitably spaced finite successor alephs. Investigate which sequences support tcf>κ versus the classical existence of sequences with tcf=κ. Do not infer the actual tcf of a specified sequence from mere SCH failure. A more modest target is a family L avoiding independent boxes directly, rather than a cofinal family of all chromatic slaloms.
+
+## 5. Prior-art map and proposed attacks
+
+* [Garti–Hayut–Shelah, arXiv:2502.16625v2](https://arxiv.org/abs/2502.16625v2): conditional negative relations, filter/PCF lifting and stick. Their construction already implies the least-adjacency criterion; the replacement does not assert their consistency proof is unnecessary.
+* [Erdős–Hajnal, shift graph reference (1968)](https://www.renyi.hu/~p_erdos/1968-04.pdf) and [On generalized shift graphs](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/226/2/88526/on-generalized-shift-graphs): the high chromatic triangle-free local graph is classical.
+* [Eisworth, Getting more colors II](https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/abs/getting-more-colors-ii/0BBD470F1D1B23FBBD936A8A5B58B544): ZFC strong coloring theorems at successors of singulars. Investigate whether rectangle-to-square transformations force a collision in restricted row families. Ordinary strong coloring alone does not certify triangle-freeness.
+* [Lambie-Hanson, Covering Matrices, Squares, Scales, and Stationary Reflection](https://doi.org/10.1184/R1/6715466): coherent local small sets and reflection principles; seek local hitting multiplicity bounds for scheduled stick. Do not assume CP or S implies the schedule.
+* [Slalom numbers, arXiv:2406.19901](https://arxiv.org/abs/2406.19901) and [Dominating numbers at singular cardinals, arXiv:2508.12018](https://arxiv.org/abs/2508.12018): related localization and domination machinery, not established theorems for the chromatic cut invariant above.
+* [Meeting numbers and pseudopowers](https://doi.org/10.1002/malq.201900039): possible PCF connection. The necessary cofinality bound above is elementary; an actual calculation of the restricted box-avoidance invariant would be new work.
+* [May the successor of a singular cardinal be Jónsson?](https://doi.org/10.1007/s40574-025-00525-z): modern survey of strong coloring and stick-related hypotheses. Check exact assumptions before importing any implication.
+
+Prior-art coverage here is title/abstract and selected search-result review, not exhaustive mathematical literature review. The exact local cut-counting result, product lower bound, and restricted binary nonextension reformulation were not located in this search; absence is not novelty evidence.
+
+Next: independently review §3–4; formalize shift-cut independence and counting; compare restricted Knaster failure with stick and small-support guessing; build or refute a κ-sized family of ordered two-point-per-level conditions with no κ common extension. Preserve the independent Palomar Challenge targets until additional results pass independent comparison and provenance checks.

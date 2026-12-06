@@ -81,3 +81,7 @@ The [PR #7 discussion](https://github.com/Svyable/erdos-1168/pull/7#issuecomment
 - Seek actual cofinality bounds for this ideal under SCH failure or an explicit construction of a suitable tree-Luzin family; compare slalom localization and generalized Lusin literature before claiming priority.
 - Search for consistency/separation of scheduled guessing from full stick, especially small-stick or covering-matrix principles with local multiplicity control.
 - Do not change Palomar submission or upstream problem status until a checked new theorem and its precise provenance are available.
+
+## Follow-up reduction
+
+See [coordinate collision and cut localization](COORDINATE-COLLISION.md) for a weaker fixed-row coloring criterion, an exact cut/partial-function reformulation for shift graphs, and a conditional PCF lower bound on chromatic-box cofinality. These are research candidates, not a resolution of 1168.
