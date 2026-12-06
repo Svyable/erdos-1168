@@ -60,10 +60,67 @@ Thus the candidate research interval is
 
     max(μ⁺⁺, λ⁺) ≤ T_backward(μ,λ) ≤ (max(μ,λ))⁺⁺.
 
-For λ > μ the only two remaining candidates are λ⁺ and λ⁺⁺. No claim that these bounds meet for λ>μ. The direct greedy argument is
+For λ > μ the two candidates from these elementary bounds are λ⁺ and λ⁺⁺. The pressing-down argument below selects λ⁺. The direct greedy argument is
 invalid for backward-only bounds: a previously selected vertex may have
 an unbounded forbidden neighborhood in a later block. A reduction that
 simply reverses an infinite well-order also destroys well-foundedness.
+
+## Closing the backward-only interval: pressing down on candidate ranks
+
+**Paper theorem (Lean verification of this upper bound is pending).** For
+infinite μ and λ, for exactly λ blocks indexed by its initial ordinal,
+
+    T_backward(μ,λ) = max(μ⁺⁺, λ⁺).
+
+The preceding descending-height and star examples give necessity. For λ ≤ μ,
+the already checked free-transversal theorem gives sufficiency. Suppose
+μ < λ. It is enough to treat κ = λ⁺, since larger blocks can be restricted
+to κ-element subsets.
+
+In each block W_i choose distinct candidates x(i,α), α < κ.
+For j < λ and α < κ put
+
+    B_j(α) = { β < κ : ∃ i < j, c({x(i,β), x(j,α)}) = 0 }.
+
+By the backward-neighborhood hypothesis and injectivity of the candidate
+enumerations, |B_j(α)| ≤ |j|·μ ≤ ν_j := max(|j|,μ) < λ.
+In particular the estimate is on the union of the forbidden candidate
+ranks, not on the union of all vertices in the blocks.
+
+Let ρ_j = ν_j⁺, a regular cardinal satisfying ρ_j ≤ λ < κ.
+The set S_j of α < κ with cf(α) = ρ_j is stationary in κ: any club C
+contains the supremum of a strictly increasing continuous sequence of
+length ρ_j in C. This supremum lies below κ by regularity, belongs to C
+by closure, and has cofinality ρ_j by regularity of ρ_j.
+
+For each α ∈ S_j the set B_j(α) ∩ α has cardinality less than cf(α),
+so it is bounded in α. Choose b_j(α) < α with
+B_j(α) ∩ α ⊆ b_j(α)+1. Fodor's lemma gives a stationary (hence unbounded)
+subset U_j ⊆ S_j and a single b_j < κ such that b_j(α) = b_j on U_j.
+The stationary subsets need not intersect.
+
+Since λ < κ = cf(κ), b* = sup_{j<λ} (b_j+1) < κ.
+Recursively choose α_j ∈ U_j above b* and all previous α_i, possible
+because each U_j is unbounded and there are fewer than κ earlier choices.
+For i < j we have b_j < α_i < α_j. If c({x(i,α_i), x(j,α_j)}) = 0,
+then α_i ∈ B_j(α_j) ∩ α_j, implying α_i ≤ b_j, a contradiction.
+The selected x(j,α_j) are a positive transversal, injective by disjointness.
+
+The argument does not assume λ regular or require a common stationary
+subset for all blocks. Initial-ordinal indexing is essential to the
+inequality |j| < λ; the same proof works for any well-order of λ blocks
+with each proper initial segment of cardinality less than λ. It does not
+automatically extend to arbitrary well-orders of cardinality λ with
+initial segments of size λ.
+
+Formalization plan: separate the rank-selection lemma (one fixed bound
+and one cofinal set per block) from the pressing-down/cofinality argument,
+then combine with the existing lower witnesses. Mathlib already provides
+`exists_isStationary_preimage_singleton` in
+[Mathlib.SetTheory.Cardinal.Cofinality.Club](https://leanprover-community.github.io/mathlib4_docs/Mathlib/SetTheory/Cardinal/Cofinality/Club.html).
+The stationary fixed-cofinality lemma may need a separate proof.
+This is a local ZFC transversal result, not a solution to Erdős 1168;
+priority has not been checked.
 
 Relevant background: [EHMR, Set mappings](https://www.cambridge.org/core/books/abs/set-theory/set-mappings/67DC7A6759724640AF8D73ABA75C93F4)
 and [Loh–Sudakov, Independent transversals in locally sparse graphs](https://arxiv.org/abs/0706.2124)
