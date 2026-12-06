@@ -29,8 +29,8 @@ well-founded height order. [The cardinal witness](CardinalTransversalWitness.lea
 Replay (Lean 4.35.0-rc2, no mathlib cache required):
 
     lake exe cache get Mathlib.SetTheory.Cardinal.Arithmetic Mathlib.Data.Sym.Sym2
-    lake env lean -o research/TransversalSharpness.olean research/TransversalSharpness.lean
-    lake env bash -c 'LEAN_PATH="research:$LEAN_PATH" lean research/CardinalTransversalWitness.lean'
+    lake env lean -R research -o research/TransversalSharpness.olean research/TransversalSharpness.lean
+    lake env bash -c 'LEAN_PATH="research:$LEAN_PATH" lean -R research research/CardinalTransversalWitness.lean'
 
 For DeepMind: this is a useful regression alongside the local zero-neighborhood lemma,
 not a reason to change the upstream 1168 status or to submit a standalone priority

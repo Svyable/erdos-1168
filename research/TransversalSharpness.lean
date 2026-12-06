@@ -2,10 +2,14 @@
 Copyright 2026 Svyable contributors.
 Licensed under the Apache License, Version 2.0.
 -/
-import Lean
+module
+
+public import Lean
 
 /-! A counterexample to shrinking the blocks in a countable positive-transversal argument.
 The ordinal/cardinal specialization is explained in the accompanying note. -/
+
+@[expose] public section
 
 namespace Erdos1168.TransversalSharpness
 

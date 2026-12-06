@@ -2,9 +2,13 @@
 Copyright 2026 Svyable contributors.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.Data.Sym.Sym2
-import Mathlib.SetTheory.Cardinal.Arithmetic
-import TransversalSharpness
+module
+
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.SetTheory.Cardinal.Arithmetic
+public import TransversalSharpness
+
+@[expose] public section
 
 open Cardinal Ordinal Set
 
