@@ -141,3 +141,38 @@ theorem ordered_transversal_two_sided_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ �
   sorry
 
 end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- Parallel partial transversals: a strict bound on each predecessor
+cardinality suffices, even when the total number of blocks is `ρ`. -/
+theorem backward_transversal_parallel
+    {I V : Type} [LinearOrder I] [WellFoundedLT I]
+    (μ ρ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) (hμρ : μ < ρ)
+    (hI : #I ≤ ρ) (hpred : ∀ i : I, #(Set.Iio i) < ρ)
+    (W : I → Set V) (c : Sym2 V → ℕ)
+    (hW : ∀ i, Order.succ ρ ≤ #(W i))
+    (hdis : ∀ i j, i ≠ j → Disjoint (W i) (W j))
+    (hsmall : ∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) :
+    ∃ f : I → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0 := by
+  sorry
+
+/-- For an initial-ordinal index family of size `θ`, backward-only
+bounds suffice at the smaller cardinal `(max μ⁺ θ)⁺`. -/
+theorem backward_transversal_sharper_upper
+    (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+    (hκ : Order.succ (max (Order.succ μ) θ) ≤ κ)
+    (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ)
+    (hW : ∀ i, κ ≤ #(W i))
+    (hdis : ∀ i j, i ≠ j → Disjoint (W i) (W j))
+    (hsmall : ∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) :
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0 := by
+  sorry
+
+end Erdos1168.TransversalSharpness

@@ -7,7 +7,9 @@
     "Erdos1168.erdos_1168.variants.under_stick",
     "Erdos1168.TransversalSharpness.countable_transversal_iff",
     "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff",
-    "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff"
+    "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff",
+    "Erdos1168.TransversalSharpness.backward_transversal_parallel",
+    "Erdos1168.TransversalSharpness.backward_transversal_sharper_upper"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",
