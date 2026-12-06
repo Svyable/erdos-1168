@@ -9,3 +9,4 @@ public import Erdos1218.ScheduledStick
 public import Erdos1218.CoordinateCollision
 public import Erdos1218.SignedSeparation
 public import Erdos1218.OrderedTransversalThreshold
+public import Erdos1218.WeakLocalization
