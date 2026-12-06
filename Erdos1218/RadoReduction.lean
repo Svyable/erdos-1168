@@ -162,7 +162,7 @@ entries are discarded at the stage at which the row is selected. -/
 theorem negative_of_independent_slaloms (X : ℕ → Type)
     [∀ n, LinearOrder (X n)] (x0 : ∀ n, X n)
     (μ : ℕ → Cardinal.{0})
-    (hμ : ∀ n, ℵ_ (n : Ordinal) ≤ μ n)
+    (hμ : ∀ n : ℕ, ℵ_ (n : Ordinal) ≤ μ n)
     (hX : ∀ n, μ n < Order.cof (X n))
     (A : Type) (F : A → ∀ n, Set (Set (Triple (X n))))
     (hA : #A ≤ ℵ_ (ω + 1))
