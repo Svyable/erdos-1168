@@ -16,13 +16,13 @@ open Cardinal Ordinal Set Erdos1218.EHR
 
 namespace Erdos1168.Caliber
 
-abbrev OmegaLimit := (ℵ_ ω : Cardinal.{0})
+noncomputable abbrev OmegaLimit := (ℵ_ ω : Cardinal.{0})
 
 private theorem block_embedding {I : Type} (hI : #I = OmegaLimit) :
     Nonempty ((ℕ × Slot) ↪ I) := by
   apply (Cardinal.le_def _ _).mp
   rw [mk_prod, mk_nat, mk_ord_toType, hI]
-  exact (mul_le_mul' (aleph0_le_aleph ω) le_rfl).trans (mul_eq_self (aleph0_le_aleph ω)).le
+  simpa using (mul_le_mul' (aleph0_le_aleph ω) le_rfl).trans (mul_eq_self (aleph0_le_aleph ω)).le
 
 /-- At a strong-limit aleph omega, every family of at most aleph omega
 total assignments misses a single countable partial assignment. -/
@@ -61,8 +61,8 @@ theorem strong_limit_escape {I : Type} (hI : #I = OmegaLimit)
   let D := range pos ∪ range neg
   have hD : #D ≤ ℵ₀ := by
     have hf : D.Countable := (countable_range pos).union (countable_range neg)
-    letI : Countable D := hf
-    first | exact mk_le_aleph0 D | exact mk_le_aleph0 | exact mk_le_aleph0_iff.mpr hf
+    let : Countable D := hf
+    exact mk_le_aleph0
   intro hall
   obtain ⟨B, hB, hh⟩ := hall D (range pos) hD
   let b : F := ⟨B, hB⟩

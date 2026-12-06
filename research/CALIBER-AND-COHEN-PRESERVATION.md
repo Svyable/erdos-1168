@@ -2,7 +2,7 @@
 
 Put λ = ℵω and κ = λ⁺. Write N(κ) for the existence of a coloring of unordered pairs from κ by natural numbers with no κ-sized zero-homogeneous set and no positive monochromatic triangle. Write W(λ) for the existence of κ countable partial binary functions on λ such that no total binary function extends κ of them. Pairwise compatibility of partial functions is equivalent to having a simultaneous total extension.
 
-The following paper arguments give a restriction on W, a model separating W from N even with 2^λ > κ and small continuum, and a necessary condition on the individual color graphs of every witness. The unrestricted ZFC question remains open. Independent review and Lean verification are outstanding.
+The following paper arguments give a restriction on W, a model separating W from N even with 2^λ > κ and small continuum, and a necessary condition on the individual color graphs of every witness. The unrestricted ZFC question remains open. The Lean modules Caliber, CaliberAtOmega, and OmittingChain state the universal-extension results and the conditional transfer. The forcing argument and the individual-color conclusion below are paper proofs awaiting independent review.
 
 ## 1. From incompatible rows to colors
 

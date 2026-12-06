@@ -1,6 +1,6 @@
 module
 
-public import Erdos1218.CaliberAtOmega
+public import Erdos1218.Caliber
 public import Erdos1218.SignedSeparation
 
 /-!
@@ -23,7 +23,7 @@ private theorem enumerate_support {I : Type u} (T : Set I) (hT : #T ≤ ℵ₀) 
     ∃ f : ℕ → Option I, ∀ x, x ∈ T ↔ ∃ n, f n = some x := by
   classical
   have ht : Countable T := by
-    first | exact (Cardinal.mk_le_aleph0_iff.mp hT) | exact (Cardinal.mk_le_aleph0_iff.1 hT)
+    exact Cardinal.mk_le_aleph0_iff.mp hT
   letI : Encodable T := @Encodable.ofCountable T ht
   refine ⟨fun n => (Encodable.decode T n).map Subtype.val, ?_⟩
   intro x
