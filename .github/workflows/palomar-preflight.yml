@@ -8,7 +8,7 @@ on:
         description: Full immutable source commit to verify
         required: true
         type: string
-        default: "f9d92518df4243f18f47688548283c0c422aa5b6"
+        default: "a6951b43745fbd299e07837ac0d419caa123c64f"
 permissions:
   contents: read
 jobs:
@@ -16,9 +16,9 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
     with:
       repository: Svyable/erdos-1168
-      commit: ${{ inputs.commit || 'f9d92518df4243f18f47688548283c0c422aa5b6' }}
+      commit: ${{ inputs.commit || 'a6951b43745fbd299e07837ac0d419caa123c64f' }}
       pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
-      request_id: erdos1168all
+      request_id: erdos1168threshold
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
