@@ -1,0 +1,18 @@
+{
+  "challenge_module": "AlmostScheduledStickChallenge",
+  "solution_module": "Erdos1218.AlmostScheduledStick",
+  "theorem_names": [
+    "Erdos1168.AlmostScheduledStick.exists_disjoint_large_pieces",
+    "Erdos1168.AlmostScheduledStick.exists_piece_subset",
+    "Erdos1168.AlmostScheduledStick.negative_of_almost_guessing"
+  ],
+  "definition_names": [
+    "CardinalCountableColorRamsey",
+    "Erdos1218.EHR.Vtx"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
