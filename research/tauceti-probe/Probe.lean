@@ -131,8 +131,11 @@ theorem possible_range_bound {P X I : Type u} [Preorder P]
     #(⋃ i : I, {x : X | ∃ q ≤ p, decides i q x}) ≤ μ := by
   have h (i : I) : #{x : X | ∃ q ≤ p, decides i q x} ≤ μ :=
     possible_values_bound μ hcc (decides i) (hconsistent i) p
-  exact (mk_iUnion_le_mul (fun i : I => {x : X | ∃ q ≤ p, decides i q x}) h).trans
-    ((mul_le_mul' hI le_rfl).trans (mul_eq_self hμ).le)
+  have hu : #(⋃ i : I, {x : X | ∃ q ≤ p, decides i q x}) ≤ #I * μ :=
+    mk_iUnion_le_sum_mk.trans (by
+      simpa only [sum_const'] using
+        (sum_le_sum (fun i : I => #{x : X | ∃ q ≤ p, decides i q x}) (fun _ => μ) h))
+  exact hu.trans ((mul_le_mul' hI le_rfl).trans (mul_eq_self hμ).le)
 
 /-- If the value order has cofinality above μ, a μ-bounded
 antichain condition prevents every such decision range from being cofinal.
