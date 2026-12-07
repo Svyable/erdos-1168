@@ -1,0 +1,125 @@
+module
+
+public import Erdos1218.CaliberAtOmega
+public import Erdos1218.OmittingChain
+
+/-!
+# From the cofinality of the cube to a coloring
+
+A cofinal sequence in the size of the full binary cube gives an increasing
+cover by small initial segments. If each small family misses a countable
+pattern, the omitting-chain theorem turns this cover into a coloring.
+Conversely, a universal family of size below the cofinality of the indexing
+order prevents every such omitting chain, regardless of stage sizes.
+-/
+
+@[expose] public section
+
+open Cardinal Ordinal Set
+
+namespace Erdos1168.Caliber
+
+universe u
+
+def HasOmittingChain (I : Type u) (κ : Cardinal.{u}) : Prop :=
+  ∃ F : κ.ord.ToType → Set (Set I), Monotone F ∧
+    (∀ B : Set I, ∃ i, B ∈ F i) ∧ ∀ i, ¬ Universal ℵ₀ (F i)
+
+theorem HasOmittingChain.negative {I : Type u} {κ : Cardinal.{u}}
+    (h : HasOmittingChain I κ) : ¬ CardinalCountableColorRamsey κ := by
+  obtain ⟨F, hm, hc, ho⟩ := h
+  exact negative_of_omitting_chain κ F hm hc ho
+
+/-- Every covering chain captures a sufficiently small universal family
+in a single stage. This also applies to arbitrarily large stages. -/
+theorem no_chain_of_small_universal {I : Type u} {κ : Cardinal.{u}}
+    {U : Set (Set I)} (hU : Universal ℵ₀ U) (hsmall : #U < κ.ord.cof) :
+    ¬ HasOmittingChain I κ := by
+  classical
+  rintro ⟨F, hm, hc, ho⟩
+  choose rank hr using fun x : U => hc x.1
+  have hb : ∃ i, ∀ x : U, rank x ≤ i := by
+    by_contra! hn
+    have hco : IsCofinal (range rank) := by
+      intro i
+      obtain ⟨x, hx⟩ := hn i
+      exact ⟨rank x, mem_range_self x, hx.le⟩
+    have hle := Order.cof_le hco
+    rw [Ordinal.cof_toType] at hle
+    exact (not_le_of_gt hsmall) (hle.trans mk_range_le)
+  obtain ⟨i, hi⟩ := hb
+  apply ho i
+  intro D A hD
+  obtain ⟨B, hB, hag⟩ := hU D A hD
+  exact ⟨B, hm (hi ⟨B, hB⟩) (hr ⟨B, hB⟩), hag⟩
+
+/-- A cofinal sequence is supplied explicitly so that this lemma also
+works with a nonminimal indexing order and a cube of size below θ. -/
+theorem chain_of_cofinal_sequence {I : Type u} {κ θ : Cardinal.{u}}
+    (hθ : ℵ₀ ≤ θ) (hsize : #(Set I) ≤ θ)
+    (s : κ.ord.ToType → θ.ord.ToType) (hm : Monotone s)
+    (hc : IsCofinal (range s))
+    (homit : ∀ U : Set (Set I), #U < θ → ¬ Universal ℵ₀ U) :
+    HasOmittingChain I κ := by
+  classical
+  obtain ⟨rank⟩ := (Cardinal.le_def (Set I) θ.ord.ToType).mp
+    (by simpa only [mk_ord_toType] using hsize)
+  let F (i : κ.ord.ToType) : Set (Set I) := {B | rank B ≤ s i}
+  refine ⟨F, fun _ _ hij _ hB => le_trans hB (hm hij), ?_, ?_⟩
+  · intro B
+    obtain ⟨_, ⟨i, rfl⟩, hi⟩ := hc (rank B)
+    exact ⟨i, hi⟩
+  · intro i
+    apply homit
+    have hle : #(F i) ≤ #(Iic (s i)) := mk_le_of_injective
+      (f := fun B : F i => (⟨rank B.1, B.2⟩ : Iic (s i)))
+      (fun B C he => Subtype.ext (rank.injective (congrArg Subtype.val he)))
+    have hlt := mk_Iic_lt (s i) (by rw [mk_ord_toType, type_toType])
+      (by rw [mk_ord_toType]; exact hθ)
+    rw [mk_ord_toType] at hlt
+    exact lt_of_le_of_lt hle hlt
+
+/-- If all total assignments fit into an infinite successor, the only
+obstruction to the signed chain is a universal family of predecessor size. -/
+theorem successor_chain_iff {I : Type u} {μ : Cardinal.{u}} (hμ : ℵ₀ ≤ μ)
+    (hsize : #(Set I) ≤ Order.succ μ) :
+    HasOmittingChain I (Order.succ μ) ↔
+      ¬ ∃ U : Set (Set I), #U ≤ μ ∧ Universal ℵ₀ U := by
+  constructor
+  · rintro hc ⟨U, hcard, hu⟩
+    apply (fun h => no_chain_of_small_universal hu h hc)
+    rw [(isRegular_succ hμ).cof_ord]
+    exact lt_of_le_of_lt hcard (Order.lt_succ _)
+  · intro hn
+    apply chain_of_cofinal_sequence (hμ.trans (Order.le_succ μ)) hsize id monotone_id
+    · intro i
+      exact ⟨i, ⟨i, rfl⟩, le_rfl⟩
+    · intro U hU hu
+      exact hn ⟨U, Order.lt_succ_iff.mp hU, hu⟩
+
+/-- Exact boundary of this coloring method at the local power equality. -/
+theorem omega_chain_iff {I : Type} (hI : #I = OmegaLimit)
+    (hpow : (2 : Cardinal.{0}) ^ OmegaLimit = Order.succ OmegaLimit) :
+    HasOmittingChain I (Order.succ OmegaLimit) ↔
+      (OmegaLimit < (2 : Cardinal.{0}) ^ ℵ₀ ∨
+       ∀ n : ℕ, (2 : Cardinal.{0}) ^ ℵ_ (n : Ordinal) < OmegaLimit) := by
+  have hs : #(Set I) ≤ Order.succ OmegaLimit := by rw [mk_set, hI, hpow]
+  rw [successor_chain_iff (aleph0_le_aleph ω) hs, omega_universal_iff hI]
+  classical
+  constructor
+  · intro hn
+    by_cases hc : (2 : Cardinal.{0}) ^ ℵ₀ ≤ OmegaLimit
+    · right
+      intro n
+      exact lt_of_not_ge (fun h => hn ⟨hc, n, h⟩)
+    · exact Or.inl (lt_of_not_ge hc)
+  · rintro (hc | hs') ⟨h, n, hn⟩
+    · exact hc.not_ge h
+    · exact (hs' n).not_ge hn
+
+end Erdos1168.Caliber
+
+#print axioms Erdos1168.Caliber.no_chain_of_small_universal
+#print axioms Erdos1168.Caliber.chain_of_cofinal_sequence
+#print axioms Erdos1168.Caliber.successor_chain_iff
+#print axioms Erdos1168.Caliber.omega_chain_iff
