@@ -72,7 +72,9 @@ theorem same_signature_pair {X : Type} [LinearOrder X] (μ : Cardinal.{0})
   let sig (x : X) : U → Bool := fun D => decide (x ∈ D.1)
   have hsmall : #(U → Bool) ≤ (2 : Cardinal) ^ μ := by
     rw [mk_arrow, mk_bool]
-    simpa using power_le_power_left (by norm_num : (2 : Cardinal.{0}) ≠ 0) hU
+    simpa using power_le_power_left
+      (by exact (zero_lt_one.trans Cardinal.one_lt_two).ne' :
+        (2 : Cardinal.{0}) ≠ 0) hU
   have hex : ∃ a b : X, a ≠ b ∧ sig a = sig b := by
     by_contra! hn
     have hi : Function.Injective sig := by
@@ -104,7 +106,7 @@ relative to the width; its cardinal may vary arbitrarily with n. -/
 theorem negative_of_cut_localization (X : ℕ → Type)
     [∀ n, LinearOrder (X n)]
     (μ : ℕ → Cardinal.{0})
-    (hμ : ∀ n, ℵ_ (n : Ordinal) ≤ μ n)
+    (hμ : ∀ n : ℕ, ℵ_ (n : Ordinal) ≤ μ n)
     (hX : ∀ n, (2 : Cardinal) ^ μ n < #(X n))
     (hLoc : HasLoc (fun n => Set (X n)) μ (ℵ_ (ω + 1))) :
     ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{0}) := by
@@ -169,7 +171,7 @@ theorem negative_of_cut_localization (X : ℕ → Type)
 top successor product, which can be localized by the exact identity. -/
 theorem negative_of_finite_products (X : ℕ → Type)
     [∀ n, LinearOrder (X n)] (μ : ℕ → Cardinal.{0}) (d : ℕ)
-    (hμ : ∀ n, ℵ_ (n : Ordinal) ≤ μ n)
+    (hμ : ∀ n : ℕ, ℵ_ (n : Ordinal) ≤ μ n)
     (hX : ∀ n, (2 : Cardinal) ^ μ n < #(X n))
     (hsize : ∀ n, #(Set (X n)) ≤ up (μ n) d)
     (hdom : ∀ j : ℕ, j < d → HasDom (Alph μ (j+1)) (ℵ_ (ω + 1))) :
