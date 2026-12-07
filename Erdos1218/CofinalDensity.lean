@@ -79,6 +79,75 @@ theorem chain_of_cofinal_sequence {I : Type u} {κ θ : Cardinal.{u}}
     rw [mk_ord_toType] at hlt
     exact lt_of_le_of_lt hle hlt
 
+/-- Cofinality can be supplied as an unordered cofinal subset. Boundedness
+of each prefix replaces a monotone enumeration of that subset. -/
+theorem chain_of_cofinal_set {I : Type u} {κ θ : Cardinal.{u}}
+    (hκ : ℵ₀ ≤ κ) (hθ : ℵ₀ ≤ θ) (hsize : #(Set I) ≤ θ)
+    (hcof : θ.ord.cof = κ) (T : Set θ.ord.ToType) (ht : IsCofinal T) (hT : #T ≤ κ)
+    (homit : ∀ U : Set (Set I), #U < θ → ¬ Universal ℵ₀ U) :
+    HasOmittingChain I κ := by
+  classical
+  obtain ⟨rank⟩ := (Cardinal.le_def (Set I) θ.ord.ToType).mp
+    (by simpa only [mk_ord_toType] using hsize)
+  obtain ⟨idx⟩ := (Cardinal.le_def T κ.ord.ToType).mp
+    (by simpa only [mk_ord_toType] using hT)
+  let P (i : κ.ord.ToType) := {t : T // idx t ≤ i}
+  have hpre (i : κ.ord.ToType) : #(P i) < κ := by
+    have hle : #(P i) ≤ #(Iic i) := mk_le_of_injective
+      (f := fun t : P i => (⟨idx t.1, t.2⟩ : Iic i))
+      (fun _ _ e => Subtype.ext (idx.injective (congrArg Subtype.val e)))
+    have hlt := mk_Iic_lt i (by rw [mk_ord_toType, type_toType])
+      (by rw [mk_ord_toType]; exact hκ)
+    rw [mk_ord_toType] at hlt
+    exact lt_of_le_of_lt hle hlt
+  let F (i : κ.ord.ToType) : Set (Set I) := {B | ∃ t : T, idx t ≤ i ∧ rank B ≤ t.1}
+  refine ⟨F, ?_, ?_, ?_⟩
+  · intro i j hij B
+    rintro ⟨t, hi, hb⟩
+    exact ⟨t, hi.trans hij, hb⟩
+  · intro B
+    obtain ⟨t, hmem, hb⟩ := ht (rank B)
+    exact ⟨idx ⟨t, hmem⟩, ⟨t, hmem⟩, le_rfl, hb⟩
+  · intro i
+    let v (x : P i) : θ.ord.ToType := x.1.1
+    have hb : ∃ b, ∀ x, v x ≤ b := by
+      by_contra! hn
+      have hco : IsCofinal (range v) := by
+        intro b
+        obtain ⟨x, hx⟩ := hn b
+        exact ⟨v x, mem_range_self x, hx.le⟩
+      have h := Order.cof_le hco
+      rw [Ordinal.cof_toType, hcof] at h
+      exact (hpre i).not_ge (h.trans mk_range_le)
+    obtain ⟨b, hb⟩ := hb
+    have bound (B : F i) : rank B.1 ≤ b := by
+      obtain ⟨t, hi, ht'⟩ := B.2
+      exact ht'.trans (hb ⟨t, hi⟩)
+    have hle : #(F i) ≤ #(Iic b) := mk_le_of_injective
+      (f := fun B : F i => (⟨rank B.1, bound B⟩ : Iic b))
+      (fun _ _ e => Subtype.ext (rank.injective (congrArg Subtype.val e)))
+    have hlt := mk_Iic_lt b (by rw [mk_ord_toType, type_toType])
+      (by rw [mk_ord_toType]; exact hθ)
+    rw [mk_ord_toType] at hlt
+    exact homit _ (lt_of_le_of_lt hle hlt)
+
+/-- If the countable-box density equals the size of the full cube, the
+negative relation holds at the cofinality of that size. -/
+theorem negative_of_full_density {I : Type u} {θ : Cardinal.{u}}
+    (hsize : #(Set I) = θ) (hθ : ℵ₀ ≤ θ) (hco : ℵ₀ ≤ θ.ord.cof)
+    (hd : ∀ U : Set (Set I), Universal ℵ₀ U → θ ≤ #U) :
+    ¬ CardinalCountableColorRamsey θ.ord.cof := by
+  classical
+  have hex : ∃ T : Set θ.ord.ToType, IsCofinal T ∧ #T = Order.cof θ.ord.ToType := by
+    first
+    | exact?
+    | obtain ⟨T, hT, ht⟩ : ∃ T : Set θ.ord.ToType, #T = Order.cof θ.ord.ToType ∧ IsCofinal T := by exact?
+      exact ⟨T, ht, hT⟩
+  obtain ⟨T, ht, hT⟩ := hex
+  rw [Ordinal.cof_toType] at hT
+  exact (chain_of_cofinal_set hco hθ hsize.le rfl T ht hT.le
+    (fun U hu hall => hu.not_ge (hd U hall))).negative
+
 /-- If all total assignments fit into an infinite successor, the only
 obstruction to the signed chain is a universal family of predecessor size. -/
 theorem successor_chain_iff {I : Type u} {μ : Cardinal.{u}} (hμ : ℵ₀ ≤ μ)
@@ -119,6 +188,7 @@ theorem omega_chain_iff {I : Type} (hI : #I = OmegaLimit)
 
 end Erdos1168.Caliber
 
+#print axioms Erdos1168.Caliber.negative_of_full_density
 #print axioms Erdos1168.Caliber.no_chain_of_small_universal
 #print axioms Erdos1168.Caliber.chain_of_cofinal_sequence
 #print axioms Erdos1168.Caliber.successor_chain_iff
