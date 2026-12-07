@@ -226,7 +226,9 @@ theorem cofinality_at_small_index (o : Ordinal.{u})
     rw [← succ_aleph]
     exact (isRegular_succ (aleph0_le_aleph o)).cof_ord
   | limit o ho _ =>
-    have he : (ℵ_ o).ord.cof = o.cof := cof_omega ho
+    have he : (ℵ_ o).ord.cof = o.cof := by
+      rw [ord_aleph]
+      exact cof_omega ho
     have hle : o.cof ≤ o.card := cof_le_card o
     exact False.elim (h.not_ge (he.le.trans hle))
 
