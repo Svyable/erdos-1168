@@ -17,3 +17,5 @@ public import Erdos1218.RadoReduction
 public import Erdos1218.ShiftLocalization
 public import Erdos1218.FiniteLocalization
 public import Erdos1218.SlalomTransfer
+
+public import Erdos1218.FirstDifference
