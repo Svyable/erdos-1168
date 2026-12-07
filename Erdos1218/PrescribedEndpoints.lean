@@ -19,7 +19,7 @@ variable {V : Type} (c : Sym2 V → ℕ)
 /-- Every endpoint outside a single small set admits an ω-sequence inside that
 set. Each row has one positive color, including its edge to the endpoint. -/
 theorem small_set_of_centers {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
-    (hit : ∀ S : Set V, μ < #S → ¬ ZeroOn c S) (A : Set V) :
+    (A : Set V) (hit : ∀ S ⊆ A, μ < #S → ¬ ZeroOn c S) :
     ∃ D ⊆ A, #D ≤ μ ∧ ∀ y ∈ A, y ∉ D →
       ∃ (x : ℕ ↪ V) (n : ℕ → ℕ), (∀ i, x i ∈ D) ∧
         (∀ i, c s(x i,y) = n i + 1) ∧
@@ -27,9 +27,15 @@ theorem small_set_of_centers {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
   classical
   rcases A.eq_empty_or_nonempty with rfl | ⟨v, _⟩
   · exact ⟨∅, Subset.rfl, by simp, by simp⟩
-  choose M hsub hz cover using exists_zero_cover c
+  have localCover (S : Set V) : ∃ M ⊆ S, #M ≤ μ ∧
+      ∀ y ∈ S, y ∈ A → y ∉ M → ∃ x ∈ M, ∃ n, y ∈ star c S x n := by
+    obtain ⟨M, hm, hz, hcov⟩ := exists_zero_cover c (S ∩ A)
+    refine ⟨M, hm.trans inter_subset_left, le_of_not_gt (fun h => hit M (hm.trans inter_subset_right) h hz), ?_⟩
+    intro y hS hA hn
+    obtain ⟨x,hx,n,hy⟩ := hcov y ⟨hS,hA⟩ hn
+    exact ⟨x,hx,n,hy.1.1,hy.2⟩
+  choose M hsub small cover using localCover
   let K := μ.ord.ToType
-  have small (S : Set V) : #(M S) ≤ μ := le_of_not_gt fun h => hit _ h (hz S)
   have emb (S : Set V) : Nonempty (M S ↪ K) :=
     (Cardinal.le_def _ _).mp (by simpa only [K, mk_ord_toType] using small S)
   let f (S : Set V) (i : K) : V :=
@@ -58,7 +64,7 @@ theorem small_set_of_centers {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
   let Node := {t : List (K × ℕ) // y ∈ R t}
   have step (t : Node) : ∃ k : K × ℕ, f (R t.1) k.1 ∈ M (R t.1) ∧ y ∈ R (k :: t.1) := by
     have hnot : y ∉ M (R t.1) := fun h => hyD (mem_iUnion.mpr ⟨t.1,h⟩)
-    obtain ⟨x,hx,n,hn⟩ := cover _ y t.2 hnot
+    obtain ⟨x,hx,n,hn⟩ := cover _ y t.2 hy hnot
     let z : M (R t.1) := ⟨x,hx⟩
     refine ⟨((emb _).some z,n), ?_, ?_⟩
     · simpa only [index] using hx
@@ -93,14 +99,14 @@ theorem small_set_of_centers {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
 /-- Triangle-freeness forces distinct row colors, witnessed already by the
 triangle on two centers and their common prescribed endpoint. -/
 theorem prescribed_rainbow_endpoints {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
-    (hit : ∀ S : Set V, μ < #S → ¬ ZeroOn c S)
+    (A : Set V) (hit : ∀ S ⊆ A, μ < #S → ¬ ZeroOn c S)
     (htri : ∀ n x y z, x ≠ y → x ≠ z → y ≠ z → c s(x,y) = n+1 →
-      c s(x,z) = n+1 → c s(y,z) = n+1 → False) (A : Set V) :
+      c s(x,z) = n+1 → c s(y,z) = n+1 → False) :
     ∃ D ⊆ A, #D ≤ μ ∧ ∀ y ∈ A, y ∉ D →
       ∃ (x : ℕ ↪ V) (n : ℕ ↪ ℕ), (∀ i, x i ∈ D) ∧
         (∀ i, c s(x i,y) = n i + 1) ∧
         ∀ i j, i < j → c s(x i,x j) = n i + 1 := by
-  obtain ⟨D,hd,hμD,h⟩ := small_set_of_centers c hμ hit A
+  obtain ⟨D,hd,hμD,h⟩ := small_set_of_centers c hμ A hit
   refine ⟨D,hd,hμD,?_⟩
   intro y hy hnot
   obtain ⟨x,n,hx,he,hpair⟩ := h y hy hnot
@@ -125,10 +131,10 @@ theorem large_zero_of_bounded_traces {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
       c s(x,z) = n+1 → c s(y,z) = n+1 → False) (A : Set V)
     (htrace : ∀ D ⊆ A, #D ≤ μ → ∃ y ∈ A, y ∉ D ∧
       ∃ m : ℕ, ∀ x ∈ D, c s(x,y) ≤ m) :
-    ∃ B : Set V, μ < #B ∧ ZeroOn c B := by
+    ∃ B ⊆ A, μ < #B ∧ ZeroOn c B := by
   classical
   by_contra! hit
-  obtain ⟨D,hd,hsize,ends⟩ := prescribed_rainbow_endpoints c hμ hit htri A
+  obtain ⟨D,hd,hsize,ends⟩ := prescribed_rainbow_endpoints c hμ A hit htri
   obtain ⟨y,hy,hout,m,hm⟩ := htrace D hd hsize
   obtain ⟨x,n,hx,he,_⟩ := ends y hy hout
   let f (i : ℕ) : Fin (m+1) := ⟨n i, by
