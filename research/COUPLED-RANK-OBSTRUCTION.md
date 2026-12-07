@@ -179,6 +179,39 @@ many good levels for each total assignment. Its possible
 equivalence or separation from earlier sufficient principles is
 unestablished.
 
+### 3a. The capacity obstruction also excludes these arrays
+
+There is a further restriction on the constructive target. Suppose all
+p_{n,ξ} have support in I_n and the capacity bound of §1 holds for
+the overlapping windows I_n and the same regular ρ_n. Then (A) and
+(B) of §3 cannot both hold, even though (B) only requires infinitely
+many bounded levels.
+
+Proof. Let H be the universal product of local families constructed
+in §1. For every n the set T_n of traces of H on I_n has size
+<ρ_n. For each trace t∈T_n, let M_n(t) be the set of ξ whose
+local pattern p_{n,ξ} agrees with t (well defined because its
+support is in I_n). For each t with bounded M_n(t) choose an
+upper bound. Since |T_n|<ρ_n and ρ_n is regular, choose a single
+g(n)<ρ_n above or equal to every such upper bound.
+
+By scale cofinality select α such that g<*f_α. By (A) there
+is a consistent countable union p of the selected local patterns
+on a tail. Universality of H supplies B∈H extending p. For every
+sufficiently large n, f_α(n)∈M_n(B|I_n) and f_α(n)>g(n).
+The definition of g makes it impossible that this matching-index
+set is bounded. Hence M_n(B) is unbounded at all sufficiently
+large n, contradicting (B).
+
+This proof only needs a single universal H whose traces on I_n
+have size <ρ_n, not the particular layer construction. In
+particular the array criterion does not magically defeat the
+small-window capacity barrier. The required coupling must
+involve windows exceeding the local small-extension budget
+infinitely often, or no such representation by bounded windows.
+This is a necessary restriction on this scale-array method only.
+It does not rule out the method with larger overlapping windows.
+
 ## 4. Prior art and scope
 
 See [Garti–Hayut–Shelah, On a problem of Erdős and Hajnal, v2,
