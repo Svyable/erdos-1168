@@ -103,8 +103,8 @@ private theorem labelBlock_disjoint (I : Type) (τ : Cardinal.{0})
   exact hij ((show x.1 = i from hi).symm.trans (show x.1 = j from hj))
 
 /-- The exact threshold with forward bounds, with or without additional
-backward bounds, is `max μ⁺ θ` for infinite `μ, θ`. -/
-theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+backward bounds, is `max μ⁺ θ` for positive `μ` and infinite `θ`. -/
+theorem forward_transversal_positive_iff (μ θ κ : Cardinal.{0}) (hμ : 1 ≤ μ)
     (hθ : ℵ₀ ≤ θ) (twoSided : Bool) :
     ForwardTransversalProperty μ θ κ twoSided ↔ μ < κ ∧ θ ≤ κ := by
   constructor
@@ -153,7 +153,7 @@ theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
           simp [hn] at hz
         exact Set.mem_singleton_iff.mpr (Prod.ext hfirst hsecond)
       exact (mk_le_mk_of_subset hs).trans
-        (by rw [mk_singleton]; exact (show (1 : Cardinal) ≤ ℵ₀ by simp).trans hμ)
+        (by rw [mk_singleton]; exact hμ)
     obtain ⟨g, _, _, hg⟩ := h _ W c
       (fun i => (labelBlock_card I κ i).ge)
       (labelBlock_disjoint I κ) (fun i j _ => hsmall i j)
@@ -169,15 +169,17 @@ theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
     refine positive_transversal_forward_local μ W c ?_ hdis ?_
     · intro i
       have hi : #(Set.Iio i) < θ := Erdos1218.EHR.mk_Iio_toType_lt i
-      let ν := max (#(Set.Iio i)) μ
-      have hν : ν < κ := max_lt (hi.trans_le hθκ) hμκ
-      have hνinf : ℵ₀ ≤ ν := hμ.trans (le_max_right _ _)
-      calc #(Set.Iio i) * μ ≤ ν * ν := mul_le_mul' (le_max_left _ _) (le_max_right _ _)
-        _ = ν := mul_eq_self hνinf
-        _ < #(W i) := hν.trans_le (hW i)
+      exact (Cardinal.mul_lt_of_lt (hθ.trans hθκ) (hi.trans_le hθκ) hμκ).trans_le (hW i)
     · intro i j hij
       apply hsmall i j
       cases twoSided <;> simp [hij, ne_of_gt hij]
+
+/-- Original infinite-degree formulation, retained for compatibility. -/
+theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+    (hθ : ℵ₀ ≤ θ) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔ μ < κ ∧ θ ≤ κ :=
+  forward_transversal_positive_iff μ θ κ
+    ((show (1 : Cardinal) ≤ ℵ₀ by simp).trans hμ) hθ twoSided
 
 /-- Every local positive-transversal question reduces to two colors
 without changing the zero-neighborhoods. -/
@@ -341,6 +343,7 @@ theorem rank_transversal_of_stationary_good
 end Erdos1168.TransversalSharpness
 
 #print axioms Erdos1168.TransversalSharpness.positive_transversal_forward_local
+#print axioms Erdos1168.TransversalSharpness.forward_transversal_positive_iff
 #print axioms Erdos1168.TransversalSharpness.forward_transversal_iff
 #print axioms Erdos1168.TransversalSharpness.forward_binary_iff
 

@@ -286,3 +286,37 @@ theorem backward_transversal_iff (μ θ κ : Cardinal.{0})
   sorry
 
 end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- Forward threshold for any positive degree bound. -/
+theorem forward_transversal_positive_iff (μ θ κ : Cardinal.{0}) (hμ : 1 ≤ μ)
+    (hθ : ℵ₀ ≤ θ) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔ μ < κ ∧ θ ≤ κ := by
+  sorry
+
+/-- A uniform backward bound `μ` and forward bound `ν` for a family
+of exactly `θ` blocks, each with cardinality at least `κ`. -/
+def AsymmetricTransversalProperty (μ ν θ κ : Cardinal.{0}) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    (∀ i j, j < i → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ ν) →
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- Exact asymmetric directional threshold: either the backward guarantee
+or the forward guarantee suffices, and their minimum is optimal. -/
+theorem asymmetric_transversal_iff (μ ν θ κ : Cardinal.{0})
+    (hμ : 1 ≤ μ) (hν : 1 ≤ ν) (hθ : ℵ₀ ≤ θ) :
+    AsymmetricTransversalProperty μ ν θ κ ↔
+      (Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ) ∨
+      (ν < κ ∧ θ ≤ κ) := by
+  sorry
+
+end Erdos1168.TransversalSharpness
