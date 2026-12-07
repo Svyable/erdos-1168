@@ -53,3 +53,7 @@ roots = ["RowwiseBoxCoverChallenge"]
 [[lean_lib]]
 name = "ActivationBoxChallenge"
 roots = ["ActivationBoxChallenge"]
+
+[[lean_lib]]
+name = "ActivationStabilityChallenge"
+roots = ["ActivationStabilityChallenge"]
