@@ -78,3 +78,63 @@ priority or resolution of Erdős 1168 is claimed.
 The imported Tau Ceti declarations are from the audited
 main-2026-12-06 snapshot:
 https://github.com/TauCetiProject/TauCeti/blob/main-2026-12-06/TauCeti/SetTheory/Forcing/Distributive.lean
+
+
+## Boolean-valued interpretation (new module BooleanDecisions.lean)
+
+Let B be a complete Boolean algebra and e:P×Q→B be a Tau Ceti
+CompletionMap (nonzero, monotone, dense, reflecting compatibility).
+For actual Boolean names t_i and ground codes c:X→PSet that are
+injective modulo PSet.Equiv, set
+
+    d_i(p,q,x) :⇔ e(p,q) ≤ ⟦t_i = check(c(x))⟧.
+
+Consistency is no longer an assumed property of the relation. It
+follows from the actual eqVal_trans, eqVal_comm and
+eqVal_toBName_of_not_equiv theorems in Tau Ceti: a common strengthening
+of the two deciding conditions would have nonzero image below the
+Boolean equality of two distinct check names, which is zero.
+
+There is also an exact possible-value characterization:
+
+    x ∈ V_i(p,q)  ⇔  e(p,q) ∧ ⟦t_i = check(c(x))⟧ ≠ 0.
+
+The forward direction uses monotonicity and nonzero images. The
+reverse direction uses CompletionMap.exists_le_apply_le_of_inf_ne_bot,
+so there is no implicit assumption about forcing names being decided.
+
+The membership value ⟦t∈check(X)⟧ is the supremum of its equalities
+to the check names of the coded members (here check(X) is the actual
+PSet.mk X c canonical name). Distributivity of finite meet over
+arbitrary joins proves decision density below conditions forcing
+membership in the coded ground set.
+
+**Boolean Easton covering theorem.** Under the prefix/tail assumptions
+and |I|≤μ for infinite μ, there exist q'≤q and one ground set S⊆X
+with |S|≤μ such that for every i,
+
+    e(p,q') ∧ ⟦t_i ∈ check(X)⟧ ≤ ⟦t_i ∈ check(S)⟧.
+
+Take S to be the union of possible-value sets from product_range_bound.
+For every x outside S the equality value of t_i with check(x) meets
+e(p,q') in zero; the other terms are included in check(S).
+Distribute the meet over the membership supremum.
+
+In particular if e(p,q') forces each t_i to belong to check(X),
+it forces each t_i to belong to the same small ground set check(S).
+No global membership hypothesis is needed for the displayed
+local implication. This is strictly more concrete than the abstract
+decision-interface theorem: it uses actual Boolean-valued names,
+canonical ground sets and Boolean membership.
+
+Remaining gap: construct a formal interpretation of a name for an
+arbitrary function as this ground-indexed family of names, prove
+the relevant function/ordinal semantics, and connect to generic
+extension truth or a Boolean model of the needed ZFC fragment.
+This module does not assume or establish those facts. It therefore
+does not certify full cardinal preservation or Erdős 1168.
+
+Six additional axiom-audited candidates are in BooleanDecisions.lean.
+Sources at the audited pinned snapshot:
+- https://github.com/TauCetiProject/TauCeti/blob/main-2026-12-06/TauCeti/SetTheory/Forcing/BName/Check.lean
+- https://github.com/TauCetiProject/TauCeti/blob/main-2026-12-06/TauCeti/SetTheory/Forcing/RegularCompletion.lean
