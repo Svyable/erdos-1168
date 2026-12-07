@@ -125,6 +125,107 @@ Lean-verified sufficient theorem in PR #49 is correct as an
 implication, but its premises cannot be realized with the
 ordinary scale parameters at strong-limit aleph omega.
 
+## 3a. Exact row-level replacement, and why scalehood alone is free
+
+Assume κ=λ⁺, λ strong-limit aleph omega. The exact replacement
+for sparse escape is the following condition on a scale array:
+
+    (E) for every total B, fewer than κ indices α satisfy
+        p_{n,f_α(n)}⊆B for all sufficiently large n.
+
+Together with (A), this is sufficient for W: the selected tail
+unions are countable patterns; anyone matching a union matches
+all sufficiently late local patterns.
+
+Conversely, if the selected tail unions witness W, then (E)
+already holds. Suppose κ indices α have eventual matches to B.
+Thin to κ rows with the same coherence cutoff N and the same
+matching cutoff M≥N (regularity and countably many choices).
+Thin again so their local patterns for N≤n<M are identical:
+the number of finite tuples of local indices is <λ<κ.
+Let q be the common finite union of these initial patterns,
+and replace B on dom(q) by q. For each retained α the initial
+q is compatible with its selected late patterns, by (A), while
+those late patterns are contained in B. The modified total
+assignment extends every retained tail union, contradicting W.
+This argument permits arbitrary overlapping supports and needs
+no cofinality or monotonicity of the scale.
+
+**Representation theorem.** Given any strictly increasing
+eventual-cofinal scale (f_α:α<κ) on regular coordinates
+ρ_n<λ tending to λ, W holds iff there is an ordinary scale
+(g_α:α<κ) on the SAME coordinates and a coherent array
+satisfying (E). Moreover, the forward construction can use
+disjoint supports and can preserve the first scale as a
+primary ordinal tag. (The implication to W is above.)
+
+Proof of the forward direction. Given a W witness q_α on λ,
+partition λ into disjoint pieces L_n whose cumulative sizes
+are cofinal in λ and for which the number of countable
+partial binary maps on L_n is strictly below ρ_n, after
+discarding finitely many coordinates. To see this, pick
+nondecreasing finite indices m(n) tending to infinity
+with 2^{ℵ_{m(n)}}<ρ_n. This is possible by strong limit
+and ρ_n→λ (take the maximum safe finite index ≤n).
+Use the successive differences of the initial segments
+of size ℵ_{m(n)} for the pieces. Empty pieces are allowed.
+The number of all partial binary functions on each piece
+is at most 3^{|L_n|}≤2^{ℵ_{m(n)}}<ρ_n.
+
+Choose an infinite initial ordinal θ_n<ρ_n and an injection
+code_n from the local countable patterns into θ_n.
+For each α set
+
+    g_α(n) = θ_n · f_α(n) + code_n(q_α|L_n),
+
+using ordinal multiplication and addition. These ordinals
+are <ρ_n: the product and sum of finitely many ordinals
+of cardinality below the infinite initial ordinal ρ_n
+still have cardinality below ρ_n. Distinct primary
+indices give disjoint increasing intervals
+[θ_n·ξ, θ_n·(ξ+1)), so strict eventual increase is
+preserved. Also g_α(n)≥f_α(n), preserving eventual
+cofinality. Define p_{n,θ_n·ξ+c} to be the local
+pattern with code c when one exists; assign the empty
+pattern to unused indices. There is no ambiguity since
+addition by c<θ_n is injective and the intervals are disjoint.
+
+Every selected union along g_α is exactly q_α, hence coherent.
+By the preceding converse, (E) holds. This proves the
+representation theorem. Finitely many discarded coordinates
+can be restored with empty patterns and the original scale
+values; they do not affect the eventual conditions.
+
+This reveals the precise distinction between the two attacks.
+Sparse escape (B) is impossible for ordinary scale arrays
+by §1, whereas exact row-level escape (E) is equivalent to
+W whenever a scale on the specified coordinates is available.
+The latter equivalence does NOT use the scale to construct
+W: the entire signed witness is encoded in the secondary
+tags. Therefore an ordinary scale plus ordinal reindexing
+cannot by itself be considered progress towards constructing
+W. One needs additional information about which selected rows
+can lie in a product of matching-index sets. This is consistent
+with the filter-tail lifting in the Garti–Hayut–Shelah paper,
+which assumes control of filter-large sets rather than just
+ordinary ordinal tails.
+
+There is an exact combinatorial restatement of (E): for every
+κ-sized A of row indices and every N, some selected local
+patterns p_{n,f_α(n)}, p_{m,f_β(m)} with α,β∈A and n,m≥N
+are incompatible. Otherwise the union of all selected
+patterns past N is consistent, producing B with κ matches.
+Conversely, if (E) fails, thin the eventual-match cutoffs
+to a common N; the corresponding union is contained in B.
+Under (A) one can require distinct row indices by first
+thinning to coherence cutoffs bounded by a common N.
+Unlike (B), the conflict may occur at different levels.
+
+All statements in this subsection are paper arguments.
+They are exact scope clarifications, not a construction
+of the missing signed witness in the difficult arithmetic
+regime or a proof of mathematical priority.
+
 Sources and scope: the universal-extension bound is the
 Engelking–Karłowicz-style result proved earlier in Caliber.lean
 and CALIBER-AND-COHEN-PRESERVATION.md. For the surrounding
