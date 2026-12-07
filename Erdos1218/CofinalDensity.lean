@@ -215,28 +215,83 @@ theorem omega_chain_iff {I : Type} (hI : #I = OmegaLimit)
     · exact hc.not_ge h
     · exact (hs' n).not_ge hn
 
-/-- In the strong-limit case a positive-arrow model of the indicated
-cofinality must have a universal family of strictly intermediate size. -/
-theorem intermediate_universal_of_positive {I : Type} (hI : #I = OmegaLimit)
+/-- In the strong-limit regime it suffices to cover an approximating
+reference family of size at most λ⁺. Each individual total assignment
+uses at most λ references to handle every countable restriction. -/
+theorem negative_at_omega_of_local_approximation {I : Type} (hI : #I = OmegaLimit)
     (hlim : ∀ n : ℕ, (2 : Cardinal.{0}) ^ ℵ_ (n : Ordinal) < OmegaLimit)
-    (hco : ((2 : Cardinal.{0}) ^ OmegaLimit).ord.cof = Order.succ OmegaLimit)
-    (hpos : CardinalCountableColorRamsey (Order.succ OmegaLimit)) :
-    ∃ U : Set (Set I), OmegaLimit < #U ∧ #U < (2 : Cardinal.{0}) ^ OmegaLimit ∧
-      Universal ℵ₀ U := by
+    (H : Set (Set I)) (hH : #H ≤ Order.succ OmegaLimit)
+    (ha : ∀ B : Set I, ∃ T ⊆ H, #T ≤ OmegaLimit ∧ Approximates T B) :
+    ¬ CardinalCountableColorRamsey (Order.succ OmegaLimit) := by
   classical
-  have hun : ∃ U : Set (Set I), #U < (2 : Cardinal.{0}) ^ OmegaLimit ∧ Universal ℵ₀ U := by
-    by_contra hn
-    have hλ : ℵ₀ ≤ OmegaLimit := aleph0_le_aleph ω
-    have hc : ℵ₀ ≤ ((2 : Cardinal.{0}) ^ OmegaLimit).ord.cof := by
-      rw [hco]
-      exact hλ.trans (Order.le_succ _)
-    have hneg := negative_of_full_density (I := I) (θ := (2 : Cardinal.{0}) ^ OmegaLimit) (by rw [mk_set, hI])
-      (hλ.trans (Cardinal.cantor _).le) hc
-      (fun U hu => le_of_not_gt (fun h => hn ⟨U, h, hu⟩))
-    rw [hco] at hneg
-    exact hneg hpos
-  obtain ⟨U, hu, hall⟩ := hun
-  exact ⟨U, lt_of_not_ge (fun h => strong_limit_escape hI hlim U h hall), hu, hall⟩
+  let κ := Order.succ OmegaLimit
+  have homega : ℵ₀ ≤ OmegaLimit := aleph0_le_aleph ω
+  have hk : ℵ₀ ≤ κ := homega.trans (Order.le_succ _)
+  obtain ⟨rank⟩ := (Cardinal.le_def H κ.ord.ToType).mp
+    (by simpa only [mk_ord_toType] using hH)
+  let F (i : κ.ord.ToType) : Set (Set I) := {B | ∃ h : B ∈ H, rank ⟨B,h⟩ ≤ i}
+  apply negative_of_small_approximations H F
+  · intro i j hij B
+    rintro ⟨hb, hr⟩
+    exact ⟨hb, hr.trans hij⟩
+  · intro B hb
+    exact ⟨rank ⟨B,hb⟩, hb, le_rfl⟩
+  · intro i
+    have hf (B : F i) : B.1 ∈ H := B.2.choose
+    have hle : #(F i) ≤ #(Iic i) := mk_le_of_injective
+      (f := fun B : F i => (⟨rank ⟨B.1, hf B⟩, B.2.choose_spec⟩ : Iic i))
+      (fun B C he => Subtype.ext (congrArg Subtype.val (rank.injective (congrArg Subtype.val he))))
+    have hlt := mk_Iic_lt i (by rw [mk_ord_toType, type_toType])
+      (by rw [mk_ord_toType]; exact hk)
+    rw [mk_ord_toType] at hlt
+    exact strong_limit_escape hI hlim _ (Order.lt_succ_iff.mp (lt_of_le_of_lt hle hlt))
+  · intro B
+    obtain ⟨T, hsub, hsmall, ht⟩ := ha B
+    refine ⟨T, hsub, ?_, ht⟩
+    rw [(isRegular_succ homega).cof_ord]
+    exact hsmall.trans_lt (Order.lt_succ _)
+
+/-- A small aleph index precludes a singular cardinal of large cofinality. -/
+theorem cofinality_at_small_index (o : Ordinal.{u})
+    (h : o.card < (ℵ_ o).ord.cof) : (ℵ_ o).ord.cof = ℵ_ o := by
+  induction o using Ordinal.limitRecOn with
+  | zero =>
+    rw [aleph_zero]
+    exact isRegular_aleph0.cof_ord
+  | add_one o _ =>
+    rw [← succ_aleph]
+    exact (isRegular_succ (aleph0_le_aleph o)).cof_ord
+  | limit o ho _ =>
+    have he : (ℵ_ o).ord.cof = o.cof := by
+      first | exact? | rw [ord_aleph]; exact?
+    have hle : o.cof ≤ o.card := by exact?
+    exact False.elim (h.not_ge (he.le.trans hle))
+
+/-- If the power has a small aleph index, the full-density transfer
+cannot target the first successor across a strict local power gap. -/
+theorem cube_cof_ne_target_of_small_index {o : Ordinal.{0}}
+    (hidx : o.card < Order.succ OmegaLimit)
+    (hp : (2 : Cardinal.{0}) ^ OmegaLimit = ℵ_ o)
+    (hgap : Order.succ OmegaLimit < (2 : Cardinal.{0}) ^ OmegaLimit) :
+    ((2 : Cardinal.{0}) ^ OmegaLimit).ord.cof ≠ Order.succ OmegaLimit := by
+  rw [hp] at hgap ⊢
+  intro hc
+  have hi : o.card < (ℵ_ o).ord.cof := by rwa [hc]
+  exact hgap.ne (hc.symm.trans (cofinality_at_small_index o hi))
+
+/-- A positive-arrow model requires a hard-to-approximate assignment for
+every proposed reference family of successor size. -/
+theorem obstruction_in_positive_model {I : Type} (hI : #I = OmegaLimit)
+    (hlim : ∀ n : ℕ, (2 : Cardinal.{0}) ^ ℵ_ (n : Ordinal) < OmegaLimit)
+    (hpos : CardinalCountableColorRamsey (Order.succ OmegaLimit))
+    (H : Set (Set I)) (hH : #H ≤ Order.succ OmegaLimit) :
+    ∃ B : Set I, ∀ T ⊆ H, #T ≤ OmegaLimit → ¬ Approximates T B := by
+  classical
+  by_contra! ha
+  apply negative_at_omega_of_local_approximation hI hlim H hH _ hpos
+  intro B
+  obtain ⟨T, hsub, hs, ht⟩ := ha B
+  exact ⟨T, hsub, hs, ht⟩
 
 end Erdos1168.Caliber
 
@@ -246,5 +301,7 @@ end Erdos1168.Caliber
 #print axioms Erdos1168.Caliber.successor_chain_iff
 #print axioms Erdos1168.Caliber.omega_chain_iff
 
-#print axioms Erdos1168.Caliber.intermediate_universal_of_positive
+#print axioms Erdos1168.Caliber.cube_cof_ne_target_of_small_index
+#print axioms Erdos1168.Caliber.negative_at_omega_of_local_approximation
+#print axioms Erdos1168.Caliber.obstruction_in_positive_model
 #print axioms Erdos1168.Caliber.negative_of_small_approximations
