@@ -1,0 +1,57 @@
+name: Tau Ceti compatibility smoke
+on:
+  pull_request:
+    paths:
+      - 'research/tauceti-pilot/**'
+      - '.github/workflows/tauceti-compatibility-smoke.yml'
+  workflow_dispatch:
+concurrency:
+  group: tauceti-compatibility-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: research/tauceti-pilot
+          build: false
+          test: false
+          use-mathlib-cache: false
+      - name: Verify pins and cache targeted Mathlib imports
+        working-directory: research/tauceti-pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f lake-manifest.json ]]; then lake update; fi
+          python3 verify-pins.py
+          python3 - <<'PY' > mathlib-modules.txt
+          import pathlib, re
+          root = pathlib.Path('.lake/packages/TauCeti')
+          seen, mathlib = set(), set()
+          def scan(path):
+              if path in seen:
+                  return
+              seen.add(path)
+              for line in path.read_text().splitlines():
+                  m = re.match(r'^(?:public\s+)?(?:meta\s+)?import\s+([^\s]+)', line)
+                  if not m:
+                      continue
+                  name = m.group(1)
+                  if name == 'Mathlib' or name.startswith('Mathlib.'):
+                      mathlib.add(name)
+                  elif name.startswith(('TauCeti.', 'scripts.')):
+                      scan(root / (name.replace('.', '/') + '.lean'))
+          scan(pathlib.Path('TauCetiPilot.lean'))
+          print('\n'.join(sorted(mathlib)))
+          PY
+          mapfile -t modules < mathlib-modules.txt
+          if (( ${#modules[@]} )); then lake exe cache get "${modules[@]}"; fi
+      - name: Run isolated import and standard-axiom smoke
+        run: bash research/tauceti-pilot/verify-smoke.sh
