@@ -1,0 +1,66 @@
+name: Scheduled localization diagonal replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/LocalizationDiagonal.lean'
+      - 'Erdos1218/FilterLocalization.lean'
+      - 'Erdos1218/FiniteLocalization.lean'
+      - 'LocalizationDiagonalChallenge.lean'
+      - 'comparator-localization-diagonal.json'
+      - 'scripts/verify-localization-diagonal.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/localization-diagonal.yml'
+  push:
+    branches: [main, 'research/scheduled-localization-diagonal']
+    paths:
+      - 'Erdos1218/LocalizationDiagonal.lean'
+      - 'Erdos1218/FilterLocalization.lean'
+      - 'Erdos1218/FiniteLocalization.lean'
+      - 'LocalizationDiagonalChallenge.lean'
+      - 'comparator-localization-diagonal.json'
+      - 'scripts/verify-localization-diagonal.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/localization-diagonal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: localization-diagonal-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build diagonal theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.LocalizationDiagonal
+          set -o pipefail
+          lake env lean Erdos1218/LocalizationDiagonal.lean | tee diagonal-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('diagonal-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168.LocalizationDiagonal.(?:scheduled_avoidance|not_hasLoc_of_schedule|not_hasDom_of_schedule)' depends on axioms: \[(.*?)\]", s, re.S)
+          assert len(rows) == 3, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay scheduled diagonal obstructions
+        run: bash scripts/verify-localization-diagonal.sh
