@@ -30,6 +30,18 @@ theorem HasOmittingChain.negative {I : Type u} {κ : Cardinal.{u}}
   obtain ⟨F, hm, hc, ho⟩ := h
   exact negative_of_omitting_chain κ F hm hc ho
 
+private theorem bounded_rank {X : Type u} {κ : Cardinal.{u}}
+    (rank : X → κ.ord.ToType) (hsmall : #X < κ.ord.cof) :
+    ∃ i, ∀ x : X, rank x ≤ i := by
+  by_contra! hn
+  have hco : IsCofinal (range rank) := by
+    intro i
+    obtain ⟨x, hx⟩ := hn i
+    exact ⟨rank x, mem_range_self x, hx.le⟩
+  have hle := Order.cof_le hco
+  rw [Ordinal.cof_toType] at hle
+  exact hsmall.not_ge (hle.trans mk_range_le)
+
 /-- Every covering chain captures a sufficiently small universal family
 in a single stage. This also applies to arbitrarily large stages. -/
 theorem no_chain_of_small_universal {I : Type u} {κ : Cardinal.{u}}
@@ -38,20 +50,51 @@ theorem no_chain_of_small_universal {I : Type u} {κ : Cardinal.{u}}
   classical
   rintro ⟨F, hm, hc, ho⟩
   choose rank hr using fun x : U => hc x.1
-  have hb : ∃ i, ∀ x : U, rank x ≤ i := by
-    by_contra! hn
-    have hco : IsCofinal (range rank) := by
-      intro i
-      obtain ⟨x, hx⟩ := hn i
-      exact ⟨rank x, mem_range_self x, hx.le⟩
-    have hle := Order.cof_le hco
-    rw [Ordinal.cof_toType] at hle
-    exact (not_le_of_gt hsmall) (hle.trans mk_range_le)
-  obtain ⟨i, hi⟩ := hb
+  obtain ⟨i, hi⟩ := bounded_rank rank hsmall
   apply ho i
   intro D A hD
   obtain ⟨B, hB, hag⟩ := hU D A hD
   exact ⟨B, hm (hi ⟨B, hB⟩) (hr ⟨B, hB⟩), hag⟩
+
+/-- Membership in the closure for the topology whose basic open sets
+prescribe countably many bits. -/
+def Approximates {I : Type u} (H : Set (Set I)) (B : Set I) : Prop :=
+  ∀ D : Set I, #D ≤ ℵ₀ → ∃ C ∈ H, ∀ x ∈ D, x ∈ C ↔ x ∈ B
+
+theorem closure_universal_iff {I : Type u} (H : Set (Set I)) :
+    Universal ℵ₀ {B | Approximates H B} ↔ Universal ℵ₀ H := by
+  constructor
+  · intro h D A hD
+    obtain ⟨B, hB, hag⟩ := h D A hD
+    obtain ⟨C, hC, hc⟩ := hB D hD
+    exact ⟨C, hC, fun x hx => (hc x hx).trans (hag x hx)⟩
+  · intro h D A hD
+    obtain ⟨B, hb, hag⟩ := h D A hD
+    exact ⟨B, (fun _ _ => ⟨B, hb, fun _ _ => Iff.rfl⟩), hag⟩
+
+/-- The stages need only cover a reference family H. Each total assignment
+must be approximable on all countable supports from one small subset of H.
+The resulting closures may have arbitrary cardinality. -/
+theorem negative_of_small_approximations {I : Type u} {κ : Cardinal.{u}}
+    (H : Set (Set I)) (stage : κ.ord.ToType → Set (Set I)) (hm : Monotone stage)
+    (hc : ∀ B ∈ H, ∃ i, B ∈ stage i) (ho : ∀ i, ¬ Universal ℵ₀ (stage i))
+    (ha : ∀ B : Set I, ∃ T ⊆ H, #T < κ.ord.cof ∧ Approximates T B) :
+    ¬ CardinalCountableColorRamsey κ := by
+  classical
+  apply negative_of_omitting_chain κ (fun i => {B | Approximates (stage i) B})
+  · intro i j hij B hB D hD
+    obtain ⟨C, hC, hag⟩ := hB D hD
+    exact ⟨C, hm hij hC, hag⟩
+  · intro B
+    obtain ⟨T, hTH, hsmall, ht⟩ := ha B
+    choose rank hr using fun x : T => hc x.1 (hTH x.2)
+    obtain ⟨i, hi⟩ := bounded_rank rank hsmall
+    refine ⟨i, ?_⟩
+    intro D hD
+    obtain ⟨C, hC, hag⟩ := ht D hD
+    exact ⟨C, hm (hi ⟨C, hC⟩) (hr ⟨C, hC⟩), hag⟩
+  · intro i hi
+    exact ho i ((closure_universal_iff (stage i)).mp hi)
 
 /-- A cofinal sequence is supplied explicitly so that this lemma also
 works with a nonminimal indexing order and a cube of size below θ. -/
@@ -110,16 +153,7 @@ theorem chain_of_cofinal_set {I : Type u} {κ θ : Cardinal.{u}}
     exact ⟨idx ⟨t, hmem⟩, ⟨t, hmem⟩, le_rfl, hb⟩
   · intro i
     let v (x : P i) : θ.ord.ToType := x.1.1
-    have hb : ∃ b, ∀ x, v x ≤ b := by
-      by_contra! hn
-      have hco : IsCofinal (range v) := by
-        intro b
-        obtain ⟨x, hx⟩ := hn b
-        exact ⟨v x, mem_range_self x, hx.le⟩
-      have h := Order.cof_le hco
-      rw [Ordinal.cof_toType, hcof] at h
-      exact (hpre i).not_ge (h.trans mk_range_le)
-    obtain ⟨b, hb⟩ := hb
+    obtain ⟨b, hb⟩ := bounded_rank v (by rw [hcof]; exact hpre i)
     have bound (B : F i) : rank B.1 ≤ b := by
       obtain ⟨t, hi, ht'⟩ := B.2
       exact ht'.trans (hb ⟨t, hi⟩)
@@ -186,6 +220,29 @@ theorem omega_chain_iff {I : Type} (hI : #I = OmegaLimit)
     · exact hc.not_ge h
     · exact (hs' n).not_ge hn
 
+/-- In the strong-limit case a positive-arrow model of the indicated
+cofinality must have a universal family of strictly intermediate size. -/
+theorem intermediate_universal_of_positive {I : Type} (hI : #I = OmegaLimit)
+    (hlim : ∀ n : ℕ, (2 : Cardinal.{0}) ^ ℵ_ (n : Ordinal) < OmegaLimit)
+    (hco : ((2 : Cardinal.{0}) ^ OmegaLimit).ord.cof = Order.succ OmegaLimit)
+    (hpos : CardinalCountableColorRamsey (Order.succ OmegaLimit)) :
+    ∃ U : Set (Set I), OmegaLimit < #U ∧ #U < (2 : Cardinal.{0}) ^ OmegaLimit ∧
+      Universal ℵ₀ U := by
+  classical
+  have hun : ∃ U : Set (Set I), #U < (2 : Cardinal.{0}) ^ OmegaLimit ∧ Universal ℵ₀ U := by
+    by_contra hn
+    have hλ : ℵ₀ ≤ OmegaLimit := aleph0_le_aleph ω
+    have hc : ℵ₀ ≤ ((2 : Cardinal.{0}) ^ OmegaLimit).ord.cof := by
+      rw [hco]
+      exact hλ.trans (Order.le_succ _)
+    have hneg := negative_of_full_density (I := I) (θ := (2 : Cardinal.{0}) ^ OmegaLimit) (by rw [mk_set, hI])
+      (hλ.trans (Cardinal.cantor _).le) hc
+      (fun U hu => le_of_not_gt (fun h => hn ⟨U, h, hu⟩))
+    rw [hco] at hneg
+    exact hneg hpos
+  obtain ⟨U, hu, hall⟩ := hun
+  exact ⟨U, lt_of_not_ge (fun h => strong_limit_escape hI hlim U h hall), hu, hall⟩
+
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_full_density
@@ -193,3 +250,6 @@ end Erdos1168.Caliber
 #print axioms Erdos1168.Caliber.chain_of_cofinal_sequence
 #print axioms Erdos1168.Caliber.successor_chain_iff
 #print axioms Erdos1168.Caliber.omega_chain_iff
+
+#print axioms Erdos1168.Caliber.intermediate_universal_of_positive
+#print axioms Erdos1168.Caliber.negative_of_small_approximations
