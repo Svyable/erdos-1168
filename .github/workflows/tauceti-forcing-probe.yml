@@ -63,19 +63,20 @@ jobs:
                       mathlib.add(name)
                   elif name.startswith(('TauCeti.', 'scripts.')):
                       scan(root / (name.replace('.', '/') + '.lean'))
-          for name in ('Probe.lean', 'Cohen.lean', 'Easton.lean'):
+          for name in ('Probe.lean', 'Cohen.lean', 'Easton.lean', 'BooleanDecisions.lean'):
               scan(pathlib.Path(name))
           print('\n'.join(sorted(mathlib)))
           PY
           mapfile -t modules < mathlib-modules.txt
           lake exe cache get "${modules[@]}"
-          lake build Probe Cohen Easton
+          lake build Probe Cohen Easton BooleanDecisions
           lake env lean Probe.lean | tee audit.log
           lake env lean Cohen.lean | tee -a audit.log
           lake env lean Easton.lean | tee -a audit.log
+          lake env lean BooleanDecisions.lean | tee -a audit.log
           python3 - <<'PY'
           import pathlib, re
-          names = re.findall(r'^#print axioms (\S+)', '\n'.join(pathlib.Path(n).read_text() for n in ('Probe.lean', 'Cohen.lean', 'Easton.lean')), re.M)
+          names = re.findall(r'^#print axioms (\S+)', '\n'.join(pathlib.Path(n).read_text() for n in ('Probe.lean', 'Cohen.lean', 'Easton.lean', 'BooleanDecisions.lean')), re.M)
           rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", pathlib.Path('audit.log').read_text())
           assert sorted(names) == sorted(n for n, _ in rows), rows
           for n, axioms in rows:
