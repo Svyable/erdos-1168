@@ -23,7 +23,7 @@ namespace Erdos1168BoundedTruth
 variable {B : Type v} [CompleteBooleanAlgebra B]
 variable {X : Type u} (code : X → PSet.{u})
 variable (D : Set (BName.{v,u} B))
-variable (c : X → D) (hc : ∀ x, (c x).val = (code x).toBName)
+variable (c : X → D)
 
 /-- Membership in the ground set is the join of equality to its
 canonical members, independently of the surrounding domain. -/
@@ -36,7 +36,8 @@ theorem ground_mem_join (z : BName.{v,u} B) :
 /-- The Boolean value of a bounded existential reduces to a join
 over the canonical ground elements. Only equality-extensionality
 of the predicate is required. -/
-theorem ground_exists (F : D → B)
+theorem ground_exists (hc : ∀ x, (c x).val = (code x).toBName)
+    (F : D → B)
     (hF : ∀ d e : D, BName.eqVal d.val e.val ⊓ F d ≤ F e) :
     (⨆ d : D, BName.memVal d.val ((PSet.mk X code).toBName) ⊓ F d) =
       ⨆ x, F (c x) := by
@@ -60,7 +61,8 @@ theorem ground_exists (F : D → B)
 
 /-- The Boolean value of a bounded universal reduces to a meet
 over the same canonical ground elements. -/
-theorem ground_forall (F : D → B)
+theorem ground_forall (hc : ∀ x, (c x).val = (code x).toBName)
+    (F : D → B)
     (hF : ∀ d e : D, BName.eqVal d.val e.val ⊓ F d ≤ F e) :
     (⨅ d : D, BName.memVal d.val ((PSet.mk X code).toBName) ⇨ F d) =
       ⨅ x, F (c x) := by
@@ -98,6 +100,7 @@ theorem truth_last_ext {α : Type*} {n : ℕ}
 
 /-- Concrete formula-level bounded existential evaluation. -/
 theorem truth_ground_exists {α : Type*} {n : ℕ}
+    (hc : ∀ x, (c x).val = (code x).toBName)
     (φ : Language.set.BoundedFormula α (n+1)) (a : α → D) (xs : Fin n → D) :
     (⨆ d : D, BName.memVal d.val ((PSet.mk X code).toBName) ⊓
       BName.truth D φ a (Fin.snoc xs d)) =
@@ -106,6 +109,7 @@ theorem truth_ground_exists {α : Type*} {n : ℕ}
 
 /-- Concrete formula-level bounded universal evaluation. -/
 theorem truth_ground_forall {α : Type*} {n : ℕ}
+    (hc : ∀ x, (c x).val = (code x).toBName)
     (φ : Language.set.BoundedFormula α (n+1)) (a : α → D) (xs : Fin n → D) :
     (⨅ d : D, BName.memVal d.val ((PSet.mk X code).toBName) ⇨
       BName.truth D φ a (Fin.snoc xs d)) =

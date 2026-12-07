@@ -33,3 +33,15 @@ roots = ["LocalizationDualChallenge"]
 [[lean_lib]]
 name = "FilterLocalizationChallenge"
 roots = ["FilterLocalizationChallenge"]
+
+[[lean_lib]]
+name = "VariableLocalizationChallenge"
+roots = ["VariableLocalizationChallenge"]
+
+[[lean_lib]]
+name = "LocalizationDiagonalChallenge"
+roots = ["LocalizationDiagonalChallenge"]
+
+[[lean_lib]]
+name = "AlmostScheduledStickChallenge"
+roots = ["AlmostScheduledStickChallenge"]

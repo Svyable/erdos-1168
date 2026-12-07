@@ -1,0 +1,20 @@
+{
+  "challenge_module": "LocalizationDiagonalChallenge",
+  "solution_module": "Erdos1218.LocalizationDiagonal",
+  "theorem_names": [
+    "Erdos1168.LocalizationDiagonal.scheduled_avoidance",
+    "Erdos1168.LocalizationDiagonal.not_hasLoc_of_schedule",
+    "Erdos1168.LocalizationDiagonal.not_hasDom_of_schedule"
+  ],
+  "definition_names": [
+    "Erdos1168.LocalizationDiagonal.DiagonalSchedule",
+    "Erdos1168.FilterLocalization.EventualCover",
+    "Erdos1168.FilterLocalization.HasLoc",
+    "Erdos1168.FilterLocalization.HasDom"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,6 +1,7 @@
 module
 
 public import Erdos1218.CaliberAtOmega
+public import Erdos1218.CountableHull
 public import Erdos1218.OmittingChain
 public import Erdos1218.EHR1168
 public import Erdos1218.LocalArithmetic
@@ -23,3 +24,8 @@ public import Erdos1218.BackwardExactThreshold
 public import Erdos1218.AsymmetricTransversalThreshold
 
 public import Erdos1218.CohenDestruction
+public import Erdos1218.RadoClubDomination
+public import Erdos1218.FirstDifference
+public import Erdos1218.FirstDifferenceWiring
+public import Erdos1218.CutSlalomSufficiency
+public import Erdos1218.RainbowClique
