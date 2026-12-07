@@ -66,7 +66,7 @@ theorem backward_future_block_obstruction (μ θ κ : Cardinal.{0})
   let c : Sym2 (I × A) → ℕ := Sym2.lift
     ⟨fun x y => if (x.1 = i₀ ∧ x.2.1 = y.1) ∨
         (y.1 = i₀ ∧ y.2.1 = x.1) then 0 else 1,
-      fun x y => by rw [or_comm]⟩
+      fun x y => by simp only [or_comm]⟩
   have hc (x y : I × A) : c s(x, y) =
       (if (x.1 = i₀ ∧ x.2.1 = y.1) ∨
         (y.1 = i₀ ∧ y.2.1 = x.1) then 0 else 1) := rfl
@@ -113,7 +113,7 @@ theorem backward_height_obstruction (μ θ κ : Cardinal.{0})
   let c : Sym2 (I × A) → ℕ := Sym2.lift
     ⟨fun x y => if (x.1 < y.1 ∧ y.2 < x.2) ∨
         (y.1 < x.1 ∧ x.2 < y.2) then 1 else 0,
-      fun x y => by rw [or_comm]⟩
+      fun x y => by simp only [or_comm]⟩
   have hc (x y : I × A) : c s(x,y) =
       (if (x.1 < y.1 ∧ y.2 < x.2) ∨
         (y.1 < x.1 ∧ x.2 < y.2) then 1 else 0) := rfl
@@ -165,8 +165,9 @@ theorem backward_height_obstruction (μ θ κ : Cardinal.{0})
       Prod.ext (show (g i).1 = i from hg i) rfl
     rw [he (q n), he (q (n+1))] at hh
     exact lt_of_not_ge (fun hle => hh ((hz _ _ (hq n) _ _).mpr hle))
+  have wf : WellFounded ((· < ·) : A → A → Prop) := wellFounded_lt
   have descend (b : A) : ∀ n, a n = b → False := by
-    induction b using wellFounded_lt.induction with
+    induction b using wf.induction with
     | h b ih =>
       intro n hn
       exact ih (a (n+1)) (hn ▸ step n) (n+1) rfl
