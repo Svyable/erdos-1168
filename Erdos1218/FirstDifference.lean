@@ -212,11 +212,11 @@ theorem bitSignature_separates (x : A → ι → Bool)
     cases hxa : x a i <;> cases hxb : x b i <;> simp_all
   · simp [mcol, hex]
 
-/-- The arithmetic-free signature argument rules out every binary meet
-coloring as a witness at a regular cardinal strictly above continuum. -/
-theorem homogeneous_or_triangle_above_continuum {J V : Type}
-    [LinearOrder J] [WellFoundedLT J] (κ : Cardinal.{0}) (hκ : κ.IsRegular)
-    (hcont : (2 : Cardinal.{0}) ^ ℵ₀ < κ)
+/-- The actual pigeonhole threshold is the cofinality of the target
+cardinal, not the cardinal itself. -/
+theorem homogeneous_or_triangle_above_continuum_cof {J V : Type}
+    [LinearOrder J] [WellFoundedLT J] (κ : Cardinal.{0}) (hκ : ℵ₀ ≤ κ)
+    (hcont : (2 : Cardinal.{0}) ^ ℵ₀ < κ.ord.cof)
     (x : V → J → Bool) (h : J × (J → Option Bool) → ℕ) (hV : κ ≤ #V) :
     (∃ B : Set V, κ ≤ #B ∧ ∀ a ∈ B, ∀ b ∈ B, a ≠ b → mcol x h a b = 0) ∨
       HasTriangle x h := by
@@ -225,12 +225,23 @@ theorem homogeneous_or_triangle_above_continuum {J V : Type}
   · exact Or.inr htri
   left
   have hsmall : #(Set ℕ) < κ.ord.cof := by
-    rw [hκ.cof_ord, mk_set, mk_nat]
+    rw [mk_set, mk_nat]
     exact hcont
-  obtain ⟨s, hs⟩ := infinite_pigeonhole_card (bitSignature x h) κ hV hκ.aleph0_le hsmall
+  obtain ⟨s, hs⟩ := infinite_pigeonhole_card (bitSignature x h) κ hV hκ hsmall
   refine ⟨(bitSignature x h) ⁻¹' {s}, hs, fun a ha b hb _ => ?_⟩
   exact bitSignature_separates x h htri
     ((show bitSignature x h a = s from ha).trans (show bitSignature x h b = s from hb).symm)
+
+/-- In particular no binary meet witness exists at any regular cardinal
+strictly above the continuum. -/
+theorem homogeneous_or_triangle_above_continuum {J V : Type}
+    [LinearOrder J] [WellFoundedLT J] (κ : Cardinal.{0}) (hκ : κ.IsRegular)
+    (hcont : (2 : Cardinal.{0}) ^ ℵ₀ < κ)
+    (x : V → J → Bool) (h : J × (J → Option Bool) → ℕ) (hV : κ ≤ #V) :
+    (∃ B : Set V, κ ≤ #B ∧ ∀ a ∈ B, ∀ b ∈ B, a ≠ b → mcol x h a b = 0) ∨
+      HasTriangle x h :=
+  homogeneous_or_triangle_above_continuum_cof κ hκ.aleph0_le
+    (by rw [hκ.cof_ord]; exact hcont) x h hV
 
 end Erdos1168.FirstDifference
 
@@ -240,3 +251,5 @@ end Erdos1168.FirstDifference
 
 #print axioms Erdos1168.FirstDifference.bitSignature_separates
 #print axioms Erdos1168.FirstDifference.homogeneous_or_triangle_above_continuum
+
+#print axioms Erdos1168.FirstDifference.homogeneous_or_triangle_above_continuum_cof
