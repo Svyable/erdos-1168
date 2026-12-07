@@ -2,9 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Use the release's manifest, not a separately chosen Mathlib version.
-if [[ ! -f lake-manifest.json ]]; then
-  lake update
-fi
+# Loading the locked workspace materializes missing dependency checkouts.
+# Do not resolve floating revisions with lake update.
+test -f lake-manifest.json
+lake env lean --version
 python3 verify-pins.py
 # Default: build only the import closure of the selected modules.
 # Optional official cache for a machine with enough disk, never required.

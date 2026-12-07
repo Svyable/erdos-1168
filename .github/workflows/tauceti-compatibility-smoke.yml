@@ -29,8 +29,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! -f lake-manifest.json ]]; then lake update; fi
+          test -f lake-manifest.json
+          lake env lean --version
           python3 verify-pins.py
+          git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
           python3 - <<'PY' > mathlib-modules.txt
           import pathlib, re
           root = pathlib.Path('.lake/packages/TauCeti')
@@ -54,4 +56,6 @@ jobs:
           mapfile -t modules < mathlib-modules.txt
           if (( ${#modules[@]} )); then lake exe cache get "${modules[@]}"; fi
       - name: Run isolated import and standard-axiom smoke
-        run: bash research/tauceti-pilot/verify-smoke.sh
+        run: |
+          bash research/tauceti-pilot/verify-smoke.sh
+          git diff --exit-code -- research/tauceti-pilot/lake-manifest.json research/tauceti-pilot/lean-toolchain research/tauceti-pilot/lakefile.toml
