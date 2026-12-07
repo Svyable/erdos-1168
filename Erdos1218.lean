@@ -18,3 +18,5 @@ public import Erdos1218.ShiftLocalization
 public import Erdos1218.FiniteLocalization
 public import Erdos1218.SlalomTransfer
 public import Erdos1218.ForwardTransversalReduction
+
+public import Erdos1218.RadoClubDomination
