@@ -29,3 +29,7 @@ roots = ["TransversalChallenge"]
 [[lean_lib]]
 name = "LocalizationDualChallenge"
 roots = ["LocalizationDualChallenge"]
+
+[[lean_lib]]
+name = "FilterLocalizationChallenge"
+roots = ["FilterLocalizationChallenge"]
