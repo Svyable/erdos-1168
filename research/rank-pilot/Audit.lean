@@ -1,6 +1,7 @@
 module
 
 import RankPilot
+import HullWitness
 #print axioms Erdos1168.Caliber.approximates_iff_rank_tests
 #print axioms Erdos1168.Caliber.approximates_has_rank_witnesses
 #print axioms Erdos1168.Caliber.approximates_rank_segments

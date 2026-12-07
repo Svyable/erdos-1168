@@ -30,7 +30,7 @@ jobs:
           cp -R ../../Erdos1218 .
           mapfile -t modules < <(sed -nE 's/^(public )?import (Mathlib[^ ]*).*/\2/p' Erdos1218/*.lean | sort -u)
           lake exe cache get "${modules[@]}" Mathlib.SetTheory.Cardinal.Regular
-          lake build RankPilot
+          lake build HullWitness RankPilot
           lake env lean Audit.lean | tee audit.log
           python3 - <<'PY'
           import pathlib, re

@@ -1,5 +1,5 @@
 name = "RankPilot"
-defaultTargets = ["RankPilot"]
+defaultTargets = ["HullWitness", "RankPilot"]
 
 [[require]]
 name = "mathlib"

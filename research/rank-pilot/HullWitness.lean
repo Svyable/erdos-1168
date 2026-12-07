@@ -63,14 +63,14 @@ theorem power_le_of_cofinal_countable_tests
       intro A B h
       exact Subtype.ext (inj (funext fun n => congrArg Subtype.val (congrFun h n)))
     have hle := mk_le_of_injective hfi
-    rw [mk_arrow, mk_nat] at hle
+    simp only [mk_arrow, mk_nat, lift_id] at hle
     have he : #E.1 ≤ (2 : Cardinal.{0}) ^ ℵ₀ :=
       (hc E.1 E.2).trans (Cardinal.cantor _).le
     exact hle.trans (by
       calc
         #E.1 ^ ℵ₀ ≤ ((2 : Cardinal.{0}) ^ ℵ₀) ^ ℵ₀ := by gcongr
         _ = 2 ^ ℵ₀ := by rw [← power_mul, mul_eq_self le_rfl])
-  have hall : (⋃ E, piece E) = univ := by
+  have hall : (⋃ E, piece E) = Set.univ := by
     apply Set.eq_univ_of_forall
     intro B
     obtain ⟨E, he, hh⟩ := hcof (range (code B)) (mk_range_le.trans (mk_nat.le))
@@ -85,7 +85,7 @@ theorem power_le_of_cofinal_countable_tests
       ℵ_ ((0 : ℕ) : Ordinal) < OmegaLimit)
   have hinf : ℵ₀ ≤ θ := (Cardinal.cantor ℵ₀).le.trans (le_max_right _ _)
   have hlt : θ < (2 : Cardinal.{0}) ^ OmegaLimit :=
-    max_lt hsmall (hcsmall.trans (Cardinal.cantor _))
+    max_lt_iff.mpr ⟨hsmall, hcsmall.trans (Cardinal.cantor _)⟩
   exact hlt.not_ge (bound.trans ((mul_le_mul' (le_max_left _ _) (le_max_right _ _)).trans
     (mul_eq_self hinf).le))
 

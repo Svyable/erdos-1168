@@ -1,6 +1,6 @@
 module
 
-public import HullWitness
+public import Erdos1218.CountableHull
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
 public section
@@ -44,7 +44,7 @@ theorem approximates_has_rank_witnesses (hr : ∀ x, r x < ω₁)
 
 /-- The full initial-segment family approximates the all-ones assignment. -/
 theorem approximates_rank_segments (hr : ∀ x, r x < ω₁) :
-    Approximates (range (fun β : Iio (ω₁ : Ordinal.{0}) => r ⁻¹' Iio β.1)) univ := by
+    Approximates (range (fun β : Iio (ω₁ : Ordinal.{0}) => r ⁻¹' Iio β.1)) Set.univ := by
   intro D hD
   obtain ⟨β, hβ, hb⟩ := (Cardinal.le_aleph0_iff_set_countable.1 hD
     ).exists_lt_omega_one_forall_lt (fun x _ => hr x)
@@ -53,7 +53,7 @@ theorem approximates_rank_segments (hr : ∀ x, r x < ω₁) :
 /-- For a cofinal rank, a single coordinate defeats any sequence of initial segments. -/
 theorem not_approximates_seq_rank_segments
     (hcof : ∀ β < ω₁, ∃ x, β ≤ r x) (f : ℕ → Iio (ω₁ : Ordinal.{0})) :
-    ¬ Approximates (range (fun n => r ⁻¹' Iio (f n).1)) univ := by
+    ¬ Approximates (range (fun n => r ⁻¹' Iio (f n).1)) Set.univ := by
   let β := ⨆ n, (f n).1
   have hβ : β < ω₁ := Ordinal.iSup_lt_omega_one fun n => (f n).2
   obtain ⟨x, hx⟩ := hcof β hβ
