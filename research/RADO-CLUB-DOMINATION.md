@@ -195,7 +195,7 @@ its local powers exceed κ. This identifies a concrete forcing
 target different from the large Cohen products of §5 (which
 have large dominating numbers). Generalized Hechler forcing
 and Easton products of generalized cardinal-invariant
-forcings are relevant; see [Generalized tower spectra](https://doi.org/10.1017/jsl.2024.61)
+forcings are relevant; see [Generalized tower spectra](https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/generalized-tower-spectra/908538269C4A4E578732D2F0B9552BA5)
 and the Cummings–Shelah work cited there. We have not verified
 a simultaneous forcing realization of the new hypotheses.
 
