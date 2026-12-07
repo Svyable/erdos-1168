@@ -40,7 +40,7 @@ theorem exists_disjoint_large_pieces {V : Type} (μ : Cardinal.{0})
 
 theorem exists_piece_subset {V I : Type} (P : I → Set V) (X : Set V)
     (hdis : ∀ i j, i ≠ j → Disjoint (P i) (P j))
-    (S : Set V) (hsub : ∀ i, P i ⊆ S) (hsmall : #(S \ X) < #I) :
+    (S : Set V) (hsub : ∀ i, P i ⊆ S) (hsmall : #((S \ X) : Set V) < #I) :
     ∃ i, P i ⊆ X := by
   sorry
 
@@ -50,7 +50,7 @@ theorem negative_of_almost_guessing
     (hlarge : ∀ β n (S : F β n), Order.succ (ℵ_ (n : Ordinal)) < #S.1)
     (hbelow : ∀ β n (S : F β n), S.1 ⊆ Iio β)
     (hguess : ∀ X : Set Vtx, #X = ℵ_ (ω + 1) →
-      ∃ β ∈ X, ∃ n : ℕ, ∃ S : F β n, #(S.1 \ X) < ℵ_ (n : Ordinal)) :
+      ∃ β ∈ X, ∃ n : ℕ, ∃ S : F β n, #((S.1 \ X) : Set Vtx) < ℵ_ (n : Ordinal)) :
     ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{0}) := by
   sorry
 

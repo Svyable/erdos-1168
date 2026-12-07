@@ -41,7 +41,7 @@ theorem exists_disjoint_large_pieces {V : Type} (μ : Cardinal.{0})
     let k (j : τ.ord.ToType) : P i := ⟨(e (i,j)).1, mem_range_self j⟩
     have hk : Function.Injective k := by
       intro j j' he
-      have hval : (e (i,j)).1 = (e (i,j')).1 := congrArg Subtype.val he
+      have hval : (e (i,j)).1 = (e (i,j')).1 := congrArg (fun z : P i => z.1) he
       exact congrArg Prod.snd (e.injective (Subtype.ext hval))
     have hle := mk_le_of_injective hk
     rw [mk_ord_toType] at hle
@@ -54,7 +54,7 @@ theorem exists_disjoint_large_pieces {V : Type} (μ : Cardinal.{0})
 
 theorem exists_piece_subset {V I : Type} (P : I → Set V) (X : Set V)
     (hdis : ∀ i j, i ≠ j → Disjoint (P i) (P j))
-    (S : Set V) (hsub : ∀ i, P i ⊆ S) (hsmall : #(S \ X) < #I) :
+    (S : Set V) (hsub : ∀ i, P i ⊆ S) (hsmall : #((S \ X) : Set V) < #I) :
     ∃ i, P i ⊆ X := by
   classical
   by_contra h
@@ -62,11 +62,11 @@ theorem exists_piece_subset {V I : Type} (P : I → Set V) (X : Set V)
     by_contra! hn
     exact h ⟨i, hn⟩
   choose x hx using hb
-  let e (i : I) : S \ X := ⟨x i, hsub i (hx i).1, (hx i).2⟩
+  let e (i : I) : {x : V // x ∈ (S \ X : Set V)} := ⟨x i, hsub i (hx i).1, (hx i).2⟩
   have he : Function.Injective e := by
     intro i j hij
     by_contra hne
-    have hval : x i = x j := congrArg Subtype.val hij
+    have hval : x i = x j := congrArg (fun z : {x : V // x ∈ (S \ X : Set V)} => z.1) hij
     exact Set.disjoint_left.mp (hdis i j hne) (hx i).1 (hval.symm ▸ (hx j).1)
   exact (not_le_of_gt hsmall) (mk_le_of_injective he)
 
@@ -101,14 +101,14 @@ theorem negative_of_almost_guessing
     (hlarge : ∀ β n (S : F β n), Order.succ (ℵ_ (n : Ordinal)) < #S.1)
     (hbelow : ∀ β n (S : F β n), S.1 ⊆ Iio β)
     (hguess : ∀ X : Set Vtx, #X = ℵ_ (ω + 1) →
-      ∃ β ∈ X, ∃ n : ℕ, ∃ S : F β n, #(S.1 \ X) < ℵ_ (n : Ordinal)) :
+      ∃ β ∈ X, ∃ n : ℕ, ∃ S : F β n, #((S.1 \ X) : Set Vtx) < ℵ_ (n : Ordinal)) :
     ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{0}) := by
   classical
   let G : Schedule := ⟨F, hsmall, hlarge, hbelow⟩
   apply negative_of_schedule (refineSchedule G)
   intro X hX
   obtain ⟨β, hβ, n, S, hS⟩ := hguess X hX
-  have hS' : #(S.1 \ X) < #((ℵ_ (n : Ordinal) : Cardinal.{0}).ord.ToType) := by
+  have hS' : #((S.1 \ X) : Set Vtx) < #((ℵ_ (n : Ordinal) : Cardinal.{0}).ord.ToType) := by
     rw [mk_ord_toType]
     exact hS
   obtain ⟨i, hi⟩ := exists_piece_subset (pieces G β n S) X
