@@ -155,7 +155,7 @@ theorem antichain_bound_of_small_graphs {X : Type u} {κ μ : Cardinal.{u}}
   have hc : #(L × L × Bool) ≤ μ := by
     have hb : (2 : Cardinal.{u}) ≤ μ := (by simp : (2 : Cardinal.{u}) ≤ ℵ₀).trans hμ
     calc
-      #(L × L × Bool) = μ * (μ * 2) := by simp [mk_prod, hl, mk_bool]
+      #(L × L × Bool) = μ * (μ * 2) := by simp [mk_prod, hl]
       _ ≤ μ * (μ * μ) := mul_le_mul' le_rfl (mul_le_mul' le_rfl hb)
       _ = μ := by rw [mul_eq_self hμ, mul_eq_self hμ]
   have hr : PartitionRel (Order.succ (2 ^ μ)) (Order.succ μ) 2 μ := by
@@ -166,8 +166,8 @@ theorem antichain_bound_of_small_graphs {X : Type u} {κ μ : Cardinal.{u}}
   obtain ⟨t⟩ := nonempty_orderEmbedding_of_finite_infinite (Fin 3) H
   let T : Fin 3 ↪o J := t.trans (OrderEmbedding.subtype _)
   let s01 : Fin 2 ↪o J := (Fin.succAboveOrderEmb (2 : Fin 3)).trans T
-  let s02 : Fin 2 ↪o A := (Fin.succAboveOrderEmb (1 : Fin 3)).trans T
-  let s12 : Fin 2 ↪o A := (Fin.succAboveOrderEmb (0 : Fin 3)).trans T
+  let s02 : Fin 2 ↪o J := (Fin.succAboveOrderEmb (1 : Fin 3)).trans T
+  let s12 : Fin 2 ↪o J := (Fin.succAboveOrderEmb (0 : Fin 3)).trans T
   have hm (s : Fin 2 ↪o Fin 3) (k : Fin 2) : (s.trans T) k ∈ H := (t (s k)).2
   have h₁ := TauCeti.isHomogeneousOn_def.mp hhom s01 s02 (hm _) (hm _)
   have h₂ := TauCeti.isHomogeneousOn_def.mp hhom s02 s12 (hm _) (hm _)
