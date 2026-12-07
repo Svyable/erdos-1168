@@ -24,7 +24,7 @@ theorem exists_disjoint_cardinal_refinement {I V : Type}
   have hD : #D ≤ κ := by
     change #(I × L) ≤ κ
     rw [Cardinal.mk_prod, mk_ord_toType]
-    exact (mul_le_mul' hI le_rfl).trans (mul_eq_self hκ).le
+    simpa only [Cardinal.lift_id] using (mul_le_mul' hI (le_refl κ)).trans (mul_eq_self hκ).le
   have hDL : #D ≤ #L := by rw [mk_ord_toType]; exact hD
   obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hDL
   let R : D → D → Prop := fun d b => e d < e b
@@ -121,7 +121,7 @@ theorem packed_transversal_iff (μ ν θ κ : Cardinal.{0})
     let L := κ.ord.ToType
     have hLI : #(L × I) ≤ κ := by
       rw [Cardinal.mk_prod, mk_ord_toType, mk_ord_toType]
-      exact (mul_le_mul' le_rfl hθκ).trans (mul_eq_self hκ).le
+      simpa only [Cardinal.lift_id] using (mul_le_mul' (le_refl κ) hθκ).trans (mul_eq_self hκ).le
     obtain ⟨U,hU,hcard,hdis⟩ := exists_disjoint_cardinal_refinement κ hκ hLI
       (fun p : L × I => W p.2) (fun p => hW p.2)
     have hsingle := (asymmetric_transversal_iff μ ν θ κ hμ hν hθ).mpr h
@@ -144,8 +144,9 @@ theorem packed_transversal_iff (μ ν θ κ : Cardinal.{0})
       fun t i j hij => (hg t).2.2 i j hij⟩
     intro p q he
     by_contra hn
-    exact (Set.disjoint_left.mp (hdis p q hn))
-      ((hg p.1).2.1 p.2) (he ▸ (hg q.1).2.1 q.2)
+    have hq : f q ∈ U q := (hg q.1).2.1 q.2
+    have hp : f p ∈ U p := (hg p.1).2.1 p.2
+    exact (Set.disjoint_left.mp (hdis p q hn)) hp (he ▸ hq)
 
 end Erdos1168.TransversalSharpness
 
