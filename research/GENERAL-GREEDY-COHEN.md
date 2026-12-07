@@ -126,18 +126,51 @@ factorization of §3. Tail avoidance descends to M: every sequence
 of chromatic-small sets in M is still small in the final model,
 and the witness α,N is absolute for fixed rows and sets. The
 complementary product is countably closed, so the countable-sequence
-hypothesis used above holds. Thus no such family exists there.
+hypothesis used above holds. Thus no family satisfying this weak tail-avoidance condition can
+also be a witness there. The weak condition by itself is not excluded:
+for example a sufficiently rich repeated family may have both many
+avoiding rows and many captured rows. The stronger GHS-style condition
+that all but fewer than κ rows eventually avoid each small-set sequence
+is excluded outright, since the captured κ rows contradict it.
 
-This is a strictly wider obstruction than the prior tail-cofinal
-Rado projection destruction in COHEN-DESTRUCTION-RADO-SCALES.md.
-It excludes a full-chromatic-ideal eventual avoidance route with
-arbitrary local full-chromatic graphs; it does NOT exclude a family
-merely meeting each independent box in <κ points. Such a family
+This generalizes the earlier Cohen destruction mechanism from Rado
+triple graphs to arbitrary full-chromatic triangle-free graphs. It
+is not a logical strengthening of the prior theorem on all Rado
+rows with a cofinal first projection; those need not satisfy full
+chromatic tail avoidance. It does NOT exclude a family merely
+meeting each independent box in <κ points. Such a family
 need not be tail-avoiding. Nor does it exclude envelope methods
 with nonchromatic local exclusions, alternative edge certificates,
 or an original negative-arrow witness.
 
-## 5. Next target and review boundaries
+## 5. A residual necessary condition on every coordinated witness
+
+By the contrapositive of §4, in the stated Cohen test model, every
+κ-sized subfamily of a successful full-chromatic local-graph witness
+must FAIL weak tail avoidance. Relabel that subfamily by κ. There
+are μ_n-colorable envelopes H_n and β<κ such that for every α≥β
+the set of coordinates with r_α(n)∈H_n is infinite. Since the
+continuum is <κ, thin to κ rows with the same infinite hit set I.
+Thus on each n∈I, every retained local value lies in H_n, a graph
+of chromatic number ≤μ_n.
+
+This isolates the surviving situation: on some infinite subsequence,
+all retained rows occupy a low-chromatic restriction of the original
+local graphs. If the chromatic bounds on I are uniformly bounded by
+a finite-index aleph ν<λ, then their palette signatures have ≤ν^ω<κ
+possibilities (small continuum). One can thin to κ rows independent
+simultaneously on I. If I is cofinite, finite-prefix recovery defeats
+the witness. If I has infinite complement, it removes I from the
+active coordinates; the original witness would have to persist on
+the complement.
+
+The unbounded-width case is not eliminated. In particular no
+countable iteration of κ-sized thinnings is legitimate without
+a separate fusion argument, and a cofinal sequence of μ_n can
+have μ_n-product cardinality κ or larger. The residual condition
+is a concrete restriction rather than a complete classification.
+
+## 6. Next target and review boundaries
 
 The surviving direct target in the Cohen test model is a κ-family
 of rows meeting each independent box in <κ points, without the
