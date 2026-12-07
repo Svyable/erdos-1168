@@ -28,3 +28,4 @@ public import Erdos1218.RadoClubDomination
 public import Erdos1218.FirstDifference
 public import Erdos1218.FirstDifferenceWiring
 public import Erdos1218.CutSlalomSufficiency
+public import Erdos1218.RainbowClique
