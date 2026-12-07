@@ -25,3 +25,7 @@ roots = ["Solution"]
 [[lean_lib]]
 name = "TransversalChallenge"
 roots = ["TransversalChallenge"]
+
+[[lean_lib]]
+name = "LocalizationDualChallenge"
+roots = ["LocalizationDualChallenge"]
