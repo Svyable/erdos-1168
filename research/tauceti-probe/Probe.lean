@@ -17,7 +17,7 @@ No assertion about generic extensions or the partition problem is made.
 public section
 
 open TauCeti.Forcing Cardinal Set
-universe u v
+universe u v w
 
 namespace Erdos1168TauCetiProbe
 
@@ -37,6 +37,25 @@ theorem full_product_countablyDistributive {I : Type u} (P : I → Type v)
     [∀ i, Preorder (P i)] (h : ∀ i, IsCountablyClosed (P i)) :
     IsCountablyDistributive (∀ i, P i) :=
   (full_product_countablyClosed P h).isCountablyDistributive
+
+/-- Full support preserves closure at *any* cardinal, with no bound on
+the size of the product index and no regularity hypothesis on κ. -/
+theorem full_product_ltClosed {I : Type u} (P : I → Type v)
+    [∀ i, Preorder (P i)] (κ : Cardinal.{w})
+    (h : ∀ i, IsLtClosed κ (P i)) : IsLtClosed κ (∀ i, P i) := by
+  classical
+  apply isLtClosed_iff.mpr
+  intro J _ _ _ hJ f hf
+  have hb (i : I) : ∃ q : P i, ∀ j : J, q ≤ f j i :=
+    isLtClosed_iff.mp (h i) J hJ (fun j => f j i)
+      (fun _ _ hjk => hf hjk i)
+  choose q hq using hb
+  exact ⟨q, fun j i => hq i j⟩
+
+theorem full_product_ltDistributive {I : Type u} (P : I → Type v)
+    [∀ i, Preorder (P i)] (κ : Cardinal.{w})
+    (h : ∀ i, IsLtClosed κ (P i)) : IsLtDistributive κ (∀ i, P i) :=
+  (full_product_ltClosed P κ h).isLtDistributive
 
 /-- Decision sets that are dense and downward closed admit simultaneous
 decisions on every countable coordinate. This uses the actual Tau Ceti
@@ -146,3 +165,6 @@ end Erdos1168TauCetiProbe
 
 #print axioms Erdos1168TauCetiProbe.possible_range_bound
 #print axioms Erdos1168TauCetiProbe.possible_range_not_cofinal
+
+#print axioms Erdos1168TauCetiProbe.full_product_ltClosed
+#print axioms Erdos1168TauCetiProbe.full_product_ltDistributive
