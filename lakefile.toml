@@ -43,5 +43,9 @@ name = "LocalizationDiagonalChallenge"
 roots = ["LocalizationDiagonalChallenge"]
 
 [[lean_lib]]
+name = "AlmostScheduledStickChallenge"
+roots = ["AlmostScheduledStickChallenge"]
+
+[[lean_lib]]
 name = "RowwiseBoxCoverChallenge"
 roots = ["RowwiseBoxCoverChallenge"]
