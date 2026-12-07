@@ -54,7 +54,7 @@ theorem negative_of_rowwise_box_cover (X : ℕ → Type)
     (hirr : ∀ n x, ¬ adj n x x)
     (htri : ∀ n x y z, adj n x y → adj n x z → adj n y z → False)
     (A : Type) (H : A → ∀ n, Set (X n)) (hA : #A ≤ ℵ_ (ω + 1))
-    (havoid : ∀ n (B : Set A), #B ≤ ℵ_ (n : Ordinal) →
+    (havoid : ∀ (n : ℕ) (B : Set A), #B ≤ ℵ_ (n : Ordinal) →
       ∃ x : X n, ∀ a ∈ B, x ∉ H a n)
     (hcover : ∀ D : ∀ n, Set (X n), IndependentBox X adj D →
       ∃ B : Set A, #B ≤ ℵ_ ω ∧
