@@ -47,5 +47,9 @@ name = "AlmostScheduledStickChallenge"
 roots = ["AlmostScheduledStickChallenge"]
 
 [[lean_lib]]
+name = "RowwiseBoxCoverChallenge"
+roots = ["RowwiseBoxCoverChallenge"]
+
+[[lean_lib]]
 name = "ActivationBoxChallenge"
 roots = ["ActivationBoxChallenge"]
