@@ -37,3 +37,7 @@ roots = ["FilterLocalizationChallenge"]
 [[lean_lib]]
 name = "VariableLocalizationChallenge"
 roots = ["VariableLocalizationChallenge"]
+
+[[lean_lib]]
+name = "LocalizationDiagonalChallenge"
+roots = ["LocalizationDiagonalChallenge"]

@@ -26,6 +26,7 @@ public import Erdos1218.AsymmetricTransversalThreshold
 public import Erdos1218.CohenDestruction
 public import Erdos1218.RadoClubDomination
 public import Erdos1218.FirstDifference
+public import Erdos1218.CutSlalomSufficiency
 public import Erdos1218.LinkRefinement
 public import Erdos1218.EngelkingKarlowicz
 public import Erdos1218.KnasterPreservation
