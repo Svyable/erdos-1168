@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Directional cardinal thresholds for infinite independent transversals"
+  description: >-
+    For infinite degree bound μ, the universal independent-transversal
+    guarantee on well-ordered families of at most μ disjoint blocks has
+    least sufficient uniform block size μ⁺⁺ under backward-only forbidden
+    neighborhood bounds, and μ⁺ under two-sided bounds. For exactly θ
+    infinite blocks indexed by the initial ordinal of θ, forward-only
+    bounds (or two-sided bounds) have the sharp criterion μ < κ and θ ≤ κ.
+    Two binary counterexamples separate the degree and block-count
+    obstructions, and binary compression preserves the local property.
+    These are local ZFC results, not solutions of Erdős 1168 or 1218.
+  authors: ["Sven Hardy Benson"]
+  responsible_maintainers: ["Sven Hardy Benson"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.LO", "math.CO"]
+  msc2020: ["03E05", "05D10", "03B35"]
+sources:
+  - title: "A directional dichotomy for independent transversals"
+    id: "https://github.com/Svyable/erdos-1168/blob/755195c8819529d1739c8d61007393533090af93/research/ordered-transversal-dichotomy.md"
+    type: other
+    relationship: formalizes
+    note: "Public repository research note: exact countable and bounded-index one-sided/two-sided thresholds. AI-assisted, not peer reviewed; no priority claim."
+  - title: "Reduction attack: exact forward threshold and binary compression"
+    id: "https://github.com/Svyable/erdos-1168/blob/755195c8819529d1739c8d61007393533090af93/research/FORWARD-TRANSVERSAL-REDUCTION.md"
+    type: other
+    relationship: formalizes
+    note: "Only the forward and binary sections are selected; the general backward-only theorem is excluded."
+  - title: "Combinatorial Set Theory: Partition Relations for Cardinals, Set mappings"
+    authors: ["Paul Erdős", "András Hajnal", "Attila Máté", "Richard Rado"]
+    id: "https://www.cambridge.org/core/books/abs/set-theory/set-mappings/67DC7A6759724640AF8D73ABA75C93F4"
+    type: book
+    relationship: background
+    note: "Classical set-mapping and free-set literature; not claimed to state these exact thresholds."
+  - title: "Independent transversals in locally sparse graphs"
+    authors: ["Po-Shen Loh", "Benny Sudakov"]
+    id: "arXiv:0706.2124"
+    type: paper
+    relationship: background
+    note: "Finite graph independent transversals; relevant context, not the source of an identical infinite theorem."
+  - title: "Erdős Problem 1168"
+    id: "https://www.erdosproblems.com/1168"
+    type: "web discussion"
+    relationship: background
+    note: "Motivating partition relation; unconditional question remains open. Local binary compression does not preserve its triangle constraint."
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/3357"
+    relationship: builds-on
+    note: "Prior free-transversal proof development by Ian Qvist (Genbox); source-level provenance review remains pending."
+  - id: "https://github.com/Svyable/erdos-1168/pull/5"
+    relationship: builds-on
+    note: "Explicit ordinal-height sharpness witness."
+  - id: "https://github.com/Svyable/erdos-1168/pull/15"
+    relationship: builds-on
+    note: "Forward two-parameter classification and binary reduction; CI passed on the PR head."
+automation:
+  methods:
+    - method: agent
+      models: ["Claude", "ChatGPT"]
+      framework: "AI-assisted Lean proof development and packaging"
+      tool_setup: "Lean/Mathlib, Comparator and toolchain-bundled NanoDa and con-ron"
+  notes: "Time and spend not tracked. Retain original proof and source credits; no priority or author endorsement asserted."
+status:
+  scope: >-
+    Five local equivalences, four definition targets, independent Mathlib-only
+    statement surface. Earlier three threshold targets were independently
+    replayed in CI run 47723317285; forward targets passed PR 15 workflow
+    47725058368. Fresh independent replay of this specific profile is required.
+    General backward-only result, finite localization and conditional negative
+    partition relations are separate developments and not selected here.
+review:
+  status: "Candidate focused profile; mathematical priority, attribution and editorial review pending"
+  notes: "No registry acceptance, human specialist review or new upstream contribution claimed."
+fidelity:
+  divergences: >-
+    All target types and definition bodies copied from the independent
+    Challenge at the pinned source revision. Cardinal universe zero and
+    exact index hypotheses are preserved. For forward-only bounds the
+    initial ordinal ordering is essential; no arbitrary reindexing claim.
+alignment:
+  namespace: "Erdos1168.TransversalSharpness"
+  statements:
+    - source: "Pinned repository research note and Challenge"
+      lean: "Erdos1168.TransversalSharpness.countable_transversal_iff"
+      module: "TransversalChallenge"
+      status: "candidate"
+    - source: "Pinned repository research note and Challenge"
+      lean: "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff"
+      module: "TransversalChallenge"
+      status: "candidate"
+    - source: "Pinned repository research note and Challenge"
+      lean: "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff"
+      module: "TransversalChallenge"
+      status: "candidate"
+    - source: "Pinned repository research note and Challenge"
+      lean: "Erdos1168.TransversalSharpness.forward_transversal_iff"
+      module: "TransversalChallenge"
+      status: "candidate"
+    - source: "Pinned repository research note and Challenge"
+      lean: "Erdos1168.TransversalSharpness.forward_binary_iff"
+      module: "TransversalChallenge"
+      status: "candidate"

@@ -1,0 +1,65 @@
+name: Focused directional transversal replay
+on:
+  push:
+    branches: [main, "palomar/**"]
+    paths:
+      - 'TransversalChallenge.lean'
+      - 'Erdos1218/**'
+      - 'Solution.lean'
+      - 'comparator-transversal.json'
+      - 'formalization-transversal.yaml'
+      - 'scripts/verify-transversal.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/transversal-replay.yml'
+  pull_request:
+    paths:
+      - 'TransversalChallenge.lean'
+      - 'Erdos1218/**'
+      - 'Solution.lean'
+      - 'comparator-transversal.json'
+      - 'formalization-transversal.yaml'
+      - 'scripts/verify-transversal.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/transversal-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: transversal-replay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check statement surface
+        run: |
+          python3 scripts/check-lean-sources.py
+          python3 - <<'PY'
+          import json, pathlib, re
+          p = pathlib.Path("TransversalChallenge.lean")
+          s = p.read_text()
+          c = json.loads(pathlib.Path("comparator-transversal.json").read_text())
+          assert len(s.splitlines()) <= 1000 and p.stat().st_size <= 102400
+          assert all(x.startswith("Mathlib.") for x in re.findall(r"^public import (.+)$", s, re.M))
+          assert len(c["theorem_names"]) == s.count("  sorry") == 5
+          assert len(c["definition_names"]) == 4
+          assert set(c["permitted_axioms"]) == {"propext", "Classical.choice", "Quot.sound"}
+          PY
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay five directional equivalences
+        run: bash scripts/verify-transversal.sh
