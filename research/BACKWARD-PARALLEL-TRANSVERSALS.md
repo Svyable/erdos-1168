@@ -72,3 +72,18 @@ revision. Fresh CI required. Classical context: EHMR, *Set mappings*
 (https://www.cambridge.org/core/books/abs/set-theory/set-mappings/67DC7A6759724640AF8D73ABA75C93F4).
 A targeted search does not settle whether this precise parallel construction
 or its threshold has appeared before. Do not claim novelty.
+
+## Closing the boundary (paper proof; new Lean candidate)
+
+The open adjacent-cardinal interval above is closed by a future-block
+obstruction. Let I have initial ordinal θ and choose any index i₀. Its
+strict tail A has cardinal θ (the complementary initial segment has
+cardinality <θ). Use W_i={i}×A, and forbid precisely the edge between
+(i₀,a) and any vertex of W_a. Every backward neighborhood in a fixed
+earlier block has at most one vertex. Selecting (i₀,a) forces a forbidden
+edge to the selected vertex in W_a. Thus κ≤θ fails, even at degree one.
+Together with the generalized ordinal-height witness and the parallel
+upper bound, the exact least sufficient κ is max(μ⁺⁺,θ⁺) for infinite μ,θ.
+The two independent obstructions work with binary colors. The formal
+candidate in BackwardExactThreshold.lean is selected in Comparator.
+CI remains required; no novelty or parent-problem solution asserted.

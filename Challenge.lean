@@ -142,6 +142,48 @@ theorem ordered_transversal_two_sided_iff (μ κ : Cardinal.{0}) (hμ : ℵ₀ �
 
 end Erdos1168.TransversalSharpness
 
+/-! An independent statement of the finite-successor localization criterion.
+No proof modules are imported. The predicates express existence of a family
+of size at most κ, not a selected family or an assumption of PCF. -/
+
+namespace Erdos1168.FiniteLocalization
+
+open Cardinal Ordinal Set
+
+/-- Eventual membership in one member of a family of coordinate sets. -/
+def EventualCover {X : ℕ → Type u} {A : Type u}
+    (F : A → ∀ n, Set (X n)) : Prop :=
+  ∀ f : (∀ n, X n), ∃ a : A, ∃ N : ℕ, ∀ n ≥ N, f n ∈ F a n
+
+/-- A family of slaloms with width μ and cardinality at most κ. -/
+def HasLoc (X : ℕ → Type u) (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u}) : Prop :=
+  ∃ (A : Type u) (F : A → ∀ n, Set (X n)), #A ≤ κ ∧
+    (∀ a n, #(F a n) ≤ μ n) ∧ EventualCover F
+
+/-- A family strictly dominating every function eventually. -/
+def HasDom (X : ℕ → Type u) [∀ n, Preorder (X n)] (κ : Cardinal.{u}) : Prop :=
+  ∃ (A : Type u) (g : A → ∀ n, X n), #A ≤ κ ∧
+    ∀ f : (∀ n, X n), ∃ a : A, ∃ N : ℕ, ∀ n ≥ N, f n < g a n
+
+noncomputable def up (c : Cardinal.{u}) : ℕ → Cardinal.{u}
+  | 0 => c
+  | d + 1 => Order.succ (up c d)
+
+
+abbrev Alph (μ : ℕ → Cardinal.{u}) (d : ℕ) (n : ℕ) : Type u :=
+  (up (μ n) d).ord.ToType
+
+
+/-- Exact finite-successor localization criterion, expressed at every
+infinite cardinal bound κ rather than introducing a minimum-cardinal
+operator. The d=0 case is the unrestricted full-width slalom. -/
+theorem finite_successor_iff (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u})
+    (hμ : ∀ n, ℵ₀ ≤ μ n) (hκ : ℵ₀ ≤ κ) (d : ℕ) :
+    HasLoc (Alph μ d) μ κ ↔ ∀ j : ℕ, j < d → HasDom (Alph μ (j+1)) κ := by
+  sorry
+
+end Erdos1168.FiniteLocalization
+
 namespace Erdos1168.TransversalSharpness
 
 open Cardinal Ordinal Set
@@ -173,6 +215,30 @@ theorem backward_transversal_sharper_upper
       #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) :
     ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
       ∀ i j, i < j → c s(f i, f j) ≠ 0 := by
+  sorry
+
+end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- Universal backward-bounded positive-transversal property for exactly
+`θ` blocks indexed by the initial ordinal of `θ`. -/
+def BackwardTransversalProperty (μ θ κ : Cardinal.{0}) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- Exact backward threshold for infinite degree bound and infinite block count.
+No GCH or regularity assumption is needed. -/
+theorem backward_transversal_iff (μ θ κ : Cardinal.{0})
+    (hμ : ℵ₀ ≤ μ) (hθ : ℵ₀ ≤ θ) :
+    BackwardTransversalProperty μ θ κ ↔ Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ := by
   sorry
 
 end Erdos1168.TransversalSharpness
