@@ -179,7 +179,7 @@ theorem tail_failure_dense_copies {I J : Type u} (κ : Cardinal.{u})
   · intro v
     refine ⟨fun t => (e t.1) '' P t.2, fun t => (e t.1) '' Q t.2, ?_, ?_⟩
     · intro t
-      exact (mk_image_le _ _).trans (hP t.2)
+      exact (Cardinal.mk_image_le (f := (e t.1 : I → I)) (s := P t.2)).trans (hP t.2)
     · ext B
       constructor
       · intro hB t ht hm
@@ -190,9 +190,9 @@ theorem tail_failure_dense_copies {I J : Type u} (κ : Cardinal.{u})
     obtain ⟨j, hj⟩ := hfresh D hD
     let E := D ∪ (e j) '' P v
     let H := (D ∩ A) ∪ (e j) '' (P v ∩ Q v)
-    have hcount : E.Countable :=
-      (Cardinal.mk_le_aleph0_iff.mp hD).union
-        ((Cardinal.mk_le_aleph0_iff.mp (hP v)).image (e j))
+    have hDc : D.Countable := Cardinal.mk_le_aleph0_iff.mp hD
+    have hPc : (P v).Countable := Cardinal.mk_le_aleph0_iff.mp (hP v)
+    have hcount : E.Countable := hDc.union (hPc.image (e j))
     refine ⟨E, H, Cardinal.mk_le_aleph0_iff.mpr hcount, ?_⟩
     intro B hB
     have hdis := Set.disjoint_left.mp hj
@@ -225,3 +225,7 @@ theorem negative_of_tail_pattern_failure {I : Type u} (κ : Cardinal.{u})
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_omitting_chain
+
+#print axioms Erdos1168.Caliber.tail_pattern_failure_iff_chain
+#print axioms Erdos1168.Caliber.tail_failure_dense_copies
+#print axioms Erdos1168.Caliber.negative_of_tail_pattern_failure
