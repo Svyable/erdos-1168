@@ -222,6 +222,96 @@ theorem negative_of_tail_pattern_failure {I : Type u} (κ : Cardinal.{u})
   obtain ⟨F, hm, hc, ho⟩ := (tail_pattern_failure_iff_chain κ).mp h
   exact negative_of_omitting_chain κ F hm hc ho
 
+/-- Assemble total assignments by choosing a member of a prescribed family
+on each piece of a partition. The families themselves may be sets of
+global assignments: only their restriction to the relevant piece matters. -/
+def assemblePieces {I : Type u} (part : I → ℕ) (B : ℕ → Set I) : Set I :=
+  {x | x ∈ B (part x)}
+
+/-- The product of piecewise universal families is universal, even for
+patterns whose countable supports meet infinitely many pieces. -/
+theorem universal_piecewise_assembly {I : Type u} (part : I → ℕ)
+    (F : ℕ → Set (Set I))
+    (hF : ∀ n (D A : Set I), #D ≤ ℵ₀ →
+      ∃ B ∈ F n, ∀ x ∈ D, part x = n → (x ∈ B ↔ x ∈ A)) :
+    Universal ℵ₀ (range (fun f : ∀ n, F n =>
+      assemblePieces part (fun n => (f n).1))) := by
+  classical
+  intro D A hD
+  have hex (n : ℕ) : ∃ B : F n, ∀ x ∈ D, part x = n →
+      (x ∈ B.1 ↔ x ∈ A) := by
+    obtain ⟨B, hB, hmatch⟩ := hF n D A hD
+    exact ⟨⟨B, hB⟩, hmatch⟩
+  choose f hf using hex
+  refine ⟨assemblePieces part (fun n => (f n).1), mem_range_self f, ?_⟩
+  intro x hx
+  exact hf (part x) x hx rfl
+
+/-- A rank depending on a finite prefix of pieces is bounded on the
+entire product of their chosen families whenever the finite choice
+space has size less than the cofinality of the rank order.
+The full assignment space need not have small density. -/
+theorem prefix_rank_bound {I : Type u} (part : I → ℕ)
+    (F : ℕ → Set (Set I)) (f0 : ∀ n, F n)
+    (R : ℕ → Type u) [∀ n, LinearOrder (R n)]
+    (rank : (n : ℕ) → Set I → R n)
+    (hlocal : ∀ n (B C : Set I),
+      (∀ x, part x ≤ n → (x ∈ B ↔ x ∈ C)) → rank n B = rank n C)
+    (hsize : ∀ n, #((i : Fin (n + 1)) → F i.val) < Order.cof (R n)) :
+    ∃ g : (n : ℕ) → R n, ∀ (f : ∀ n, F n) n,
+      rank n (assemblePieces part (fun j => (f j).1)) ≤ g n := by
+  classical
+  have bound (n : ℕ) : ∃ t : R n, ∀ f : ∀ j, F j,
+      rank n (assemblePieces part (fun j => (f j).1)) ≤ t := by
+    let extend (a : (i : Fin (n + 1)) → F i.val) (j : ℕ) : F j :=
+      if hj : j < n + 1 then a ⟨j, hj⟩ else f0 j
+    let rf (a : (i : Fin (n + 1)) → F i.val) : R n :=
+      rank n (assemblePieces part (fun j => (extend a j).1))
+    have hrange : ∃ t : R n, ∀ a, rf a ≤ t := by
+      by_contra! h
+      have hcof : IsCofinal (range rf) := by
+        intro t
+        obtain ⟨a, ha⟩ := h t
+        exact ⟨rf a, mem_range_self a, ha.le⟩
+      exact (not_le_of_gt (hsize n)) ((Order.cof_le hcof).trans mk_range_le)
+    obtain ⟨t, ht⟩ := hrange
+    refine ⟨t, fun f => ?_⟩
+    let a : (i : Fin (n + 1)) → F i.val := fun i => f i.val
+    have he : rank n (assemblePieces part (fun j => (f j).1)) = rf a := by
+      apply hlocal
+      intro x hx
+      have hj : part x < n + 1 := Nat.lt_succ_of_le hx
+      simp only [assemblePieces, mem_setOf_eq, extend, dif_pos hj, a]
+    rw [he]
+    exact ht a
+  choose g hg using bound
+  exact ⟨g, fun f n => hg n f⟩
+
+/-- If a proposed rank cover uses a cofinal family of bounds in the
+eventual product order, a finite-prefix rank with small choice spaces
+necessarily has a universal stage. This is an obstruction to the
+omitting-chain strategy, not to the negative arrow itself. -/
+theorem universal_stage_of_prefix_ranks {I K : Type u} (part : I → ℕ)
+    (F : ℕ → Set (Set I)) (f0 : ∀ n, F n)
+    (hF : ∀ n (D A : Set I), #D ≤ ℵ₀ →
+      ∃ B ∈ F n, ∀ x ∈ D, part x = n → (x ∈ B ↔ x ∈ A))
+    (R : ℕ → Type u) [∀ n, LinearOrder (R n)]
+    (rank : (n : ℕ) → Set I → R n)
+    (hlocal : ∀ n (B C : Set I),
+      (∀ x, part x ≤ n → (x ∈ B ↔ x ∈ C)) → rank n B = rank n C)
+    (hsize : ∀ n, #((i : Fin (n + 1)) → F i.val) < Order.cof (R n))
+    (scale : K → (n : ℕ) → R n)
+    (hcof : ∀ g : (n : ℕ) → R n, ∃ k N, ∀ n, N ≤ n → g n ≤ scale k n) :
+    ∃ k, Universal ℵ₀ {B : Set I | ∃ N : ℕ, ∀ n, N ≤ n →
+      rank n B ≤ scale k n} := by
+  obtain ⟨g, hg⟩ := prefix_rank_bound part F f0 R rank hlocal hsize
+  obtain ⟨k, N, hN⟩ := hcof g
+  refine ⟨k, ?_⟩
+  intro D A hD
+  obtain ⟨B, hB, hmatch⟩ := universal_piecewise_assembly part F hF D A hD
+  obtain ⟨f, rfl⟩ := hB
+  exact ⟨_, ⟨N, fun n hn => (hg f n).trans (hN n hn)⟩, hmatch⟩
+
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_omitting_chain
@@ -229,3 +319,7 @@ end Erdos1168.Caliber
 #print axioms Erdos1168.Caliber.tail_pattern_failure_iff_chain
 #print axioms Erdos1168.Caliber.tail_failure_dense_copies
 #print axioms Erdos1168.Caliber.negative_of_tail_pattern_failure
+
+#print axioms Erdos1168.Caliber.universal_piecewise_assembly
+#print axioms Erdos1168.Caliber.prefix_rank_bound
+#print axioms Erdos1168.Caliber.universal_stage_of_prefix_ranks
