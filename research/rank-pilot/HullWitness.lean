@@ -63,7 +63,7 @@ theorem power_le_of_cofinal_countable_tests
       intro A B h
       exact Subtype.ext (inj (funext fun n => congrArg Subtype.val (congrFun h n)))
     have hle := mk_le_of_injective hfi
-    simp only [mk_arrow, mk_nat, lift_id] at hle
+    simp only [mk_arrow, mk_nat, Cardinal.lift_id] at hle
     have he : #E.1 ≤ (2 : Cardinal.{0}) ^ ℵ₀ :=
       (hc E.1 E.2).trans (Cardinal.cantor _).le
     exact hle.trans (by
