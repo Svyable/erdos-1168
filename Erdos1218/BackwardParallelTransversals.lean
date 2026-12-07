@@ -94,7 +94,7 @@ theorem exists_sparse_failure_embedding (ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ
   let emb : ρ.ord.ToType → bad x := fun a => ⟨(e a).1, he a⟩
   have heinj : Function.Injective emb := by
     intro a b hab
-    have h1 : (e a).1 = (e b).1 := congrArg (fun y => (emb y).1) hab
+    have h1 : (emb a).1 = (emb b).1 := congrArg Subtype.val hab
     exact e.injective (Subtype.ext h1)
   have hle := Cardinal.mk_le_of_injective heinj
   rw [mk_ord_toType] at hle
