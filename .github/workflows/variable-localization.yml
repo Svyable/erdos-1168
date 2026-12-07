@@ -1,0 +1,66 @@
+name: Variable-depth localization independent replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/VariableLocalization.lean'
+      - 'Erdos1218/FilterLocalization.lean'
+      - 'Erdos1218/FiniteLocalization.lean'
+      - 'VariableLocalizationChallenge.lean'
+      - 'comparator-variable-localization.json'
+      - 'scripts/verify-variable-localization.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/variable-localization.yml'
+  push:
+    branches: [main, 'research/variable-depth-localization']
+    paths:
+      - 'Erdos1218/VariableLocalization.lean'
+      - 'Erdos1218/FilterLocalization.lean'
+      - 'Erdos1218/FiniteLocalization.lean'
+      - 'VariableLocalizationChallenge.lean'
+      - 'comparator-variable-localization.json'
+      - 'scripts/verify-variable-localization.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/variable-localization.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: variable-localization-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build variable-depth theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.VariableLocalization
+          set -o pipefail
+          lake env lean Erdos1218/VariableLocalization.lean | tee variable-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('variable-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168.VariableLocalization.variable_(?:small_)?step_iff' depends on axioms: \[(.*?)\]", s, re.S)
+          assert len(rows) == 2, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay variable-depth localization criteria
+        run: bash scripts/verify-variable-localization.sh
