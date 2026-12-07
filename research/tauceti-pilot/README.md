@@ -14,10 +14,9 @@ Run from the repository root:
 
     bash research/tauceti-pilot/verify-smoke.sh
 
-Lake generates the child project's manifest when absent; the script
-rejects drift in all ten revisions and actual git checkouts before
-building any selected mathematical module. Retain the generated manifest
-after a successful run. A full-library cache is deliberately optional
+The child project's committed manifest is derived from the tagged upstream
+manifest and pins all ten revisions. The script rejects drift in the lock
+and actual git checkouts before building any selected mathematical module. A full-library cache is deliberately optional
 because the tagged tree has tens of thousands of entries. To opt in,
 configure the official Lake cache service in a local config as documented
 by Tau Ceti, then set TAUCETI_FULL_CACHE=1. Do not fall back to a floating
