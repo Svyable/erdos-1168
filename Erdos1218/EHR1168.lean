@@ -253,7 +253,7 @@ theorem succ_aleph_nat_lt (n : ℕ) :
 abbrev Row (β : Vtx) : Type := (n : ℕ) → {T : Set Vtx // #T ≤ ℵ_ (n : Ordinal) ∧ T ⊆ Iio β}
 
 /-- The back sets at colour `n` induced by earlier rows. -/
-def backOf {β : Vtx} (prev : ∀ x, x < β → Row x) (n : ℕ) (x : Vtx) : Set Vtx :=
+noncomputable def backOf {β : Vtx} (prev : ∀ x, x < β → Row x) (n : ℕ) (x : Vtx) : Set Vtx :=
   if h : x < β then (prev x h n).1 else ∅
 
 theorem mk_backOf_le {β : Vtx} (prev : ∀ x, x < β → Row x) (n : ℕ) (x : Vtx) :
