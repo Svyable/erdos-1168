@@ -84,7 +84,84 @@ theorem full_independent_of_eventual {A : Type} {X : ℕ → Type}
     rw [he]
     exact hirr n _
 
+/-- Triples whose first coordinate lies below a fixed cut and whose second
+coordinate lies above it form an independent set. -/
+def firstCut {X : Type} [LinearOrder X] (h : X) : Set (Triple X) :=
+  {p | p.1 ≤ h ∧ h < p.2.1}
+
+/-- Triples whose second coordinate lies below a fixed cut and whose third
+coordinate lies above it form an independent set. -/
+def secondCut {X : Type} [LinearOrder X] (h : X) : Set (Triple X) :=
+  {p | p.2.1 ≤ h ∧ h < p.2.2}
+
+theorem firstCut_independent {X : Type} [LinearOrder X] (h : X) :
+    Independent (firstCut h) := by
+  intro p hp q hq he
+  rcases he with e | e
+  · exact (not_lt_of_ge (hq.1.trans hp.2.le)) e.2.1
+  · exact (not_lt_of_ge (hp.1.trans hq.2.le)) e.2.1
+
+theorem secondCut_independent {X : Type} [LinearOrder X] (h : X) :
+    Independent (secondCut h) := by
+  intro p hp q hq he
+  rcases he with e | e
+  · exact (not_lt_of_ge (hq.1.trans hp.2.le)) e.2.2.2
+  · exact (not_lt_of_ge (hp.1.trans hq.2.le)) e.2.2.2
+
+/-- The three regions of the simultaneous scale split give an independent
+set at every coordinate. Only the first region needs an externally supplied
+independent set (the forcing argument provides it). -/
+noncomputable def splitBox {X : ℕ → Type} [∀ n, LinearOrder (X n)]
+    (I J : Set ℕ) (h : ∀ n, X n)
+    (D : ∀ n, Set (Triple (X n))) (n : ℕ) : Set (Triple (X n)) := by
+  classical
+  exact if n ∈ I then D n else if n ∈ J then firstCut (h n) else secondCut (h n)
+
+theorem splitBox_independent {X : ℕ → Type} [∀ n, LinearOrder (X n)]
+    (I J : Set ℕ) (h : ∀ n, X n)
+    (D : ∀ n, Set (Triple (X n))) (hD : ∀ n, Independent (D n)) (n : ℕ) :
+    Independent (splitBox I J h D n) := by
+  classical
+  by_cases hi : n ∈ I
+  · simpa [splitBox, hi] using hD n
+  · by_cases hj : n ∈ J
+    · simpa [splitBox, hi, hj] using firstCut_independent (h n)
+    · simpa [splitBox, hi, hj] using secondCut_independent (h n)
+
+/-- If a full-sized family eventually satisfies the three split-box
+conditions, it contains a full-sized subfamily with no local edge anywhere.
+No scale, forcing, or nesting assumption is needed for this final recovery. -/
+theorem full_independent_of_split {A : Type} {X : ℕ → Type}
+    [∀ n, LinearOrder (X n)] (κ : Cardinal.{0}) (hκ : κ.IsRegular) (hω : ℵ₀ < κ)
+    (row : A → ∀ n, Triple (X n)) (I J : Set ℕ) (h : ∀ n, X n)
+    (D : ∀ n, Set (Triple (X n))) (hD : ∀ n, Independent (D n))
+    (hprefix : ∀ N : ℕ, #(∀ n : Fin N, Triple (X n.1)) < κ)
+    (hA : κ ≤ #A)
+    (hcap : ∀ a : A, ∃ N : ℕ, ∀ n, N ≤ n →
+      (n ∈ I → row a n ∈ D n) ∧
+      (n ∉ I → n ∈ J → row a n ∈ firstCut (h n)) ∧
+      (n ∉ I → n ∉ J → row a n ∈ secondCut (h n))) :
+    ∃ B : Set A, κ ≤ #B ∧ ∀ a ∈ B, ∀ b ∈ B, ∀ n,
+      ¬ Adjacent (row a n) (row b n) := by
+  classical
+  apply full_independent_of_eventual κ hκ hω row
+    (fun _ => Adjacent) (fun _ => adjacent_irrefl)
+    (splitBox I J h D) (splitBox_independent I J h D hD) hprefix hA
+  intro a
+  obtain ⟨N, hN⟩ := hcap a
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨hI, hJ, hK⟩ := hN n hn
+  by_cases hi : n ∈ I
+  · simpa [splitBox, hi] using hI hi
+  · by_cases hj : n ∈ J
+    · simpa [splitBox, hi, hj] using hJ hi hj
+    · simpa [splitBox, hi, hj] using hK hi hj
+
 end Erdos1168.CohenDestruction
 
 #print axioms Erdos1168.CohenDestruction.intervalIndependent_independent
 #print axioms Erdos1168.CohenDestruction.full_independent_of_eventual
+
+#print axioms Erdos1168.CohenDestruction.firstCut_independent
+#print axioms Erdos1168.CohenDestruction.secondCut_independent
+#print axioms Erdos1168.CohenDestruction.full_independent_of_split
