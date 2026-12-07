@@ -17,7 +17,9 @@
     "Erdos1168.TransversalSharpness.forward_transversal_positive_iff",
     "Erdos1168.TransversalSharpness.asymmetric_transversal_iff",
     "Erdos1168.TransversalSharpness.exists_disjoint_cardinal_refinement",
-    "Erdos1168.TransversalSharpness.packed_transversal_iff"
+    "Erdos1168.TransversalSharpness.packed_transversal_iff",
+    "Erdos1168.TransversalSharpness.positive_transversal_extend",
+    "Erdos1168.TransversalSharpness.positive_transversal_factorization"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",

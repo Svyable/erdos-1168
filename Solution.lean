@@ -11,6 +11,7 @@ public import Erdos1218.BackwardParallelTransversals
 public import Erdos1218.BackwardExactThreshold
 public import Erdos1218.AsymmetricTransversalThreshold
 public import Erdos1218.PackedTransversalThreshold
+public import Erdos1218.TransversalFactorization
 
 /-! # Erdős 1168: proof matching the independently stated Challenge.
 
