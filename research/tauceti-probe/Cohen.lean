@@ -52,7 +52,7 @@ theorem ltClosed {X : Type u} {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
     rcases le_total i j with hij | hji
     · exact (f j).functional x b c ((le_iff_graph _ _).mp (hf hij) hi) hj
     · exact (f i).functional x b c hi ((le_iff_graph _ _).mp (hf hji) hj)
-  exact ⟨⟨U, hfun, hU⟩, fun i => (le_iff_graph _ _).mpr (subset_iUnion _ i)⟩
+  exact ⟨⟨U, hfun, hU⟩, fun i => (le_iff_graph _ _).mpr (subset_iUnion (fun j : I => (f j).graph) i)⟩
 
 theorem ltDistributive {X : Type u} {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
     IsLtDistributive κ (Condition X κ) :=
@@ -95,8 +95,9 @@ theorem exists_clash {X : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     (p q : Condition X κ) (h : ¬ ∃ r : Condition X κ, r ≤ p ∧ r ≤ q) :
     Nonempty (Clash p q) := by
   classical
-  have hn := fun hc => h ((compatible_iff hκ p q).mpr hc)
-  push_neg at hn
+  have hn : ¬ ∀ x b c, (x,b) ∈ p.graph → (x,c) ∈ q.graph → b = c :=
+    fun hc => h ((compatible_iff hκ p q).mpr hc)
+  push Not at hn
   obtain ⟨x,b,c,hb,hc,hne⟩ := hn
   exact ⟨⟨x,b,c,hb,hc,hne⟩⟩
 
@@ -141,33 +142,36 @@ theorem antichain_bound_of_small_graphs {X : Type u} {κ μ : Cardinal.{u}}
   have he (p : A) : Nonempty (p.1.graph ↪ L) :=
     (Cardinal.le_def _ _).mp (by rw [hl]; exact hsmall p.1)
   let lab (p : A) := (he p).some
-  obtain ⟨_, _⟩ := exists_wellFoundedLT A
-  have hw (s : Fin 2 ↪o A) : Nonempty (Clash (s 0).1 (s 1).1) := by
+  let J := (#A).ord.ToType
+  have hJ : #J = #A := mk_ord_toType _
+  let e : J ≃ A := (Cardinal.eq.mp hJ).some
+  have hw (s : Fin 2 ↪o J) : Nonempty (Clash (e (s 0)).1 (e (s 1)).1) := by
     apply exists_clash hκ
-    exact hA _ (s 0).2 _ (s 1).2
-      (fun heq => (by decide : (0 : Fin 2) ≠ 1) (s.injective (Subtype.ext heq)))
-  let w (s : Fin 2 ↪o A) := (hw s).some
-  let color (s : Fin 2 ↪o A) : L × L × Bool :=
-    clashCode (lab (s 0)) (lab (s 1)) (w s)
+    exact hA _ (e (s 0)).2 _ (e (s 1)).2
+      (fun heq => (by decide : (0 : Fin 2) ≠ 1) (s.injective (e.injective (Subtype.ext heq))))
+  let w (s : Fin 2 ↪o J) := (hw s).some
+  let color (s : Fin 2 ↪o J) : L × L × Bool :=
+    clashCode (lab (e (s 0))) (lab (e (s 1))) (w s)
   have hc : #(L × L × Bool) ≤ μ := by
-    rw [mk_prod, mk_prod, hl]
-    have hb : #Bool ≤ μ := (by simp : #Bool ≤ ℵ₀).trans hμ
-    exact (mul_le_mul' le_rfl (mul_le_mul' le_rfl hb)).trans
-      (by rw [mul_eq_self hμ, mul_eq_self hμ])
+    have hb : (2 : Cardinal.{u}) ≤ μ := (by simp : (2 : Cardinal.{u}) ≤ ℵ₀).trans hμ
+    calc
+      #(L × L × Bool) = μ * (μ * 2) := by simp [mk_prod, hl, mk_bool]
+      _ ≤ μ * (μ * μ) := mul_le_mul' le_rfl (mul_le_mul' le_rfl hb)
+      _ = μ := by rw [mul_eq_self hμ, mul_eq_self hμ]
   have hr : PartitionRel (Order.succ (2 ^ μ)) (Order.succ μ) 2 μ := by
     simpa using (Cardinal.erdos_rado hμ 1)
   have hr' := hr.mono (Order.succ_le_iff.mpr hbig) le_rfl le_rfl
-  obtain ⟨H, hH, hhom⟩ := partitionRel_def.mp hr' A _ rfl hc color
-  letI : Infinite H := aleph0_le_mk_iff.mp (hμ.trans ((Order.le_succ μ).trans hH))
+  obtain ⟨H, hH, hhom⟩ := partitionRel_def.mp hr' J _ hJ hc color
+  have : Infinite H := aleph0_le_mk_iff.mp (hμ.trans ((Order.le_succ μ).trans hH))
   obtain ⟨t⟩ := nonempty_orderEmbedding_of_finite_infinite (Fin 3) H
-  let T : Fin 3 ↪o A := t.trans (OrderEmbedding.subtype _)
-  let s01 : Fin 2 ↪o A := (Fin.succAboveOrderEmb (2 : Fin 3)).trans T
+  let T : Fin 3 ↪o J := t.trans (OrderEmbedding.subtype _)
+  let s01 : Fin 2 ↪o J := (Fin.succAboveOrderEmb (2 : Fin 3)).trans T
   let s02 : Fin 2 ↪o A := (Fin.succAboveOrderEmb (1 : Fin 3)).trans T
   let s12 : Fin 2 ↪o A := (Fin.succAboveOrderEmb (0 : Fin 3)).trans T
   have hm (s : Fin 2 ↪o Fin 3) (k : Fin 2) : (s.trans T) k ∈ H := (t (s k)).2
   have h₁ := TauCeti.isHomogeneousOn_def.mp hhom s01 s02 (hm _) (hm _)
   have h₂ := TauCeti.isHomogeneousOn_def.mp hhom s02 s12 (hm _) (hm _)
-  exact no_homogeneous_clashes (lab (T 0)) (lab (T 1)) (lab (T 2))
+  exact no_homogeneous_clashes (lab (e (T 0))) (lab (e (T 1))) (lab (e (T 2)))
     (w s01) (w s02) (w s12) h₁ h₂
 
 /-- In particular Add(μ⁺, X) has the (2^μ)⁺ chain condition, with
@@ -206,7 +210,7 @@ theorem antichainBound_pullback {P Q : Type u} [Preorder P] [Preorder Q]
 /-- Encode a full-support tuple as one functional graph on the disjoint
 union of its site types. The sum of local graph cardinalities is ≤ μ
 when the index size and all local graph cardinalities are ≤ μ. -/
-def flatten {I : Type u} (X : I → Type u) (κ : I → Cardinal.{u})
+noncomputable def flatten {I : Type u} (X : I → Type u) (κ : I → Cardinal.{u})
     (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ) (hI : #I ≤ μ)
     (hκ : ∀ i, κ i ≤ Order.succ μ)
     (p : ∀ i, Condition (X i) (κ i)) :
