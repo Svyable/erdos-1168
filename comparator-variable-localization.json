@@ -1,0 +1,24 @@
+{
+  "challenge_module": "VariableLocalizationChallenge",
+  "solution_module": "Erdos1218.VariableLocalization",
+  "theorem_names": [
+    "Erdos1168.VariableLocalization.variable_step_iff",
+    "Erdos1168.VariableLocalization.variable_small_step_iff"
+  ],
+  "definition_names": [
+    "Erdos1168.FiniteLocalization.up",
+    "Erdos1168.FilterLocalization.EventualCover",
+    "Erdos1168.FilterLocalization.HasLoc",
+    "Erdos1168.FilterLocalization.SmallLoc",
+    "Erdos1168.VariableLocalization.Level",
+    "Erdos1168.VariableLocalization.Profile",
+    "Erdos1168.VariableLocalization.Cap",
+    "Erdos1168.VariableLocalization.HasStepDom",
+    "Erdos1168.VariableLocalization.SmallStepDom"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
