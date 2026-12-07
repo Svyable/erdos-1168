@@ -172,12 +172,7 @@ theorem negative_of_full_density {I : Type u} {θ : Cardinal.{u}}
     (hd : ∀ U : Set (Set I), Universal ℵ₀ U → θ ≤ #U) :
     ¬ CardinalCountableColorRamsey θ.ord.cof := by
   classical
-  have hex : ∃ T : Set θ.ord.ToType, IsCofinal T ∧ #T = Order.cof θ.ord.ToType := by
-    first
-    | exact?
-    | obtain ⟨T, hT, ht⟩ : ∃ T : Set θ.ord.ToType, #T = Order.cof θ.ord.ToType ∧ IsCofinal T := by exact?
-      exact ⟨T, ht, hT⟩
-  obtain ⟨T, ht, hT⟩ := hex
+  obtain ⟨T, ht, hT⟩ := Order.exists_cof_eq θ.ord.ToType
   rw [Ordinal.cof_toType] at hT
   exact (chain_of_cofinal_set hco hθ hsize.le rfl T ht hT.le
     (fun U hu hall => hu.not_ge (hd U hall))).negative
