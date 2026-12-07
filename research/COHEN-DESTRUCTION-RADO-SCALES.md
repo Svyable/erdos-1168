@@ -241,3 +241,139 @@ graph cited above; PR #20's EASTON-FULL-PRODUCT.md and
 IN-EXTENSION-WITNESSES.md; PR #25's RADO-CLUB-DOMINATION.md.
 The literature search did not establish priority for this
 destruction statement. No registry targets changed.
+
+## 7. Pressing down: arbitrary first projections split into cofinal and bounded parts
+
+**Scale-splitting lemma (paper, ZFC).** Let κ be regular with
+(2^ℵ₀)⁺<κ. Suppose a product of regular ordinals has a <*-increasing
+cofinal scale (f_ξ:ξ<κ), where <* means strictly less at all but
+finitely many coordinates. For any family (a_α:α<κ) in the product,
+one of the following holds:
+
+* Some κ-sized subfamily is eventually bounded by a single
+  function.
+* There exist an infinite I⊆ω, a single scale function h, and
+  a κ-sized set A⊆κ such that every a_α for α∈A is eventually
+  bounded by h on ω\I, while the family restricted to I is
+  tail-cofinal: for every g in the product and every β<κ there
+  is α∈A with α≥β and a_α(n)>g(n) for all sufficiently large n∈I.
+
+Proof. Assume the first alternative fails. Let ρ=(2^ℵ₀)⁺ and
+S={δ<κ:cf δ=ρ}, stationary in κ. For every δ∈S choose α_δ≥δ
+with a_{α_δ} not ≤* f_δ; this is possible since fewer than κ
+indices are eventually bounded by f_δ. For ξ<δ write
+
+    J(δ,ξ)={n:a_{α_δ}(n)>f_ξ(n)}.
+
+In the Boolean algebra P(ω)/Fin, [J(δ,ξ)] is nonincreasing in ξ.
+All these sets are infinite because a_{α_δ} is not ≤* f_δ.
+There are at most 2^ℵ₀ classes, fewer than cf δ. Thus a single
+class occurs cofinally in δ, and monotonicity implies eventual
+constancy: choose ξ_δ<δ such that [J(δ,ξ)] is constant for
+ξ_δ≤ξ<δ. Press down ξ_δ on S to obtain a stationary S' and
+one ξ*. Since κ is regular and there are <κ classes, there is
+an unbounded S''⊆S' on which the constant class is the same
+nonzero class [I]. Set h=f_{ξ*} and A={α_δ:δ∈S''}.
+Because α_δ≥δ, A is unbounded and of size κ.
+
+At ξ=ξ* the equality modulo finite means that a_{α_δ}≤* h
+on the complement of I. Given g and β, take ξ≥ξ* with
+g<*f_ξ, then δ∈S'' above max(ξ,β). At ξ the stabilized class
+gives a_{α_δ}>*f_ξ on I, and α_δ≥β. This proves the second
+alternative. ∎
+
+A variant for increasing triples runs exactly the same proof
+on the three crossing classes simultaneously, using at most
+(2^ℵ₀)^3=2^ℵ₀ many class triples. Start with the third-coordinate
+projection and assume it has no κ-sized eventually bounded
+subfamily. One obtains nested classes [I_a]⊆[I_b]⊆[I_c],
+with I_c infinite, and a fixed h such that each coordinate
+is bounded by h off its corresponding I. On I_a the first
+coordinate is tail-cofinal; on I_b\I_a a bounded first
+coordinate and second coordinate above h give an independent
+set locally; on I_c\I_b a bounded second coordinate and
+third coordinate above h likewise give independence. For
+the last two assertions use triples from the same selected
+subfamily and the uniform bound h(n): respectively p₁<q₀
+or p₂<q₁ is impossible for any p→q. The cofinal and bounded
+inequalities have simultaneous eventual exceptions. Choose
+representatives with literal nesting by finite modifications
+of the sets. On ω\I_c all three coordinates are bounded
+by h(n); if this complement is finite, the independent-box
+destruction proof applies to this subfamily. When it is
+infinite, this is a possible further reduction to smaller
+local alphabets, not a completed argument for all witnesses.
+
+## 8. All direct club-envelope avoidance fails in the constant Cohen model
+
+**Theorem (paper).** In the constant large Cohen-product model of
+§5 (assuming the cardinal-preservation and support facts M0),
+for every κ-indexed family of Rado rows on a cofinal subsequence
+of the finite uncountable alephs there are clubs C_n⊆θ_n and
+a κ-sized set A of indices such that
+
+    r_α(n) ∈ H_{C_n} for all α∈A and all n,
+
+where H_C is the μ-colorable club envelope of PR #25
+(`research/RADO-CLUB-DOMINATION.md`). Thus even a direct
+family avoiding every club-envelope box is impossible in this
+test model. Unlike the cofinal-base obstruction in PR #25,
+this does not impose any small-base assumption. Unlike §3,
+it does NOT say the resulting subfamily is independent.
+
+Proof. Over GCH, the product ∏θ_n has a <*-increasing
+cofinal scale of length κ: enumerate the product of size κ
+and at each stage strictly eventually bound the earlier
+scale functions together with the next enumerated function,
+using the ≤λ-family diagonal bound in §4. Every countable
+sequence of ordinals in the final model is ground, so this
+same scale remains increasing and cofinal.
+
+As in §5, isolate fresh single Cohen columns at all the
+θ_n, obtaining the complementary model M containing the
+given rows. M has the same scale, continuum ℵ₁ and regular
+κ. Apply §7 to the first coordinates in M.
+
+If there is a κ-sized eventually bounded subfamily, choose
+clubs above its uniform eventual bound at each coordinate.
+Every row of this subfamily eventually belongs to these
+envelopes (which include all non-increasing triples). This
+case needs no fresh generic.
+
+Otherwise take I,h,A from the second alternative. For n∉I
+use a fixed club whose minimum exceeds h(n). For n∈I use
+the generic club from the fresh column, as in §2. Given
+p∈Q and β<κ, the tail-cofinality on I gives α∈A, α≥β,
+whose first coordinates on I eventually exceed the bounds
+on the projections of dom(p_n). On those coordinates at
+which the triple is increasing, extend p_n as in §2 to
+force membership in I(C_n)⊆H_{C_n}. Non-increasing triples
+are already in H_{C_n}. On the complement of I, membership
+in H_{C_n} is automatic for all sufficiently large n because
+the first coordinates are eventually bounded by h there.
+
+These simultaneous extensions are ground conditions as
+before. Density for all β yields κ indices in the extension
+eventually captured by the fixed sequence of envelopes.
+Pigeonhole on the finite exception length and the common
+finite prefix of triples. At those finitely many coordinates,
+replace the clubs by clubs with minimum above the first
+coordinate of the common triple. All rows of the thinned
+family are now captured at every coordinate. ∎
+
+The theorem rules out the exact club-envelope avoidance route
+proposed at the end of PR #25 in this model. This matters
+because that route was specifically designed to evade the
+large generalized dominating numbers, without asking for a
+cofinal family of envelopes. It is not an independence result
+for arbitrary row colorings: a product of local μ_n-colorings
+can have κ many distinct signatures. The stronger triple
+variant of §7 isolates the remaining obstruction to upgrading
+this result to independence.
+
+The scale-splitting lemma and this application are paper
+proofs awaiting independent review. In particular, no
+special properties of a good scale, square sequence,
+large-cardinal hypothesis, or unverified PCF assertion are
+used: only the GCH ground-model enumeration, bounded-family
+diagonal argument, and Fodor's lemma at a regular κ.
