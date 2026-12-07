@@ -7,14 +7,31 @@
     "Erdos1168.erdos_1168.variants.under_stick",
     "Erdos1168.TransversalSharpness.countable_transversal_iff",
     "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff",
-    "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff"
+    "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff",
+    "Erdos1168.FiniteLocalization.finite_successor_iff",
+    "Erdos1168.TransversalSharpness.forward_transversal_iff",
+    "Erdos1168.TransversalSharpness.forward_binary_iff",
+    "Erdos1168.TransversalSharpness.backward_transversal_parallel",
+    "Erdos1168.TransversalSharpness.backward_transversal_sharper_upper",
+    "Erdos1168.TransversalSharpness.backward_transversal_iff",
+    "Erdos1168.TransversalSharpness.forward_transversal_positive_iff",
+    "Erdos1168.TransversalSharpness.asymmetric_transversal_iff"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",
     "Cardinal.GCH",
     "Erdos1168.StickAtAlephOmega",
     "Erdos1168.TransversalSharpness.CountableTransversalProperty",
-    "Erdos1168.TransversalSharpness.OrderedTransversalProperty"
+    "Erdos1168.TransversalSharpness.OrderedTransversalProperty",
+    "Erdos1168.FiniteLocalization.EventualCover",
+    "Erdos1168.FiniteLocalization.HasLoc",
+    "Erdos1168.FiniteLocalization.HasDom",
+    "Erdos1168.FiniteLocalization.up",
+    "Erdos1168.FiniteLocalization.Alph",
+    "Erdos1168.TransversalSharpness.ForwardTransversalProperty",
+    "Erdos1168.TransversalSharpness.BinaryForwardTransversalProperty",
+    "Erdos1168.TransversalSharpness.BackwardTransversalProperty",
+    "Erdos1168.TransversalSharpness.AsymmetricTransversalProperty"
   ],
   "permitted_axioms": [
     "propext",

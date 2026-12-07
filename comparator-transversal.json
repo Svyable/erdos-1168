@@ -1,0 +1,22 @@
+{
+  "challenge_module": "TransversalChallenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos1168.TransversalSharpness.countable_transversal_iff",
+    "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff",
+    "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff",
+    "Erdos1168.TransversalSharpness.forward_transversal_iff",
+    "Erdos1168.TransversalSharpness.forward_binary_iff"
+  ],
+  "definition_names": [
+    "Erdos1168.TransversalSharpness.CountableTransversalProperty",
+    "Erdos1168.TransversalSharpness.OrderedTransversalProperty",
+    "Erdos1168.TransversalSharpness.ForwardTransversalProperty",
+    "Erdos1168.TransversalSharpness.BinaryForwardTransversalProperty"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

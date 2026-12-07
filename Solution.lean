@@ -5,6 +5,11 @@ public import Erdos1218.LocalArithmetic
 public import Erdos1218.Stick
 public import Erdos1218.TransversalThreshold
 public import Erdos1218.OrderedTransversalThreshold
+public import Erdos1218.FiniteLocalization
+public import Erdos1218.ForwardTransversalReduction
+public import Erdos1218.BackwardParallelTransversals
+public import Erdos1218.BackwardExactThreshold
+public import Erdos1218.AsymmetricTransversalThreshold
 
 /-! # Erdős 1168: proof matching the independently stated Challenge.
 
