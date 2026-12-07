@@ -284,18 +284,27 @@ theorem rank_transversal_of_stationary_good
     let S : Set A := {a | ∃ b < a, ∀ z < a, z ∈ B j a → z ≤ b}
     let g (a : A) : A := if h : a ∈ S then h.choose else a
     have hg (a : A) (ha : a ∈ S) : g a < a := by
-      rw [g, dif_pos ha]
+      simp only [g, dif_pos ha]
       exact ha.choose_spec.1
     obtain ⟨b, hb⟩ := exists_isStationary_preimage_singleton hA
       (show IsStationary S from hstat j) hg
     refine ⟨b, ?_⟩
     intro t
     obtain ⟨u, hu⟩ := exists_gt t
-    obtain ⟨a, ha, hua⟩ := hb.isCofinal u
+    have hclub : IsClub (Set.Ioi u) := by
+      refine ⟨?_, ?_⟩
+      · intro d hd hne _ a ha
+        obtain ⟨x, hx⟩ := hne
+        exact lt_of_lt_of_le (hd hx) (ha.1 hx)
+      · intro x
+        obtain ⟨y, hy⟩ := exists_gt (max x u)
+        exact ⟨y, lt_of_le_of_lt (le_max_right x u) hy,
+          le_of_lt (lt_of_le_of_lt (le_max_left x u) hy)⟩
+    obtain ⟨a, ha, hua⟩ := hb hclub
     have hs : a ∈ S := ha.1
     have he : g a = b := ha.2
     have hgb : hs.choose = b := by simpa only [g, dif_pos hs] using he
-    refine ⟨a, hu.trans_le hua, ?_⟩
+    refine ⟨a, hu.trans_le hua.le, ?_⟩
     intro z hz hm
     exact hgb ▸ (hs.choose_spec.2 z hz hm)
   choose b hb using uniform
