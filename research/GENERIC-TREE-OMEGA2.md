@@ -23,7 +23,7 @@ Status tags:
    Erdős–Rado shows this condition can hold only when λ is not a strong limit. Whether it holds in
    V[G] is **open**.
 
-N(κ) in V[G] remains **undecided**.
+N(κ) in V[G] remains **undecided**. Update: §7 closes the binary meet tree question at every height, in every model with continuum < κ; it does not decide Claim R.
 
 ## 1. O3′: the node count is what matters [proved; Lean]
 
@@ -170,3 +170,61 @@ local witness cannot be a first-difference colouring of sequences of length < �
    literature) before attacking Q(m) in V[G]. Do not cite anything until it has been read.
 2. Formalize Claim R in Lean; it is pure combinatorics, like O3′.
 3. Get independent review of G1 and O5 together with the items in `REVIEW-REQUEST.md`.
+
+## 7. Global binary meet obstruction: the tree-height question is closed
+
+**Theorem B (paper proof; Lean candidate).** Let I be any well-ordered
+set, let x_a : I → 2 be any family of binary branches, and let h label
+their meet nodes by natural numbers. Suppose no positive color contains
+a triangle. Then the positive-edge graph of the meet coloring has
+chromatic number at most 2^ℵ₀. Consequently, for every regular
+κ > 2^ℵ₀ and any κ branches, there is a zero-homogeneous κ-subfamily.
+
+*Proof.* A level i on branch a is a positive split if some other
+branch agrees below i, differs at i, and the common node has positive
+color. Two distinct positive splitting levels on a cannot have the
+same color: the earlier and later splitting witnesses, together with a,
+would form a monochromatic positive triangle (O3′, step 1).
+
+Define the signature S(a) ⊆ ω by putting n in S(a) exactly when there
+is a positive split of color n on a and a takes bit 1 there. For any
+pair a,b with positive meet color n, its meet is a positive splitting
+node on each branch. Their bits are opposite. By uniqueness of the
+positive split of color n on each branch, exactly one signature
+contains n. Therefore equal signatures imply color zero. There are
+at most 2^ℵ₀ signatures, so regularity and pigeonhole give the claimed
+κ-sized zero set. No bound on |I|, the number of nodes, the cofinality
+of the height, or the number of branches at an individual level is
+needed. ∎
+
+Equivalently, each positive color class is a disjoint union of complete
+bipartite graphs: distinct splitting nodes with a fixed positive color
+cannot be comparable in the generated tree. Its two sides at a node
+are the two possible next bits. The signature combines one proper
+2-coloring per positive color class. This is an elementary structural
+obstruction, not a priority claim.
+
+**Consequences.** O3, O3′, O5 and O6 are superseded as obstructions
+to binary meet witnesses above the continuum. In particular, O4's
+binary tree question has a negative answer in *every* residual model,
+not merely in the constant-value Easton product. It also fails in the
+strong-limit residual case and under GCH, where the classical negative
+relation is already true. Thus this is an obstruction to a proof
+method, not to the negative relation itself. The local multiway tree
+product in Claim R is not ruled out: its local color depends on the
+two successor labels, not just the common node, and its positive color
+graphs need not be bipartite. More generally, any witness above the
+continuum must have at least one non-bipartite positive color graph,
+and after deleting any finitely many positive colors, some remaining
+color must be non-bipartite (by the finite Dushnik–Miller thinning
+argument in the caliber note).
+
+Lean implementation: `posSplits_color_inj`, `bitSignature_separates`,
+and `homogeneous_or_triangle_above_continuum` in
+`Erdos1218/FirstDifference.lean`. The new claims await CI; the earlier
+O3′ proof was already verified. No registry targets changed.
+
+Prior context: the local biclique cover viewpoint is in
+[the caliber note](CALIBER-AND-COHEN-PRESERVATION.md); terminology
+appears in [Pinto, Biclique Covers and Partitions](https://arxiv.org/abs/1307.6363).
+No originality claim is made.
