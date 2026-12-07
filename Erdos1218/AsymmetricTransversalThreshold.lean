@@ -45,7 +45,7 @@ theorem backward_of_asymmetric_of_le (μ ν θ κ : Cardinal.{0}) (hκν : κ �
     have hinj : Function.Injective (fun t => (e i t).1) :=
       Subtype.val_injective.comp (e i).injective
     change #(Set.range (fun t => (e i t).1)) = κ
-    rw [Cardinal.mk_range _ hinj, mk_ord_toType]
+    rw [Cardinal.mk_range_eq _ hinj, mk_ord_toType]
   have hdisU (i j : θ.ord.ToType) (hij : i ≠ j) : Disjoint (U i) (U j) := by
     rw [Set.disjoint_left]
     intro x hi hj
