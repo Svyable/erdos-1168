@@ -68,7 +68,7 @@ theorem power_le_of_cofinal_countable_tests
       (hc E.1 E.2).trans (Cardinal.cantor _).le
     exact hle.trans (by
       calc
-        #E.1 ^ ℵ₀ ≤ ((2 : Cardinal.{0}) ^ ℵ₀) ^ ℵ₀ := by gcongr
+        #E.1 ^ ℵ₀ ≤ ((2 : Cardinal.{0}) ^ ℵ₀) ^ ℵ₀ := Cardinal.power_le_power_right he
         _ = 2 ^ ℵ₀ := by rw [← power_mul, mul_eq_self le_rfl])
   have hall : (⋃ E, piece E) = Set.univ := by
     apply Set.eq_univ_of_forall
@@ -81,8 +81,7 @@ theorem power_le_of_cofinal_countable_tests
   let θ := max (#K) ((2 : Cardinal.{0}) ^ ℵ₀)
   have hcsmall : (2 : Cardinal.{0}) ^ ℵ₀ < OmegaLimit := by
     apply hsl
-    simpa using (aleph_lt_aleph.mpr (natCast_lt_omega0 0) :
-      ℵ_ ((0 : ℕ) : Ordinal) < OmegaLimit)
+    simp [OmegaLimit]
   have hinf : ℵ₀ ≤ θ := (Cardinal.cantor ℵ₀).le.trans (le_max_right _ _)
   have hlt : θ < (2 : Cardinal.{0}) ^ OmegaLimit :=
     max_lt_iff.mpr ⟨hsmall, hcsmall.trans (Cardinal.cantor _)⟩
