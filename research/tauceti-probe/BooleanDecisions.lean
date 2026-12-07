@@ -98,7 +98,8 @@ theorem decide_of_membership (e : CompletionMap (P × Q) B)
   by_contra hn
   have hz (x : X) : e (p,q) ⊓ BName.eqVal t (code x).toBName = ⊥ := by
     by_contra h
-    exact hn ((possible_iff_inf_ne_bot e code t p q x).mpr h)
+    obtain ⟨a,ha,b,hb,hd⟩ := (possible_iff_inf_ne_bot e code t p q x).mpr h
+    exact hn ⟨a,ha,b,hb,x,hd⟩
   have hzero : e (p,q) ⊓ (⨆ x, BName.eqVal t (code x).toBName) = ⊥ := by
     rw [inf_iSup_eq]
     exact iSup_eq_bot.mpr hz
