@@ -48,7 +48,7 @@ theorem ground_exists (hc : ∀ x, (c x).val = (code x).toBName)
     apply iSup_le
     intro x
     rw [← hc x]
-    exact (hF d (c x)).trans (le_iSup _ x)
+    exact (hF d (c x)).trans (le_iSup (fun y => F (c y)) x)
   · apply iSup_le
     intro x
     apply le_iSup_of_le (c x)
