@@ -116,7 +116,7 @@ theorem prefix_stable (adj : V → V → Prop) (b c : V → Bool) (t : V)
     ∀ x, x < t → selected adj b x = selected adj c x := by
   let wf : WellFounded (fun a b : V => a < b) := wellFounded_lt
   intro x
-  refine wf.induction x ?_
+  refine wf.induction (C := fun x => x < t → selected adj b x = selected adj c x) x ?_
   intro x ih hx
   have hsame : ∀ y, y < x → selected adj b y = selected adj c y :=
     fun y hy => ih y hy (hy.trans hx)
@@ -133,7 +133,7 @@ theorem prefix_stable (adj : V → V → Prop) (b c : V → Bool) (t : V)
 /-- With the earlier bits fixed and all intervening bits zero, a new
 compatible vertex whose bit is one must be selected. -/
 theorem selected_after_zero_gap (adj : V → V → Prop) (b c : V → Bool)
-    (t x : V) (htx : t ≤ x)
+    (t x : V) (_htx : t ≤ x)
     (hbits : ∀ y, y < t → b y = c y)
     (hzero : ∀ y, t ≤ y → y < x → c y = false)
     (hone : c x = true)
