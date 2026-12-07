@@ -6,6 +6,7 @@ public import Erdos1218.Stick
 public import Erdos1218.TransversalThreshold
 public import Erdos1218.OrderedTransversalThreshold
 public import Erdos1218.FiniteLocalization
+public import Erdos1218.ForwardTransversalReduction
 
 /-! # Erdős 1168: proof matching the independently stated Challenge.
 
