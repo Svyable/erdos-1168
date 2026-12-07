@@ -178,6 +178,89 @@ theorem successor_antichain_bound {X : Type u} {μ : Cardinal.{u}}
   antichain_bound_of_small_graphs (hμ.trans (Order.le_succ _)) hμ
     (fun p => Order.lt_succ_iff.mp p.small)
 
+/-- An antichain bound transfers along any map that reflects
+compatibility. The map need not be globally injective. -/
+theorem antichainBound_pullback {P Q : Type u} [Preorder P] [Preorder Q]
+    {ν : Cardinal.{u}} (f : P → Q)
+    (href : ∀ p q, (∃ r : Q, r ≤ f p ∧ r ≤ f q) →
+      ∃ r : P, r ≤ p ∧ r ≤ q) (h : AntichainBound Q ν) :
+    AntichainBound P ν := by
+  classical
+  intro A hA
+  let B := f '' A
+  have hB : ∀ a ∈ B, ∀ b ∈ B, a ≠ b →
+      ¬ ∃ r : Q, r ≤ a ∧ r ≤ b := by
+    rintro a ⟨p, hp, rfl⟩ b ⟨q, hq, rfl⟩ hne hr
+    exact hA p hp q hq (fun he => hne (congrArg f he)) (href p q hr)
+  have hle : #A ≤ #B := by
+    apply mk_le_of_injective (f := fun p : A =>
+      (⟨f p.1, ⟨p.1, p.2, rfl⟩⟩ : B))
+    intro p q he
+    have hf : f p.1 = f q.1 := congrArg Subtype.val he
+    apply Subtype.ext
+    by_contra hn
+    exact hA p.1 p.2 q.1 q.2 hn
+      (href p.1 q.1 ⟨f p.1, le_rfl, le_of_eq hf⟩)
+  exact hle.trans (h B hB)
+
+/-- Encode a full-support tuple as one functional graph on the disjoint
+union of its site types. The sum of local graph cardinalities is ≤ μ
+when the index size and all local graph cardinalities are ≤ μ. -/
+def flatten {I : Type u} (X : I → Type u) (κ : I → Cardinal.{u})
+    (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ) (hI : #I ≤ μ)
+    (hκ : ∀ i, κ i ≤ Order.succ μ)
+    (p : ∀ i, Condition (X i) (κ i)) :
+    Condition (Σ i, X i) (Order.succ μ) := by
+  let U : Set ((Σ i, X i) × Bool) :=
+    {z | (z.1.2,z.2) ∈ (p z.1.1).graph}
+  let pack (z : Σ i, (p i).graph) : U :=
+    ⟨(⟨z.1,z.2.1.1⟩, z.2.1.2), z.2.2⟩
+  have hsurj : Function.Surjective pack := by
+    rintro ⟨⟨⟨i,x⟩,b⟩,hz⟩
+    exact ⟨⟨i,⟨(x,b),hz⟩⟩,rfl⟩
+  have hlocal (i : I) : #(p i).graph ≤ μ :=
+    Order.lt_succ_iff.mp ((p i).small.trans_le (hκ i))
+  have hsum : #(Σ i, (p i).graph) ≤ #I * μ := by
+    rw [mk_sigma]
+    simpa only [sum_const'] using
+      (sum_le_sum (fun i : I => #(p i).graph) (fun _ => μ) hlocal)
+  have hU : #U ≤ μ := (mk_le_of_surjective hsurj).trans
+    (hsum.trans ((mul_le_mul' hI le_rfl).trans (mul_eq_self hμ).le))
+  refine ⟨U, ?_, Order.lt_succ_iff.mpr hU⟩
+  intro x b c hb hc
+  exact (p x.1).functional x.2 b c hb hc
+
+/-- A common extension of flattened graphs yields coordinatewise common
+extensions, provided each local cardinal cutoff is infinite. -/
+theorem flatten_reflects_compatible {I : Type u} (X : I → Type u)
+    (κ : I → Cardinal.{u}) (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ)
+    (hI : #I ≤ μ) (hκ : ∀ i, κ i ≤ Order.succ μ)
+    (hinf : ∀ i, ℵ₀ ≤ κ i) (p q : ∀ i, Condition (X i) (κ i))
+    (h : ∃ r, r ≤ flatten X κ μ hμ hI hκ p ∧
+      r ≤ flatten X κ μ hμ hI hκ q) :
+    ∃ r : (∀ i, Condition (X i) (κ i)), r ≤ p ∧ r ≤ q := by
+  classical
+  have hc := (compatible_iff (hμ.trans (Order.le_succ _)) _ _).mp h
+  have hcoord (i : I) : ∃ r : Condition (X i) (κ i),
+      r ≤ p i ∧ r ≤ q i := by
+    apply (compatible_iff (hinf i) _ _).mpr
+    intro x b c hb hc'
+    exact hc ⟨i,x⟩ b c hb hc'
+  choose r hr using hcoord
+  exact ⟨r, fun i => (hr i).1, fun i => (hr i).2⟩
+
+/-- A full-support product indexed by at most μ coordinates, each with
+infinite cutoff at most μ⁺, has antichains of size at most 2^μ. No
+bound on the number of possible sites at any coordinate is required. -/
+theorem full_product_antichain_bound {I : Type u} (X : I → Type u)
+    (κ : I → Cardinal.{u}) (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ)
+    (hI : #I ≤ μ) (hκ : ∀ i, κ i ≤ Order.succ μ)
+    (hinf : ∀ i, ℵ₀ ≤ κ i) :
+    AntichainBound (∀ i, Condition (X i) (κ i)) (2 ^ μ) :=
+  antichainBound_pullback (flatten X κ μ hμ hI hκ)
+    (flatten_reflects_compatible X κ μ hμ hI hκ hinf)
+    (successor_antichain_bound hμ)
+
 end Erdos1168Cohen
 
 #print axioms Erdos1168Cohen.ltClosed
@@ -186,3 +269,7 @@ end Erdos1168Cohen
 #print axioms Erdos1168Cohen.no_homogeneous_clashes
 #print axioms Erdos1168Cohen.antichain_bound_of_small_graphs
 #print axioms Erdos1168Cohen.successor_antichain_bound
+
+#print axioms Erdos1168Cohen.antichainBound_pullback
+#print axioms Erdos1168Cohen.flatten_reflects_compatible
+#print axioms Erdos1168Cohen.full_product_antichain_bound
