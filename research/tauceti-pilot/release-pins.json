@@ -1,0 +1,46 @@
+{
+  "release": "v4.37.0-rc1",
+  "leanToolchain": "leanprover/lean4:v4.37.0-rc1",
+  "packages": [
+    {
+      "name": "TauCeti",
+      "rev": "e0e414ce57522ba17560057ad0d7f2edab91bf0c"
+    },
+    {
+      "name": "mathlib",
+      "rev": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+    },
+    {
+      "name": "plausible",
+      "rev": "0d8633efc105d6b15b59a8103614ae0291ee8827"
+    },
+    {
+      "name": "LeanSearchClient",
+      "rev": "146200e1ecbf7397e361475b5c0905adc5fe0670"
+    },
+    {
+      "name": "importGraph",
+      "rev": "cf947504529b8e2ee114e852133d13e4ac923e9b"
+    },
+    {
+      "name": "proofwidgets",
+      "rev": "197b8bdfd8bbfea6dff6ac04170a710b231c3aaa"
+    },
+    {
+      "name": "aesop",
+      "rev": "637fdbb8689a3387a82568b07355231f892144d7"
+    },
+    {
+      "name": "Qq",
+      "rev": "ad0c9f87cfe7b41b93446472004724a1646a22f4"
+    },
+    {
+      "name": "batteries",
+      "rev": "87486d547af639cb39c01f0d2f8025aa47d7dde1"
+    },
+    {
+      "name": "Cli",
+      "rev": "c830de39b67d5d447d854a4e390fff9bb0a9c897"
+    }
+  ]
+}
