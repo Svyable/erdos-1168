@@ -320,3 +320,41 @@ theorem asymmetric_transversal_iff (μ ν θ κ : Cardinal.{0})
   sorry
 
 end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- A family of at most κ sets of size at least κ has pairwise disjoint
+subsets of size exactly κ, for every infinite cardinal κ (including singular
+ones). This is a pure cardinal refinement lemma. -/
+theorem exists_disjoint_cardinal_refinement {I V : Type}
+    (κ : Cardinal.{0}) (hκ : ℵ₀ ≤ κ) (hI : #I ≤ κ)
+    (W : I → Set V) (hW : ∀ i, κ ≤ #(W i)) :
+    ∃ U : I → Set V, (∀ i, U i ⊆ W i) ∧
+      (∀ i, #(U i) = κ) ∧ (∀ i j, i ≠ j → Disjoint (U i) (U j)) := by
+  sorry
+
+/-- Strong version: blocks may overlap, and one asks for κ pairwise
+vertex-disjoint transversals, encoded by one jointly injective map. -/
+def PackedTransversalProperty (μ ν θ κ : Cardinal.{0}) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ μ) →
+    (∀ i j, j < i → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ ν) →
+    ∃ f : κ.ord.ToType × θ.ord.ToType → V,
+      Function.Injective f ∧ (∀ t i, f (t,i) ∈ W i) ∧
+      ∀ t i j, i < j → c s(f (t,i), f (t,j)) ≠ 0
+
+/-- Removing disjointness and requiring a full packing of κ transversals
+does not increase the exact threshold, for infinite κ. -/
+theorem packed_transversal_iff (μ ν θ κ : Cardinal.{0})
+    (hμ : 1 ≤ μ) (hν : 1 ≤ ν) (hθ : ℵ₀ ≤ θ) (hκ : ℵ₀ ≤ κ) :
+    PackedTransversalProperty μ ν θ κ ↔
+      (Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ) ∨
+      (ν < κ ∧ θ ≤ κ) := by
+  sorry
+
+end Erdos1168.TransversalSharpness

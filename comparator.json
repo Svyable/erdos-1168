@@ -15,7 +15,9 @@
     "Erdos1168.TransversalSharpness.backward_transversal_sharper_upper",
     "Erdos1168.TransversalSharpness.backward_transversal_iff",
     "Erdos1168.TransversalSharpness.forward_transversal_positive_iff",
-    "Erdos1168.TransversalSharpness.asymmetric_transversal_iff"
+    "Erdos1168.TransversalSharpness.asymmetric_transversal_iff",
+    "Erdos1168.TransversalSharpness.exists_disjoint_cardinal_refinement",
+    "Erdos1168.TransversalSharpness.packed_transversal_iff"
   ],
   "definition_names": [
     "CardinalCountableColorRamsey",
@@ -31,7 +33,8 @@
     "Erdos1168.TransversalSharpness.ForwardTransversalProperty",
     "Erdos1168.TransversalSharpness.BinaryForwardTransversalProperty",
     "Erdos1168.TransversalSharpness.BackwardTransversalProperty",
-    "Erdos1168.TransversalSharpness.AsymmetricTransversalProperty"
+    "Erdos1168.TransversalSharpness.AsymmetricTransversalProperty",
+    "Erdos1168.TransversalSharpness.PackedTransversalProperty"
   ],
   "permitted_axioms": [
     "propext",

@@ -21,3 +21,4 @@ public import Erdos1218.ForwardTransversalReduction
 public import Erdos1218.BackwardParallelTransversals
 public import Erdos1218.BackwardExactThreshold
 public import Erdos1218.AsymmetricTransversalThreshold
+public import Erdos1218.PackedTransversalThreshold
