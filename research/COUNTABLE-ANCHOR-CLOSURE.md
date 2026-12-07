@@ -2,8 +2,8 @@
 
 2026-12-07. Paper proof and candidate Lean implementation. The result is
 a positive partition bound at general cardinals, NOT the positive
-relation at ℵ_(ω+1), and does not solve Erdős 1168. Historical priority
-is unverified; the argument is a standard closed-hull style argument.
+relation at ℵ_(ω+1), and does not solve Erdős 1168. The partition bound is classical (EHR 1965, §7, Theorem 1);
+the countable-anchor proof is a closed-hull presentation.
 
 ## Theorem
 
@@ -68,7 +68,15 @@ At λ=ℵω, λ^ℵ₀≥λ⁺ by König, so the theorem does not decide 1168.
 
 ## Prior art and scope
 
-This is closely related to classical unbalanced partition theorems.
+The bound follows from the classical ramification theorem, EHR 1965,
+§7, Theorem 1 (pp. 106–107): take the regular resource
+c=(μ^ℵ₀)⁺, the zero target μ⁺, and b=ℵ₁ with countably many
+positive colors, then restrict the positive target to triangles.
+The branching cardinal is μ, so μ^|d|<c for every d<ℵ₁.
+Larger resource cardinals follow by restriction. Thus the contribution
+here is the Lean proof and its application to Claim R, not novelty of
+the partition bound. Source: https://www.renyi.hu/~p_erdos/1965-14.pdf
+(extracted text consulted; page-image retrieval was unavailable).
 See Erdős–Hajnal–Rado, Partition relations for cardinal numbers,
 Acta Math. Acad. Sci. Hungar. 16 (1965), 93–196,
 https://doi.org/10.1007/BF01886396; and the classical closed-hull
@@ -78,8 +86,7 @@ explain why their singular-local-negative lifting route does not
 apply below ℵω and instead use filters on regular cardinals.
 The present application to Claim R and the countable-anchor proof
 were independently derived in this research pass, not asserted
-new in the literature. Full prior-art examination of EHR65 and
-EHMR84 remains outstanding. Compare the earlier maximal zero set
+new in the literature. Further historical comparison of proof presentations remains outstanding. Compare the earlier maximal zero set
 and prescribed-center lemmas in PR #41 and #50.
 
 Lean: AnchorClosure.lean reuses exists_zero_cover. Candidate proofs
