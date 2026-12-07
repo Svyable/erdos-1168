@@ -3,7 +3,7 @@
 2026-12-07. AI-assisted. This nested package does not modify the root
 toolchain, Mathlib lock, Challenge, Solution, or Comparator configurations.
 No existing result depends on it. No proof execution or migration is
-claimed until the probe has built.
+claimed until the dedicated probe workflow passes.
 
 ## Verified source pins
 
@@ -30,7 +30,7 @@ Run first in a disposable environment with no credentials.
 From the repository root:
 
     cd research/tauceti-probe
-    lake update
+    lake env lean --version
     python3 - <<'PY'
     import json
     packages = {p["name"]: p["rev"] for p in json.load(open("lake-manifest.json"))["packages"]}
@@ -40,9 +40,12 @@ From the repository root:
     PY
     lake build
 
-Retain the generated lockfile and exact toolchain output on a successful
-run; inspect both named axiom reports for only the standard allowed axioms.
-The current root CI does not compile this nested project.
+The lockfile is now checked in, assembled from the exact nightly upstream
+manifest and its immutable tag. The dedicated workflow checks every
+transitive checkout and both toolchains, downloads targeted Mathlib cache
+modules, builds Probe, and requires all six named axiom reports to contain
+only propext, Classical.choice, and Quot.sound. Root CI alone is not evidence
+for this nested package. Do not run lake update without reviewing all pins.
 
 ## Exact leverage found in source
 
@@ -80,3 +83,31 @@ independent statements. Keep the existing Lean 4.35.0-rc2 root lane
 untouched until a demonstrated dependency benefit warrants migration.
 Do not claim any Tau Ceti-backed theorem is verified merely because root
 CI succeeds. No registry or upstream submission is authorized here.
+
+
+## New decision-interface theorems
+
+The two closure lemmas are now joined by four candidates:
+
+- simultaneous_decisions: for a countably distributive preorder, any
+  countable family of dense, downward-closed decision relations can be
+  decided by one strengthening. This applies Tau Ceti's actual
+  distributivity theorem. In combination with consistency and an actual
+  forcing semantics, it is the familiar no-new-countable-sequences step.
+- possible_values_bound: assume every pairwise incompatible subset of
+  conditions has cardinality at most μ. For any relation of decisions
+  whose values agree on compatible conditions, possible values below a
+  fixed condition have cardinality at most μ. Choose a condition for
+  each value; distinct values require incompatible conditions.
+- possible_range_bound: at most μ coordinates have a joint possible-value
+  set of size at most μ, for infinite μ.
+- possible_range_not_cofinal: when the value order has cofinality > μ,
+  the joint possible-value set is not cofinal. This is the counting core
+  of successor chain-condition cofinality preservation.
+
+The decision-bound statements are cardinal-parametric, unlike the
+countability-based IsKnaster from Tau Ceti. They are deliberately stated
+at the level of abstract decision relations, not as a claim to have
+formalized forcing extensions, the Easton lemma, or the specific Cohen
+product's cardinal preservation. A forcing-name interpretation and a
+verified antichain bound for the product are still required.
