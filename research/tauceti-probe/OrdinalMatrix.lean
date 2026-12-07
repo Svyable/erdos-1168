@@ -126,7 +126,10 @@ theorem ordinalCode_mem_iff (o : Ordinal.{u}) (i j : o.ToType) :
   · rintro ⟨a,ha,he⟩
     have hr := PSet.rank_congr he
     rw [Ordinal.rank_toPSet, Ordinal.rank_toPSet] at hr
-    exact (Ordinal.ToType.mk.symm.lt_iff_lt).mp (show i.toOrd < j.toOrd from hr ▸ ha)
+    apply (Ordinal.ToType.mk.symm.lt_iff_lt).mp
+    change i.toOrd.1 < j.toOrd.1
+    rw [hr]
+    exact ha
   · intro h
     exact ⟨i.toOrd.1, Ordinal.ToType.mk.symm.strictMono h, PSet.Equiv.refl _⟩
 
