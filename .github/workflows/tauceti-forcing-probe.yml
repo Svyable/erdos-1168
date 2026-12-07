@@ -1,0 +1,82 @@
+name: Tau Ceti forcing probe
+on:
+  pull_request:
+    paths:
+      - 'research/tauceti-probe/**'
+      - '.github/workflows/tauceti-forcing-probe.yml'
+  workflow_dispatch:
+concurrency:
+  group: tauceti-forcing-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: research/tauceti-probe
+          build: false
+          test: false
+          use-mathlib-cache: false
+      - name: Check exact dependencies and build targeted modules
+        working-directory: research/tauceti-probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean --version
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          root = pathlib.Path('.lake/packages')
+          lock = json.loads(pathlib.Path('lake-manifest.json').read_text())
+          packages = {p['name']: p['rev'] for p in lock['packages']}
+          assert packages['TauCeti'] == '79495949403d3364e5683261eab326029b24eeea'
+          assert packages['mathlib'] == '9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52'
+          upstream = json.loads((root/'TauCeti/lake-manifest.json').read_text())
+          assert {p['name']: p['rev'] for p in upstream['packages']} == {n: rev for n, rev in packages.items() if n != 'TauCeti'}
+          for name, rev in packages.items():
+              actual = subprocess.check_output(['git','-C',str(root/name),'rev-parse','HEAD'], text=True).strip()
+              assert actual == rev, (name, actual, rev)
+          assert (root/'TauCeti/lean-toolchain').read_text().strip() == pathlib.Path('lean-toolchain').read_text().strip()
+          assert (root/'mathlib/lean-toolchain').read_text().strip() == pathlib.Path('lean-toolchain').read_text().strip()
+          print('Verified all locked dependency checkouts and toolchains.')
+          PY
+          python3 - <<'PY' > mathlib-modules.txt
+          import pathlib, re
+          root = pathlib.Path('.lake/packages/TauCeti')
+          seen, mathlib = set(), set()
+          def scan(path):
+              if path in seen:
+                  return
+              seen.add(path)
+              for line in path.read_text().splitlines():
+                  m = re.match(r'^(?:public\s+)?(?:meta\s+)?import\s+([^\s]+)', line)
+                  if not m:
+                      continue
+                  name = m.group(1)
+                  if name == 'Mathlib' or name.startswith('Mathlib.'):
+                      mathlib.add(name)
+                  elif name.startswith(('TauCeti.', 'scripts.')):
+                      scan(root / (name.replace('.', '/') + '.lean'))
+          scan(pathlib.Path('Probe.lean'))
+          print('\n'.join(sorted(mathlib)))
+          PY
+          mapfile -t modules < mathlib-modules.txt
+          lake exe cache get "${modules[@]}"
+          lake build Probe
+          lake env lean Probe.lean | tee audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          names = re.findall(r'^#print axioms (\S+)', pathlib.Path('Probe.lean').read_text(), re.M)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", pathlib.Path('audit.log').read_text())
+          assert sorted(names) == sorted(n for n, _ in rows), rows
+          for n, axioms in rows:
+              assert set(filter(None, map(str.strip, axioms.split(',')))) <= {'propext', 'Classical.choice', 'Quot.sound'}, (n, axioms)
+          print('Axiom checks passed:', len(names))
+          PY
+          git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
