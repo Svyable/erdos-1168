@@ -3,3 +3,4 @@ import RankPilot
 #print axioms Erdos1168.Caliber.approximates_has_rank_witnesses
 #print axioms Erdos1168.Caliber.approximates_rank_segments
 #print axioms Erdos1168.Caliber.not_approximates_seq_rank_segments
+#print axioms Erdos1168.Caliber.small_hull_witnesses_iff_cofinal_tests

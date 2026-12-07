@@ -1,6 +1,6 @@
 module
 
-public import Erdos1218.CountableHull
+public import HullWitness
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
 public section

@@ -16,3 +16,6 @@ name = "Erdos1218"
 
 [[lean_lib]]
 name = "RankPilot"
+
+[[lean_lib]]
+name = "HullWitness"
