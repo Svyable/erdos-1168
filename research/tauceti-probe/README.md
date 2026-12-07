@@ -43,7 +43,7 @@ From the repository root:
 The lockfile is now checked in, assembled from the exact nightly upstream
 manifest and its immutable tag. The dedicated workflow checks every
 transitive checkout and both toolchains, downloads targeted Mathlib cache
-modules, builds Probe, and requires all six named axiom reports to contain
+modules, builds Probe, and requires all eight named axiom reports to contain
 only propext, Classical.choice, and Quot.sound. Root CI alone is not evidence
 for this nested package. Do not run lake update without reviewing all pins.
 
@@ -87,7 +87,11 @@ CI succeeds. No registry or upstream submission is authorized here.
 
 ## New decision-interface theorems
 
-The two closure lemmas are now joined by four candidates:
+In addition to the countable closure lemmas, full_product_ltClosed and
+full_product_ltDistributive extend the result to arbitrary cardinal cutoffs,
+with arbitrary product index size and no regularity hypothesis. These
+supply the abstract closure step for each tail of the full-support product.
+The four decision-interface candidates are:
 
 - simultaneous_decisions: for a countably distributive preorder, any
   countable family of dense, downward-closed decision relations can be
