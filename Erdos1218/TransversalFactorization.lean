@@ -47,7 +47,7 @@ theorem positive_transversal_extend
   let U (i : J) : Set V := W i.1 \ bad i
   have hsub (i : J) : U i ⊆ W i.1 := Set.sdiff_subset
   have hsize (i : J) : κ ≤ #(U i) := by
-    change κ ≤ #(W i.1 \ bad i)
+    change κ ≤ #((W i.1 \ bad i) : Set V)
     rw [Cardinal.mk_sdiff_eq_left (Cardinal.aleph0_le_mk_set.mp (hκ.trans (hW i.1)))
       ((hbad i).trans_le (hW i.1))]
     exact hW i.1
@@ -60,7 +60,7 @@ theorem positive_transversal_extend
     let e : Set.Iio i → Set.Iio i.1 := fun j => ⟨j.1.1,j.2⟩
     have he : Function.Injective e := by
       intro a b hab
-      exact Subtype.ext (Subtype.ext (congrArg Subtype.val hab))
+      exact Subtype.ext (Subtype.ext (congrArg (fun j : Set.Iio i.1 => j.1) hab))
     have hi := (Cardinal.mk_le_of_injective he).trans_lt (hpred i.1)
     exact (Cardinal.mul_lt_of_lt hκ hi hν).trans_le (hsize i)
   have hforU (i j : J) (hij : j < i) (x : V) (hx : x ∈ U j) :
@@ -121,7 +121,7 @@ theorem positive_transversal_factorization
       have hh : e i x = e i y := congrArg Prod.snd hab
       exact congrArg (Sigma.mk i) ((e i).injective hh)
     refine (Cardinal.mk_le_of_injective hinj).trans ?_
-    rw [Cardinal.mk_prod,mk_ord_toType,mk_ord_toType,mk_ord_toType]
+    rw [Cardinal.mk_prod,mk_ord_toType,mk_ord_toType]
     simpa only [Cardinal.lift_id] using (mul_le_mul' hθ (le_refl κ)).trans (mul_eq_self hκ).le
   obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hDL
   let used (t : L) (prev : ∀ s : L, s < t → (∀ i : I, W i)) (i : I) : Set V :=
@@ -136,7 +136,7 @@ theorem positive_transversal_factorization
         (∀ i j, i < j → c s((f i).1,(f j).1) ≠ 0) ∧
         ∀ d : D, e d = t → d.2.1 ∉ used t prev d.1 → f d.1 = d.2 := by
     have hsize (i : I) : κ ≤ #(U t prev i) := by
-      change κ ≤ #(W i \ used t prev i)
+      change κ ≤ #((W i \ used t prev i) : Set V)
       rw [Cardinal.mk_sdiff_eq_left
         (Cardinal.aleph0_le_mk_set.mp (hκ.trans (hW i).ge))
         ((hused t prev i).trans_le (hW i).ge),hW i]
@@ -186,8 +186,7 @@ theorem positive_transversal_factorization
     · let S : Set I := ∅
       have hS : #S < κ := by
         change #(∅ : Set I) < κ
-        rw [mk_empty]
-        exact Cardinal.aleph0_pos.trans_le hκ
+        simpa using (Cardinal.aleph0_pos.trans_le hκ : 0 < κ)
       let p (i : S) : U t prev i.1 := (Set.notMem_empty i.1 i.2).elim
       obtain ⟨g,_,hpos⟩ := positive_transversal_extend κ μ ν hκ hμ hν pred
         (U t prev) c hsize hdisU hbackU hforU S hS p
