@@ -173,6 +173,32 @@ also the abstract of [Higher Independence](https://arxiv.org/abs/1909.11623)).
 We do NOT claim the simultaneous two-PCF-product hypotheses
 hold in those models; that is the remaining task.
 
+
+### A separate non-strong-limit criterion with no PCF assumptions
+
+If λ^ω=κ and d_{θ_n}≤λ along any cofinal sequence of
+successor cardinals θ_n=μ_n⁺<λ (with μ_n≥ℵ_n after thinning),
+then N(κ) holds. Indeed, choose a cofinal club family of size
+d_{θ_n} at each n. The full countable product of these bases
+has size ≤λ^ω=κ and refines every club sequence at *every*
+coordinate. Apply §4. Neither local GCH nor a hypothesis on
+2^λ or 2^{θ_n} is required. This condition can target the
+non-strong-limit region, where d_{θ_n} may be small even
+when the powers 2^{θ_n} are above λ.
+
+In a countably distributive cardinal-preserving extension of
+a GCH ground model, λ^ω=κ remains true because the set of
+countable sequences of ordinals below λ is unchanged.
+Consequently any such extension with cofinally many bounded
+generalized dominating numbers satisfies N(κ), even if all
+its local powers exceed κ. This identifies a concrete forcing
+target different from the large Cohen products of §5 (which
+have large dominating numbers). Generalized Hechler forcing
+and Easton products of generalized cardinal-invariant
+forcings are relevant; see [Generalized tower spectra](https://doi.org/10.1017/jsl.2024.61)
+and the Cummings–Shelah work cited there. We have not verified
+a simultaneous forcing realization of the new hypotheses.
+
 ## 5. Test the constant large Cohen-product residual model
 
 Assume the cardinal-preservation and support-counting facts M0
