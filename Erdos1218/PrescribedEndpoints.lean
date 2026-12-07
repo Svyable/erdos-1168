@@ -116,7 +116,33 @@ theorem prescribed_rainbow_endpoints {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
     · exact (diff h e.symm).elim
   exact ⟨x,⟨n,inj⟩,hx,he,hpair⟩
 
+/-- A concrete obstruction to a proposed #1168 witness. If every small set
+of centers in A has an outsider seeing only bounded colors into it, then some
+set of size greater than μ is zero-homogeneous, provided positive triangles
+are absent. -/
+theorem large_zero_of_bounded_traces {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
+    (htri : ∀ n x y z, x ≠ y → x ≠ z → y ≠ z → c s(x,y) = n+1 →
+      c s(x,z) = n+1 → c s(y,z) = n+1 → False) (A : Set V)
+    (htrace : ∀ D ⊆ A, #D ≤ μ → ∃ y ∈ A, y ∉ D ∧
+      ∃ m : ℕ, ∀ x ∈ D, c s(x,y) ≤ m) :
+    ∃ B : Set V, μ < #B ∧ ZeroOn c B := by
+  classical
+  by_contra! hit
+  obtain ⟨D,hd,hsize,ends⟩ := prescribed_rainbow_endpoints c hμ hit htri A
+  obtain ⟨y,hy,hout,m,hm⟩ := htrace D hd hsize
+  obtain ⟨x,n,hx,he,_⟩ := ends y hy hout
+  let f (i : ℕ) : Fin (m+1) := ⟨n i, by
+    have h := hm _ (hx i)
+    rw [he i] at h
+    omega⟩
+  have hi : Function.Injective f := fun _ _ e => n.injective (congrArg Fin.val e)
+  have h := Cardinal.mk_le_of_injective hi
+  rw [mk_nat, mk_fin] at h
+  exact (natCast_lt_aleph0 _).not_ge h
+
 end Erdos1168.RainbowClique
 
 #print axioms Erdos1168.RainbowClique.small_set_of_centers
 #print axioms Erdos1168.RainbowClique.prescribed_rainbow_endpoints
+
+#print axioms Erdos1168.RainbowClique.large_zero_of_bounded_traces
