@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.SetTheory.Cardinal.Cofinality.Basic
 public import TauCeti.SetTheory.Forcing.Distributive
 public import TauCeti.SetTheory.Forcing.ChainCondition
 public import TauCeti.SetTheory.Forcing.PName
@@ -15,7 +16,7 @@ No assertion about generic extensions or the partition problem is made.
 
 public section
 
-open TauCeti.Forcing
+open TauCeti.Forcing Cardinal Set
 universe u v
 
 namespace Erdos1168TauCetiProbe
@@ -100,6 +101,35 @@ theorem possible_values_bound {P X : Type u} [Preorder P]
       (fun x y he => hinj (congrArg Subtype.val he))
   exact hle.trans (hcc A hA)
 
+/-- A family of at most μ coordinates, each with at most μ possible
+values, has at most μ possible values in total. This is the ground-set
+covering step in the usual chain-condition preservation argument. -/
+theorem possible_range_bound {P X I : Type u} [Preorder P]
+    (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ) (hI : #I ≤ μ)
+    (hcc : AntichainBound P μ) (decides : I → P → X → Prop)
+    (hconsistent : ∀ i p q x y, decides i p x → decides i q y →
+      (∃ r, r ≤ p ∧ r ≤ q) → x = y) (p : P) :
+    #(⋃ i : I, {x : X | ∃ q ≤ p, decides i q x}) ≤ μ := by
+  have h (i : I) : #{x : X | ∃ q ≤ p, decides i q x} ≤ μ :=
+    possible_values_bound μ hcc (decides i) (hconsistent i) p
+  exact (mk_iUnion_le_mul (fun i : I => {x : X | ∃ q ≤ p, decides i q x}) h).trans
+    ((mul_le_mul' hI le_rfl).trans (mul_eq_self hμ).le)
+
+/-- If the value order has cofinality above μ, a μ-bounded
+antichain condition prevents every such decision range from being cofinal.
+This is conditional on the decision interface; no generic-model semantics
+or cardinal preservation is silently assumed. -/
+theorem possible_range_not_cofinal {P X I : Type u} [Preorder P] [LinearOrder X]
+    (μ : Cardinal.{u}) (hμ : ℵ₀ ≤ μ) (hI : #I ≤ μ)
+    (hcof : μ < Order.cof X) (hcc : AntichainBound P μ)
+    (decides : I → P → X → Prop)
+    (hconsistent : ∀ i p q x y, decides i p x → decides i q y →
+      (∃ r, r ≤ p ∧ r ≤ q) → x = y) (p : P) :
+    ¬ IsCofinal (⋃ i : I, {x : X | ∃ q ≤ p, decides i q x}) := by
+  intro hc
+  exact (not_le_of_gt hcof) ((Order.cof_le hc).trans
+    (possible_range_bound μ hμ hI hcc decides hconsistent p))
+
 end Erdos1168TauCetiProbe
 
 #check TauCeti.Forcing.IsLtClosed.isLtDistributive
@@ -113,3 +143,6 @@ end Erdos1168TauCetiProbe
 
 #print axioms Erdos1168TauCetiProbe.simultaneous_decisions
 #print axioms Erdos1168TauCetiProbe.possible_values_bound
+
+#print axioms Erdos1168TauCetiProbe.possible_range_bound
+#print axioms Erdos1168TauCetiProbe.possible_range_not_cofinal
