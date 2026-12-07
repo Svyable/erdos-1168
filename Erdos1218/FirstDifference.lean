@@ -153,8 +153,90 @@ theorem homogeneous_or_triangle (κ : Cardinal.{u}) (hκ : κ.IsRegular)
   have hmδ : m < δ a := hδ a m hmem
   exact hm (hagree m hmδ)
 
+/-- Each positive color occurs at most once among splitting nodes on a
+single branch, since two such nodes would make a triangle. -/
+theorem posSplits_color_inj (x : A → ι → Bool)
+    (h : ι × (ι → Option Bool) → ℕ) (hno : ¬ HasTriangle x h)
+    (a : A) : Set.InjOn (fun i => h (nodeOf (x a) i)) (posSplits x h a) := by
+  intro i hi j hj heq
+  rcases lt_trichotomy i j with hlt | rfl | hgt
+  · exact (hno (triangle_of_posSplits x h a hlt hi hj heq)).elim
+  · rfl
+  · exact (hno (triangle_of_posSplits x h a hgt hj hi heq.symm)).elim
+
+/-- The signature records the side of the unique positive split of each
+color, when that color occurs on the branch. Absent colors default to zero. -/
+def bitSignature (x : A → ι → Bool) (h : ι × (ι → Option Bool) → ℕ)
+    (a : A) : Set ℕ :=
+  {n | ∃ i ∈ posSplits x h a, h (nodeOf (x a) i) = n ∧ x a i = true}
+
+/-- No positive monochromatic triangles implies a proper coloring of the
+entire positive-edge graph by subsets of the natural numbers. No height,
+node-count, or cardinal arithmetic assumption is required. -/
+theorem bitSignature_separates (x : A → ι → Bool)
+    (h : ι × (ι → Option Bool) → ℕ) (hno : ¬ HasTriangle x h)
+    {a b : A} (he : bitSignature x h a = bitSignature x h b) :
+    mcol x h a b = 0 := by
+  classical
+  by_cases hex : ∃ i, x a i ≠ x b i
+  · let i := wellFounded_lt.min {i | x a i ≠ x b i} hex
+    have hi : x a i ≠ x b i := wellFounded_lt.min_mem {i | x a i ≠ x b i} hex
+    have hbelow : ∀ j < i, x a j = x b j := fun j hj => by
+      by_contra hne
+      exact wellFounded_lt.not_lt_min {i | x a i ≠ x b i} hne hj
+    have hn : nodeOf (x a) i = nodeOf (x b) i := nodeOf_eq_iff.mpr ⟨rfl, hbelow⟩
+    rw [mcol_eq x h hbelow hi]
+    by_contra hp
+    have ha : i ∈ posSplits x h a :=
+      ⟨⟨b, fun j hj => (hbelow j hj).symm, hi.symm⟩, hp⟩
+    have hb : i ∈ posSplits x h b :=
+      ⟨⟨a, hbelow, hi⟩, by rwa [← hn]⟩
+    let n := h (nodeOf (x a) i)
+    have hna : n ∈ bitSignature x h a ↔ x a i = true := by
+      constructor
+      · rintro ⟨j, hj, hjn, hbit⟩
+        have hji : j = i := posSplits_color_inj x h hno a hj ha hjn
+        simpa only [hji] using hbit
+      · intro ht
+        exact ⟨i, ha, rfl, ht⟩
+    have hnb : n ∈ bitSignature x h b ↔ x b i = true := by
+      constructor
+      · rintro ⟨j, hj, hjn, hbit⟩
+        have hji : j = i := posSplits_color_inj x h hno b hj hb
+          (hjn.trans (congrArg h hn))
+        simpa only [hji] using hbit
+      · intro ht
+        exact ⟨i, hb, (congrArg h hn).symm, ht⟩
+    have hbits : x a i = true ↔ x b i = true :=
+      hna.symm.trans ((show n ∈ bitSignature x h a ↔ n ∈ bitSignature x h b by rw [he]).trans hnb)
+    cases hxa : x a i <;> cases hxb : x b i <;> simp_all
+  · simp [mcol, hex]
+
+/-- The arithmetic-free signature argument rules out every binary meet
+coloring as a witness at a regular cardinal strictly above continuum. -/
+theorem homogeneous_or_triangle_above_continuum {J V : Type}
+    [LinearOrder J] [WellFoundedLT J] (κ : Cardinal.{0}) (hκ : κ.IsRegular)
+    (hcont : (2 : Cardinal.{0}) ^ ℵ₀ < κ)
+    (x : V → J → Bool) (h : J × (J → Option Bool) → ℕ) (hV : κ ≤ #V) :
+    (∃ B : Set V, κ ≤ #B ∧ ∀ a ∈ B, ∀ b ∈ B, a ≠ b → mcol x h a b = 0) ∨
+      HasTriangle x h := by
+  classical
+  by_cases htri : HasTriangle x h
+  · exact Or.inr htri
+  left
+  have hsmall : #(Set ℕ) < κ.ord.cof := by
+    rw [hκ.cof_ord, mk_set, mk_nat]
+    exact hcont
+  obtain ⟨s, hs⟩ := infinite_pigeonhole_card (bitSignature x h) κ hV hκ.aleph0_le hsmall
+  refine ⟨(bitSignature x h) ⁻¹' {s}, hs, fun a ha b hb _ => ?_⟩
+  exact bitSignature_separates x h htri
+    ((show bitSignature x h a = s from ha).trans (show bitSignature x h b = s from hb).symm)
+
 end Erdos1168.FirstDifference
 
 #print axioms Erdos1168.FirstDifference.nodeOf_eq_iff
 #print axioms Erdos1168.FirstDifference.triangle_of_posSplits
 #print axioms Erdos1168.FirstDifference.homogeneous_or_triangle
+
+#print axioms Erdos1168.FirstDifference.bitSignature_separates
+#print axioms Erdos1168.FirstDifference.homogeneous_or_triangle_above_continuum
