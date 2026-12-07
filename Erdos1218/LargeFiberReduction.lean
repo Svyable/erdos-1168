@@ -156,7 +156,7 @@ theorem cardinalCountableColorRamsey_iff_sparse_traces {μ : Cardinal.{0}} (hμ 
         rw [ha] at hle
         exact (Order.lt_succ μ).not_ge hle
       obtain ⟨y,hy,hyD⟩ := outside
-      refine ⟨y,hy,hyD,0,lt_of_le_of_lt (zero_le _) hμ,0,?_⟩
+      refine ⟨y,hy,hyD,0,lt_of_le_of_lt zero_le hμ,0,?_⟩
       intro n _
       have hempty : fiber c D y n = ∅ := by
         apply Set.eq_empty_iff_forall_notMem.mpr
@@ -172,16 +172,16 @@ theorem cardinalCountableColorRamsey_iff_sparse_traces {μ : Cardinal.{0}} (hμ 
       exact Or.inl ⟨B,hz,le_antisymm ((mk_set_le B).trans (mk_ord_toType _).le)
         (Order.succ_le_of_lt hb)⟩
     · unfold NoPositiveTriangle at ht
-      push_neg at ht
-      exact Or.inr ht
+      push Not at ht
+      exact Or.inr (by simpa only [and_true] using ht)
 
 /-- The sparse-region existence statement in exactly the cardinal of Erdős #1168. -/
 theorem erdos1168_iff_sparse_traces :
     CardinalCountableColorRamsey (ℵ_ (Ordinal.omega0 + 1) : Cardinal.{0}) ↔
       ∀ c : Sym2 (ℵ_ (Ordinal.omega0 + 1) : Cardinal.{0}).ord.ToType → ℕ,
         NoPositiveTriangle c → ∃ A, HasSparseTraces c (ℵ_ Ordinal.omega0) A := by
-  simpa only [succ_aleph, Order.succ_eq_add_one] using
-    (cardinalCountableColorRamsey_iff_sparse_traces (μ := ℵ_ Ordinal.omega0) (by simp))
+  rw [← succ_aleph]
+  exact cardinalCountableColorRamsey_iff_sparse_traces (by simp)
 
 end Erdos1168.RainbowClique
 

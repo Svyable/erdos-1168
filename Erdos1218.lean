@@ -33,3 +33,4 @@ public import Erdos1218.RainbowClique
 public import Erdos1218.PrescribedEndpoints
 
 public import Erdos1218.CountableTraceCounterexample
+public import Erdos1218.EHRFiberSharpness
