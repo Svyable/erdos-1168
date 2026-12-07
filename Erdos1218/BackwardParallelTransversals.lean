@@ -56,7 +56,7 @@ theorem exists_sparse_failure_embedding (ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ
     WellFounded.fix_eq wellFounded_lt step t
   have hgf (t : L) : g t ∉ used t (fun s _ => g s) := by
     rw [hg t]
-    exact step_fresh t _
+    exact step_fresh t (fun s _ => g s)
   have hlt (s t : L) (hst : s < t) : g s ≠ g t := by
     intro he
     apply hgf t
@@ -75,7 +75,8 @@ theorem exists_sparse_failure_embedding (ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ
   obtain ⟨e⟩ := (Cardinal.le_def _ _).mp hcard
   let U : Set V := ⋃ a : ρ.ord.ToType, used (e a).1 (fun s _ => g s)
   have hU : #U ≤ ρ := by
-    refine (Erdos1218.EHR.mk_iUnion_le_mul _ (fun a => hused (e a).1 _)).trans ?_
+    refine (Erdos1218.EHR.mk_iUnion_le_mul (fun a => used (e a).1 (fun s _ => g s))
+      (fun a => hused (e a).1 (fun s _ => g s))).trans ?_
     rw [mk_ord_toType, mul_eq_self hρ]
   have hout : ∃ x : V, x ∉ U := by
     by_contra! h
@@ -93,7 +94,8 @@ theorem exists_sparse_failure_embedding (ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ
   let emb : ρ.ord.ToType → bad x := fun a => ⟨(e a).1, he a⟩
   have heinj : Function.Injective emb := by
     intro a b hab
-    exact e.injective (Subtype.ext (congrArg Subtype.val hab))
+    have h1 : (e a).1 = (e b).1 := congrArg Subtype.val hab
+    exact e.injective (Subtype.ext h1)
   have hle := Cardinal.mk_le_of_injective heinj
   rw [mk_ord_toType] at hle
   exact (hbad x).not_ge hle
@@ -126,7 +128,8 @@ theorem backward_transversal_parallel
       have he : Function.Injective e := by
         intro a b hab
         apply Subtype.ext
-        exact (prev j.1 j.2).injective (Subtype.ext (congrArg Subtype.val hab))
+        have h1 : (e a).1 = (e b).1 := congrArg Subtype.val hab
+        exact (prev j.1 j.2).injective (Subtype.ext h1)
       exact (Cardinal.mk_le_of_injective he).trans (hsmall j.1 i j.2 x.1 x.2)
     let ν := max (#(Set.Iio i)) μ
     have hν : ν < ρ := max_lt (hpred i) hμρ
