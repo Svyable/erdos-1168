@@ -127,6 +127,71 @@ which the quotient rank cannot exist. This would refute W there,
 but not automatically refute the original negative arrow. The
 previous Cohen-model example explicitly separates those principles.
 
+## 4a. A no-go theorem for coordinatewise PCF ranks
+
+The quotient-rank criterion in §2 suggests using a scale in a product
+of finite successor cardinals. The following obstruction is stronger
+than the observation that an arbitrary scale of graph vertices can
+lie inside independent sets: it rules out every independently
+computed local-rank construction of the indicated form.
+
+Assume 2^ω<λ=ℵω (in particular under strong limit). Let ρ be any
+finite successor aleph with ρ>2^ω. Then EVERY countable-cylinder
+cube 2^I has caliber ρ, regardless of the size of I.
+
+Proof: take ρ countable patterns. The union J of their supports has
+size ≤ρ. Let σ be the least infinite cardinal with ρ≤2^σ.
+Since ρ>2^ω and ρ is a finite successor aleph, σ=ν⁺ for some
+finite-index infinite ν and 2^ν<ρ. (There is such σ≤ρ by Cantor.)
+The universal-extension lemma in CALIBER-AND-COHEN-PRESERVATION.md
+gives a family of at most 2^ν total assignments on J realizing every
+countable pattern: |J|≤ρ≤2^σ and σ=ν⁺. Regularity of ρ yields a
+single total assignment extending ρ of the given patterns.
+Extend it arbitrarily from J to I. This proves caliber ρ.
+
+In particular for ANY function r:2^I→ρ, at least one sublevel
+
+    L_γ={B⊆I:r(B)≤γ}
+
+is universal for countable patterns. Otherwise pick a pattern omitted
+by each L_γ. The chain covers 2^I and the omitted patterns violate
+caliber ρ by §1 (the first two equivalent formulations apply without
+the restriction ρ>|I|).
+
+Now partition λ into arbitrary nonempty blocks I_n, and choose
+regular finite successor alephs ρ_n tending to λ. Let
+r_n:2^{I_n}→ρ_n be arbitrary local rank functions, and let
+(f_α:α<κ) be any eventual-cofinal family in ∏ρ_n.
+Define a proposed rank cover by
+
+    F_α={B⊆λ: r_n(B∩I_n)≤f_α(n) for all sufficiently large n}.
+
+For all sufficiently large n we have ρ_n>2^ω. Choose γ_n<ρ_n
+such that the local sublevel at γ_n is universal; fill the finitely
+many other coordinates arbitrarily. By cofinality pick α with
+γ_n≤f_α(n) eventually.
+
+**Then F_α is universal for countable patterns.** Given any such
+pattern p on λ, restrict it to each block. At every sufficiently
+late n use the universal local sublevel to choose a total assignment
+extending p|I_n with rank ≤γ_n. On the other blocks choose any
+extension. Their union is in F_α and extends p. This proves the claim.
+
+Consequently no such coordinatewise cofinal-scale construction
+can supply an omitting chain, even with wholly arbitrary local
+rank functions, not just ordinal enumeration ranks. In particular
+one cannot obtain the bounded-modification quotient criterion merely
+by assigning separate ranks to the restrictions of B to the blocks
+and then comparing that vector with a scale. A successful PCF
+argument must introduce nonlocal coupling, a different notion of
+rank, or genuinely stronger local tests. This theorem does not
+exclude the cut-slalom or filter-tail routes, which do not require
+local rank sublevels to omit every countable cylinder.
+
+This is a paper-level obstruction, not a ZFC solution or a new
+independence result. It uses only the previously proved
+universal-extension estimate and regularity of finite successors.
+
 ## 5. Verification and next attack
 
 The exact tail-to-chain equivalence and copy saturation are expressed
