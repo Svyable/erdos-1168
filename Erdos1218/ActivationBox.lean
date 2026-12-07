@@ -94,8 +94,8 @@ theorem negative_of_small_bad_boxes
     (hbox : SmallBadBoxes X adj P) :
     ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{0}) := by
   classical
-  choose r hr using hne
   have h := (every_selection_iff_small_bad_boxes X adj hirr P hne).mpr hbox
+  choose r hr using hne
   let edge (n : ℕ) : Sym2 Vtx → Prop :=
     Sym2.lift ⟨fun x y => adj n (r x n) (r y n),
       fun x y => propext (hsym n (r x n) (r y n))⟩
@@ -128,6 +128,7 @@ theorem negative_of_tail_active_union
   obtain ⟨t, ht⟩ := hcover D hD
   have hsub : BadVertices X P D ⊆ Iic t := by
     intro β hβ
+    change β ≤ t
     apply le_of_not_gt
     intro hlt
     obtain ⟨n, hn⟩ := ht β hlt
