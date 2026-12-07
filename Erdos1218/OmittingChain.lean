@@ -312,6 +312,56 @@ theorem universal_stage_of_prefix_ranks {I K : Type u} (part : I → ℕ)
   obtain ⟨f, rfl⟩ := hB
   exact ⟨_, ⟨N, fun n hn => (hg f n).trans (hN n hn)⟩, hmatch⟩
 
+/-- A scale-array sufficiency theorem allowing genuinely overlapping
+supports. Local matching indices only need to be bounded infinitely
+often for each total assignment. The selected patterns must have a
+common extension along each sufficiently late scale tail.
+The scale hypothesis is tail domination of every vector, as follows
+from strict eventual increase and eventual cofinality. -/
+theorem tail_failure_of_coherent_scale_array {I : Type u} (κ : Cardinal.{u})
+    (R : ℕ → Type u) [∀ n, LinearOrder (R n)]
+    (base : (n : ℕ) → R n)
+    (scale : κ.ord.ToType → (n : ℕ) → R n)
+    (D A : (n : ℕ) → R n → Set I)
+    (hD : ∀ n t, #(D n t) ≤ ℵ₀)
+    (hscale : ∀ g : (n : ℕ) → R n, ∃ β, ∀ α, β ≤ α →
+      ∃ M : ℕ, ∀ n, M ≤ n → g n < scale α n)
+    (hcoherent : ∀ α, ∃ N : ℕ, ∃ C : Set I, ∀ n, N ≤ n →
+      Agrees (D n (scale α n)) (A n (scale α n)) C)
+    (hgood : ∀ (B : Set I) (M : ℕ), ∃ n, M ≤ n ∧ ∃ t : R n,
+      ∀ s : R n, Agrees (D n s) (A n s) B → s ≤ t) :
+    TailPatternFailure (I := I) κ := by
+  classical
+  choose N C hC using hcoherent
+  let U (α : κ.ord.ToType) : Set I :=
+    ⋃ n : {n : ℕ // N α ≤ n}, D n.val (scale α n.val)
+  refine ⟨U, C, ?_, ?_⟩
+  · intro α
+    exact Cardinal.mk_le_aleph0_iff.mpr
+      (Set.countable_iUnion (fun n : {n : ℕ // N α ≤ n} =>
+        Cardinal.mk_le_aleph0_iff.mp (hD n.val (scale α n.val))))
+  · intro B
+    let good (n : ℕ) (t : R n) : Prop :=
+      ∀ s : R n, Agrees (D n s) (A n s) B → s ≤ t
+    have hex (n : ℕ) : ∃ t : R n, (∃ s, good n s) → good n t := by
+      by_cases h : ∃ s, good n s
+      · obtain ⟨t, ht⟩ := h
+        exact ⟨t, fun _ => ht⟩
+      · exact ⟨base n, fun h' => (h h').elim⟩
+    choose g hg using hex
+    obtain ⟨β, hβ⟩ := hscale g
+    refine ⟨β, ?_⟩
+    intro α hα hmatch
+    obtain ⟨M, hM⟩ := hβ α hα
+    obtain ⟨n, hn, t, ht⟩ := hgood B (max (N α) M)
+    have hNn : N α ≤ n := (le_max_left _ _).trans hn
+    have hMn : M ≤ n := (le_max_right _ _).trans hn
+    have ha : Agrees (D n (scale α n)) (A n (scale α n)) B := by
+      intro x hx
+      have hu : x ∈ U α := Set.mem_iUnion.mpr ⟨⟨n, hNn⟩, hx⟩
+      exact (hmatch x hu).trans (hC α n hNn x hx)
+    exact (not_le_of_gt (hM n hMn)) (hg n ⟨t, ht⟩ _ ha)
+
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_omitting_chain
@@ -323,3 +373,5 @@ end Erdos1168.Caliber
 #print axioms Erdos1168.Caliber.universal_piecewise_assembly
 #print axioms Erdos1168.Caliber.prefix_rank_bound
 #print axioms Erdos1168.Caliber.universal_stage_of_prefix_ranks
+
+#print axioms Erdos1168.Caliber.tail_failure_of_coherent_scale_array
