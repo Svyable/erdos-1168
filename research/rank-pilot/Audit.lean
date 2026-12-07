@@ -4,3 +4,5 @@ import RankPilot
 #print axioms Erdos1168.Caliber.approximates_rank_segments
 #print axioms Erdos1168.Caliber.not_approximates_seq_rank_segments
 #print axioms Erdos1168.Caliber.small_hull_witnesses_iff_cofinal_tests
+#print axioms Erdos1168.Caliber.power_le_of_cofinal_countable_tests
+#print axioms Erdos1168.Caliber.small_hull_witnesses_omega_iff_power
