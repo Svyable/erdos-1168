@@ -1,6 +1,6 @@
 module
 
-public import Probe
+public import Cohen
 public import Mathlib.SetTheory.Cardinal.Regular
 
 /-!
@@ -127,7 +127,8 @@ theorem single_value_bound (μ : Cardinal.{u})
     · obtain ⟨r,hrp,hrq⟩ := hc
       exact hinc j i h ⟨r,hrq,hrp⟩
   have hbound := hP (range f) hA
-  rw [mk_range_eq_of_injective hinj,hJ] at hbound
+  have he : #(range f) = #J := mk_congr (Equiv.ofInjective f hinj).symm
+  rw [he,hJ] at hbound
   exact (not_le_of_gt (Order.lt_succ μ)) hbound
 
 /-- Simultaneously shrink at most μ decision-coordinate ranges. The
@@ -180,6 +181,35 @@ theorem product_range_not_cofinal {I : Type u} [LinearOrder X]
   obtain ⟨q,hq,hrange⟩ := product_range_bound μ hμ hI hP hQ d hd p₀ q₀
   exact ⟨q,hq,fun hc => (not_le_of_gt hcof) ((Order.cof_le hc).trans hrange)⟩
 
+/-- Concrete application: a full-support Cohen prefix whose cutoff and
+index sizes are at most ν⁺ and ν respectively, and a regular closed tail.
+The single arithmetic input 2^ν = μ converts the prefix bound to μ.
+No generic-extension semantics are assumed. -/
+theorem cohen_split_range_not_cofinal
+    {I J K X : Type u} [LinearOrder X]
+    (A : I → Type u) (α : I → Cardinal.{u})
+    (B : J → Type u) (β : J → Cardinal.{u})
+    (ν μ : Cardinal.{u}) (hν : ℵ₀ ≤ ν) (hμ : ℵ₀ ≤ μ)
+    (hpow : 2 ^ ν = μ)
+    (hI : #I ≤ ν) (hα : ∀ i, α i ≤ Order.succ ν)
+    (hαinf : ∀ i, ℵ₀ ≤ α i)
+    (hβreg : ∀ j, (β j).IsRegular)
+    (hβ : ∀ j, Order.succ μ ≤ β j)
+    (hK : #K ≤ μ) (hcof : μ < Order.cof X)
+    (d : K → (∀ i, Erdos1168Cohen.Condition (A i) (α i)) →
+      (∀ j, Erdos1168Cohen.Condition (B j) (β j)) → X → Prop)
+    (hd : ∀ k, Consistent (d k))
+    (p₀ : ∀ i, Erdos1168Cohen.Condition (A i) (α i))
+    (q₀ : ∀ j, Erdos1168Cohen.Condition (B j) (β j)) :
+    ∃ q ≤ q₀, ¬ IsCofinal (⋃ k : K, values (d k) p₀ q) := by
+  have hP : AntichainBound (∀ i, Erdos1168Cohen.Condition (A i) (α i)) μ := by
+    rw [← hpow]
+    exact Erdos1168Cohen.full_product_antichain_bound A α ν hν hI hα hαinf
+  have hQ : IsLtClosed (Order.succ μ)
+      (∀ j, Erdos1168Cohen.Condition (B j) (β j)) :=
+    full_product_ltClosed _ _ (fun j => (Erdos1168Cohen.ltClosed (hβreg j)).mono (hβ j))
+  exact product_range_not_cofinal μ hμ hK hcof hP hQ d hd p₀ q₀
+
 end Erdos1168Easton
 
 #print axioms Erdos1168Easton.values_mono
@@ -187,3 +217,5 @@ end Erdos1168Easton
 #print axioms Erdos1168Easton.simultaneous_value_bound
 #print axioms Erdos1168Easton.product_range_bound
 #print axioms Erdos1168Easton.product_range_not_cofinal
+
+#print axioms Erdos1168Easton.cohen_split_range_not_cofinal
