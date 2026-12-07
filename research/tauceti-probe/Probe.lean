@@ -83,7 +83,7 @@ theorem simultaneous_decisions {P : Type u} [Preorder P] {X : ℕ → Type v}
 
 /-- Cardinal-parametric analogue of the countable-chain-condition
 bound. Distinct members of an incompatible set have no common extension. -/
-def AntichainBound (P : Type u) [Preorder P] (μ : Cardinal.{u}) : Prop :=
+@[expose] def AntichainBound (P : Type u) [Preorder P] (μ : Cardinal.{u}) : Prop :=
   ∀ A : Set P, (∀ p ∈ A, ∀ q ∈ A, p ≠ q →
     ¬ ∃ r, r ≤ p ∧ r ≤ q) → Cardinal.mk A ≤ μ
 
