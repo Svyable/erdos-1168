@@ -362,6 +362,73 @@ theorem tail_failure_of_coherent_scale_array {I : Type u} (κ : Cardinal.{u})
       exact (hmatch x hu).trans (hC α n hNn x hx)
     exact (not_le_of_gt (hM n hMn)) (hg n ⟨t, ht⟩ _ ha)
 
+/-- A single universal family with small local trace spaces rules out
+the coherent scale-array criterion. The trace types need not consist
+of literal restrictions: it suffices that a trace determines which
+local patterns match. -/
+theorem no_coherent_scale_array_of_small_traces {I : Type u} (κ : Cardinal.{u})
+    (H : Set (Set I)) (hH : Universal ℵ₀ H)
+    (R T : ℕ → Type u) [∀ n, LinearOrder (R n)]
+    (base : (n : ℕ) → R n)
+    (scale : κ.ord.ToType → (n : ℕ) → R n)
+    (D A : (n : ℕ) → R n → Set I)
+    (hD : ∀ n t, #(D n t) ≤ ℵ₀)
+    (trace : (n : ℕ) → H → T n)
+    (hsize : ∀ n, #(T n) < Order.cof (R n))
+    (htrace : ∀ n (B C : H), trace n B = trace n C → ∀ t,
+      Agrees (D n t) (A n t) B.1 ↔ Agrees (D n t) (A n t) C.1)
+    (hscale : ∀ g : (n : ℕ) → R n, ∃ α M, ∀ n, M ≤ n → g n < scale α n)
+    (hcoherent : ∀ α, ∃ N : ℕ, ∃ C : Set I, ∀ n, N ≤ n →
+      Agrees (D n (scale α n)) (A n (scale α n)) C) :
+    ∃ B ∈ H, ∃ M : ℕ, ∀ n, M ≤ n → ∀ t : R n,
+      ∃ s : R n, t < s ∧ Agrees (D n s) (A n s) B := by
+  classical
+  let matchTrace (n : ℕ) (q : T n) (s : R n) : Prop :=
+    ∃ B : H, trace n B = q ∧ Agrees (D n s) (A n s) B.1
+  let bounded (n : ℕ) (q : T n) (t : R n) : Prop :=
+    ∀ s, matchTrace n q s → s ≤ t
+  let rank (n : ℕ) (q : T n) : R n :=
+    if h : ∃ t, bounded n q t then h.choose else base n
+  have hrank (n : ℕ) (q : T n) (h : ∃ t, bounded n q t) :
+      bounded n q (rank n q) := by
+    simp only [rank, dif_pos h]
+    exact h.choose_spec
+  have hbound (n : ℕ) : ∃ t : R n, ∀ q, rank n q ≤ t := by
+    by_contra! h
+    have hc : IsCofinal (range (rank n)) := by
+      intro t
+      obtain ⟨q, hq⟩ := h t
+      exact ⟨rank n q, mem_range_self q, hq.le⟩
+    exact (not_le_of_gt (hsize n)) ((Order.cof_le hc).trans mk_range_le)
+  choose g hg using hbound
+  obtain ⟨α, M, hM⟩ := hscale g
+  obtain ⟨N, C, hC⟩ := hcoherent α
+  let U : Set I := ⋃ n : {n : ℕ // N ≤ n}, D n.val (scale α n.val)
+  have hU : #U ≤ ℵ₀ := Cardinal.mk_le_aleph0_iff.mpr
+    (Set.countable_iUnion (fun n : {n : ℕ // N ≤ n} =>
+      Cardinal.mk_le_aleph0_iff.mp (hD n.val (scale α n.val))))
+  obtain ⟨B, hB, hag⟩ := hH U C hU
+  let b : H := ⟨B, hB⟩
+  refine ⟨B, hB, max N M, ?_⟩
+  intro n hn t
+  have hnN : N ≤ n := (le_max_left _ _).trans hn
+  have hnM : M ≤ n := (le_max_right _ _).trans hn
+  have hmatch : Agrees (D n (scale α n)) (A n (scale α n)) B := by
+    intro x hx
+    have hu : x ∈ U := Set.mem_iUnion.mpr ⟨⟨n, hnN⟩, hx⟩
+    exact (hag x hu).trans (hC n hnN x hx)
+  have hnot : ¬ ∃ t, bounded n (trace n b) t := by
+    intro h
+    have hb := hrank n (trace n b) h (scale α n) ⟨b, rfl, hmatch⟩
+    exact (not_le_of_gt (hM n hnM)) (hb.trans (hg n (trace n b)))
+  by_contra! h
+  apply hnot
+  refine ⟨t, ?_⟩
+  intro s hs
+  obtain ⟨c, hc, hcs⟩ := hs
+  by_contra hst
+  exact h s (lt_of_not_ge hst) ((htrace n c b hc s).mp hcs)
+
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_omitting_chain
@@ -375,3 +442,5 @@ end Erdos1168.Caliber
 #print axioms Erdos1168.Caliber.universal_stage_of_prefix_ranks
 
 #print axioms Erdos1168.Caliber.tail_failure_of_coherent_scale_array
+
+#print axioms Erdos1168.Caliber.no_coherent_scale_array_of_small_traces
