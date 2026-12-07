@@ -1,6 +1,6 @@
 name = "Erdos1168TauCetiProbe"
 version = "0.1.0"
-defaultTargets = ["Probe", "Cohen", "Easton", "BooleanDecisions"]
+defaultTargets = ["Probe", "Cohen", "Easton", "BooleanDecisions", "OrdinalMatrix", "BoundedTruth"]
 
 [[require]]
 name = "mathlib"
@@ -23,3 +23,9 @@ name = "Easton"
 
 [[lean_lib]]
 name = "BooleanDecisions"
+
+[[lean_lib]]
+name = "OrdinalMatrix"
+
+[[lean_lib]]
+name = "BoundedTruth"
