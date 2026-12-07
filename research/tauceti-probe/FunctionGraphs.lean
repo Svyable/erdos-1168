@@ -54,11 +54,11 @@ theorem coordinate_agrees (b : B) (M : I → X → B)
     rw [BName.eqVal_self]
     exact le_top
   · have hz : (b ⊓ M i y) ⊓ (b ⊓ M i z) = ⊥ := by
+      apply le_bot_iff.mp
       calc
         (b ⊓ M i y) ⊓ (b ⊓ M i z) ≤ b ⊓ M i y ⊓ M i z :=
           le_inf inf_le_left (inf_le_right.trans inf_le_right)
         _ = ⊥ := h.2 i y z he
-      |>.antisymm bot_le
     rw [hz]
     exact bot_le
 
@@ -134,8 +134,7 @@ theorem graph_range_bounded [LinearOrder X]
     (fun i => decides_consistent e cod hc (t i)) p q
   have hnot : ¬ ∀ z : X, ∃ x ∈ ⋃ i : I, values (decides e cod (t i)) p q', z ≤ x :=
     hn
-  push Not at hnot
-  obtain ⟨z,hz⟩ := hnot
+  obtain ⟨z,hz⟩ := not_forall.mp hnot
   refine ⟨q',hq',z,?_⟩
   intro i x hzx
   have hle : e (p,q') ≤ b :=
@@ -149,7 +148,7 @@ theorem graph_range_bounded [LinearOrder X]
     intro hz'
     exact hne (le_bot_iff.mp (hmeet.trans_eq hz'))
   have hx := (possible_iff_inf_ne_bot e cod (t i) p q' x).mpr hne'
-  exact (not_le_of_gt (hz x (mem_iUnion.mpr ⟨i,hx⟩))) hzx
+  exact hz ⟨x,mem_iUnion.mpr ⟨i,hx⟩,hzx⟩
 
 /-- Cofinality of the graph, expressed as the requirement that for every
 ground threshold z there is some ground pair (i,x) with x≥z in the graph.
