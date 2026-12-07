@@ -25,12 +25,10 @@ def ZeroOn (S : Set V) : Prop :=
 def star (A : Set V) (x : V) (n : ℕ) : Set V :=
   {y | y ∈ A ∧ x ≠ y ∧ c s(x,y) = n + 1}
 
-/-- Every large set has a large monochromatic positive star, or a large
-zero-homogeneous subset. -/
-theorem large_star_or_zero {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
-    (A : Set V) (hA : μ < #A) :
-    (∃ x ∈ A, ∃ n, μ < #(star c A x n)) ∨
-      ∃ B ⊆ A, μ < #B ∧ ZeroOn c B := by
+/-- Maximal zero sets dominate their complement by positive edges. -/
+theorem exists_zero_cover (A : Set V) :
+    ∃ M ⊆ A, ZeroOn c M ∧
+      ∀ y ∈ A, y ∉ M → ∃ x ∈ M, ∃ n, y ∈ star c A x n := by
   classical
   let P : Set (Set V) := {S | S ⊆ A ∧ ZeroOn c S}
   obtain ⟨M, hM⟩ := zorn_subset P (by
@@ -45,15 +43,7 @@ theorem large_star_or_zero {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
       · exact (hC ht).2 x (h hx) y hy hxy
       · exact (hC hs).2 x hx y (h hy) hxy)
   have hm : M ⊆ A ∧ ZeroOn c M := hM.prop
-  by_cases hbig : μ < #M
-  · exact Or.inr ⟨M, hm.1, hbig, hm.2⟩
-  left
-  by_contra! hn
   let U (x : M) := ⋃ n, star c A x.1 n
-  have small (x : M) : #(U x) ≤ μ := by
-    have h := Erdos1218.EHR.mk_iUnion_le_mul _ (hn x.1 (hm.1 x.2))
-    rw [mk_nat] at h
-    exact h.trans ((mul_le_mul' hμ le_rfl).trans (mul_eq_self hμ).le)
   have hcover : A ⊆ M ∪ ⋃ x, U x := by
     intro y hy
     by_contra hbad
@@ -74,6 +64,35 @@ theorem large_star_or_zero {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
       · exact hm.2 a ha b hb hab
     have he := hM.eq_of_subset hi (subset_insert y M)
     exact hym (by rw [he]; exact mem_insert y M)
+  refine ⟨M, hm.1, hm.2, ?_⟩
+  intro y hy hnot
+  obtain ⟨x, hx⟩ := mem_iUnion.mp ((hcover hy).resolve_left hnot)
+  obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+  exact ⟨x, x.2, n, hn⟩
+
+/-- Every large set has a large monochromatic positive star, or a large
+zero-homogeneous subset. -/
+theorem large_star_or_zero {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
+    (A : Set V) (hA : μ < #A) :
+    (∃ x ∈ A, ∃ n, μ < #(star c A x n)) ∨
+      ∃ B ⊆ A, μ < #B ∧ ZeroOn c B := by
+  classical
+  obtain ⟨M, hsub, hz, hdom⟩ := exists_zero_cover c A
+  by_cases hbig : μ < #M
+  · exact Or.inr ⟨M, hsub, hbig, hz⟩
+  left
+  by_contra! hn
+  let U (x : M) := ⋃ n, star c A x.1 n
+  have small (x : M) : #(U x) ≤ μ := by
+    have h := Erdos1218.EHR.mk_iUnion_le_mul _ (hn x.1 (hsub x.2))
+    rw [mk_nat] at h
+    exact h.trans ((mul_le_mul' hμ le_rfl).trans (mul_eq_self hμ).le)
+  have hcover : A ⊆ M ∪ ⋃ x, U x := by
+    intro y hy
+    by_cases h : y ∈ M
+    · exact Or.inl h
+    obtain ⟨x, hx, n, hn'⟩ := hdom y hy h
+    exact Or.inr (mem_iUnion.mpr ⟨⟨x,hx⟩, mem_iUnion.mpr ⟨n,hn'⟩⟩)
   have hu := Erdos1218.EHR.mk_iUnion_le_mul U small
   have hm' : #M ≤ μ := le_of_not_gt hbig
   have hu' := hu.trans ((mul_le_mul' hm' le_rfl).trans (mul_eq_self hμ).le)
