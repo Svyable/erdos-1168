@@ -89,6 +89,139 @@ theorem negative_of_omitting_chain {I : Type u} (κ : Cardinal.{u})
       exact ht.2 hvt.2
     exact ⟨v, hv, γ, hγ, hne, i, j, t, hi, hj⟩
 
+/-- Agreement with a partial binary pattern, represented by its domain
+and its positive set. -/
+def Agrees {I : Type u} (D A B : Set I) : Prop :=
+  ∀ x ∈ D, x ∈ B ↔ x ∈ A
+
+/-- Exact tail version of a failure of countable-pattern caliber.
+For a regular initial ordinal, a small set of matching indices is
+bounded, so this is equivalent to the usual cardinal formulation. -/
+def TailPatternFailure {I : Type u} (κ : Cardinal.{u}) : Prop :=
+  ∃ D A : κ.ord.ToType → Set I, (∀ v, #(D v) ≤ ℵ₀) ∧
+    ∀ B : Set I, ∃ β, ∀ v, β ≤ v → ¬ Agrees (D v) (A v) B
+
+/-- The missing-pattern condition is exactly a tail obstruction, not
+just a sufficient construction. This equivalence needs no regularity
+because the matching-index bound is stated in ordinal form. -/
+theorem tail_pattern_failure_iff_chain {I : Type u} (κ : Cardinal.{u}) :
+    TailPatternFailure (I := I) κ ↔
+    ∃ F : κ.ord.ToType → Set (Set I), Monotone F ∧
+      (∀ B : Set I, ∃ v, B ∈ F v) ∧
+      (∀ v, ¬ Universal ℵ₀ (F v)) := by
+  classical
+  constructor
+  · rintro ⟨D, A, hD, htail⟩
+    let F (v : κ.ord.ToType) : Set (Set I) :=
+      {B | ∀ w, v ≤ w → ¬ Agrees (D w) (A w) B}
+    refine ⟨F, ?_, htail, ?_⟩
+    · intro v w hv B hB t ht
+      exact hB t (hv.trans ht)
+    · intro v hv
+      obtain ⟨B, hB, hmatch⟩ := hv (D v) (A v) (hD v)
+      exact hB v le_rfl hmatch
+  · rintro ⟨F, hmono, hcover, homit⟩
+    have missing (v : κ.ord.ToType) : ∃ D A : Set I, #D ≤ ℵ₀ ∧
+        ∀ B ∈ F v, ¬ Agrees D A B := by
+      by_contra hn
+      apply homit v
+      intro D A hD
+      by_contra hnone
+      exact hn ⟨D, A, hD, fun B hB hag => hnone ⟨B, hB, hag⟩⟩
+    choose D A hD hmiss using missing
+    refine ⟨D, A, hD, ?_⟩
+    intro B
+    obtain ⟨v, hv⟩ := hcover B
+    exact ⟨v, fun w hw => hmiss w B (hmono hw hv)⟩
+
+/-- Small orbit saturation. A family of tests can be repeated on many
+copies as long as the index order bounds the ranks of all copies.
+The final premise says each countable cylinder has an unused copy.
+The conclusion is the cylinder formulation of a closed nowhere-dense
+cover of the countable-box cube: each stage is an intersection of
+complements of cylinders and every cylinder has a subcylinder disjoint
+from that stage. -/
+theorem tail_failure_dense_copies {I J : Type u} (κ : Cardinal.{u})
+    (e : J → I ↪ I)
+    (hbound : ∀ f : J → κ.ord.ToType, ∃ v, ∀ j, f j ≤ v)
+    (hfresh : ∀ D : Set I, #D ≤ ℵ₀ → ∃ j, Disjoint D (range (e j)))
+    (h : TailPatternFailure (I := I) κ) :
+    ∃ F : κ.ord.ToType → Set (Set I), Monotone F ∧
+      (∀ B : Set I, ∃ v, B ∈ F v) ∧
+      (∀ v, ∃ P Q : (J × κ.ord.ToType) → Set I,
+        (∀ t, #(P t) ≤ ℵ₀) ∧
+        F v = {B | ∀ t, v ≤ t.2 → ¬ Agrees (P t) (Q t) B}) ∧
+      (∀ v (D A : Set I), #D ≤ ℵ₀ →
+        ∃ E H : Set I, #E ≤ ℵ₀ ∧
+          ∀ B, Agrees E H B → Agrees D A B ∧ B ∉ F v) := by
+  classical
+  obtain ⟨P, Q, hP, htail⟩ := h
+  let F (v : κ.ord.ToType) : Set (Set I) :=
+    {B | ∀ j w, v ≤ w → ¬ Agrees (P w) (Q w) ((e j) ⁻¹' B)}
+  have hag (j : J) (w : κ.ord.ToType) (B : Set I) :
+      Agrees ((e j) '' P w) ((e j) '' Q w) B ↔
+        Agrees (P w) (Q w) ((e j) ⁻¹' B) := by
+    constructor
+    · intro h x hx
+      exact (h _ ⟨x, hx, rfl⟩).trans
+        ⟨fun ⟨y, hy, he⟩ => (e j).injective he ▸ hy, fun hy => ⟨x, hy, rfl⟩⟩
+    · intro h x hx
+      obtain ⟨y, hy, rfl⟩ := hx
+      exact (h y hy).trans
+        ⟨fun hz => ⟨y, hz, rfl⟩, fun ⟨z, hz, he⟩ => (e j).injective he ▸ hz⟩
+  refine ⟨F, ?_, ?_, ?_, ?_⟩
+  · intro v w hv B hB j t ht
+    exact hB j t (hv.trans ht)
+  · intro B
+    choose rank hrank using fun j : J => htail ((e j) ⁻¹' B)
+    obtain ⟨v, hv⟩ := hbound rank
+    exact ⟨v, fun j w hw => hrank j w ((hv j).trans hw)⟩
+  · intro v
+    refine ⟨fun t => (e t.1) '' P t.2, fun t => (e t.1) '' Q t.2, ?_, ?_⟩
+    · intro t
+      exact (mk_image_le _ _).trans (hP t.2)
+    · ext B
+      constructor
+      · intro hB t ht hm
+        exact hB t.1 t.2 ht ((hag _ _ _).mp hm)
+      · intro hB j w hw hm
+        exact hB (j, w) hw ((hag _ _ _).mpr hm)
+  · intro v D A hD
+    obtain ⟨j, hj⟩ := hfresh D hD
+    let E := D ∪ (e j) '' P v
+    let H := (D ∩ A) ∪ (e j) '' (P v ∩ Q v)
+    have hcount : E.Countable :=
+      (Cardinal.mk_le_aleph0_iff.mp hD).union
+        ((Cardinal.mk_le_aleph0_iff.mp (hP v)).image (e j))
+    refine ⟨E, H, Cardinal.mk_le_aleph0_iff.mpr hcount, ?_⟩
+    intro B hB
+    have hdis := Set.disjoint_left.mp hj
+    constructor
+    · intro x hx
+      refine (hB x (Or.inl hx)).trans ?_
+      constructor
+      · rintro (ha | ⟨y, _, he⟩)
+        · exact ha.2
+        · exact (hdis hx ⟨y, he⟩).elim
+      · exact fun ha => Or.inl ⟨hx, ha⟩
+    · intro hmem
+      apply hmem j v le_rfl
+      intro x hx
+      refine (hB (e j x) (Or.inr ⟨x, hx, rfl⟩)).trans ?_
+      constructor
+      · rintro (ha | ⟨y, hy, he⟩)
+        · exact (hdis ha.1 ⟨x, rfl⟩).elim
+        · exact (e j).injective he ▸ hy.2
+      · exact fun ha => Or.inr ⟨x, ⟨hx, ha⟩, rfl⟩
+
+/-- The tail formulation directly supplies the existing negative-arrow
+theorem. -/
+theorem negative_of_tail_pattern_failure {I : Type u} (κ : Cardinal.{u})
+    (h : TailPatternFailure (I := I) κ) :
+    ¬ CardinalCountableColorRamsey κ := by
+  obtain ⟨F, hm, hc, ho⟩ := (tail_pattern_failure_iff_chain κ).mp h
+  exact negative_of_omitting_chain κ F hm hc ho
+
 end Erdos1168.Caliber
 
 #print axioms Erdos1168.Caliber.negative_of_omitting_chain
