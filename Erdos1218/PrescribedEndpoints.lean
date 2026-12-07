@@ -55,7 +55,7 @@ theorem small_set_of_centers {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
     apply (mk_list_le_max _).trans
     apply max_le hμ
     rw [mk_prod, mk_nat]
-    simp only [K, mk_ord_toType]
+    simp only [K, mk_ord_toType, Cardinal.lift_id]
     exact (mul_le_mul' le_rfl hμ).trans (mul_eq_self hμ).le
   refine ⟨D, iUnion_subset fun t => (hsub _).trans (sub t),
     (Erdos1218.EHR.mk_iUnion_le_mul _ (fun t => small (R t))).trans
@@ -144,7 +144,7 @@ theorem large_zero_of_bounded_traces {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
   have hi : Function.Injective f := fun _ _ e => n.injective (congrArg Fin.val e)
   have h := Cardinal.mk_le_of_injective hi
   rw [mk_nat, mk_fin] at h
-  exact (natCast_lt_aleph0 _).not_ge h
+  exact natCast_lt_aleph0.not_ge h
 
 end Erdos1168.RainbowClique
 
