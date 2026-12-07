@@ -33,9 +33,9 @@ theorem rich_bounded {X : Type} [LinearOrder X] (x0 : X)
     ∃ a0 : X, ∀ a : X, Rich S a → a ≤ a0 := by
   classical
   by_contra! h
-  obtain ⟨a, -, ha⟩ := h x0
+  obtain ⟨a, ha, -⟩ := h x0
   obtain ⟨b, hab, hb⟩ := ha a
-  obtain ⟨d, hbd, hd⟩ := h b
+  obtain ⟨d, hd, hbd⟩ := h b
   obtain ⟨c, hdc, hc⟩ := hb d
   obtain ⟨e, hce, he⟩ := hd c
   obtain ⟨f, -, hf⟩ := he e
@@ -54,20 +54,28 @@ theorem independent_fiber_envelope {X : Type} [LinearOrder X] (x0 : X)
   have hf (a : X) : ∃ b0 : X, a0 < a → ∀ b : X, Tall S a b → b ≤ b0 := by
     by_cases ha : a0 < a
     · have hn : ¬ Rich S a := fun hr => (not_le_of_gt ha) (ha0 a hr)
-      unfold Rich at hn
-      push_neg at hn
-      obtain ⟨b0, hb0⟩ := hn
-      exact ⟨b0, fun _ b hb => by by_contra hle; exact hb0 b (lt_of_not_ge hle) hb⟩
+      have hbound : ∃ b0 : X, ∀ b : X, Tall S a b → b ≤ b0 := by
+        by_contra! hh
+        apply hn
+        intro t
+        obtain ⟨b, hb, hlt⟩ := hh t
+        exact ⟨b, hlt, hb⟩
+      obtain ⟨b0, hb0⟩ := hbound
+      exact ⟨b0, fun _ => hb0⟩
     · exact ⟨x0, fun h => (ha h).elim⟩
   choose f hf using hf
   have hg (a b : X) : ∃ c0 : X, a0 < a → f a < b →
       ∀ c : X, (a,b,c) ∈ S → c ≤ c0 := by
     by_cases h : a0 < a ∧ f a < b
     · have hn : ¬ Tall S a b := fun ht => (not_le_of_gt h.2) (hf a h.1 b ht)
-      unfold Tall at hn
-      push_neg at hn
-      obtain ⟨c0, hc0⟩ := hn
-      exact ⟨c0, fun _ _ c hc => by by_contra hle; exact hc0 c (lt_of_not_ge hle) hc⟩
+      have hbound : ∃ c0 : X, ∀ c : X, (a,b,c) ∈ S → c ≤ c0 := by
+        by_contra! hh
+        apply hn
+        intro t
+        obtain ⟨c, hc, hlt⟩ := hh t
+        exact ⟨c, hlt, hc⟩
+      obtain ⟨c0, hc0⟩ := hbound
+      exact ⟨c0, fun _ _ => hc0⟩
     · exact ⟨x0, fun ha hb => (h ⟨ha,hb⟩).elim⟩
   choose g hg using hg
   refine ⟨a0, f, g, ?_⟩
