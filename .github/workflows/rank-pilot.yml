@@ -1,0 +1,43 @@
+name: Tau Ceti rank tests
+on:
+  pull_request:
+    paths:
+      - 'research/rank-pilot/**'
+      - 'Erdos1218/**'
+      - '.github/workflows/rank-pilot.yml'
+concurrency:
+  group: rank-pilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: research/rank-pilot
+          build: false
+          test: false
+          use-mathlib-cache: false
+      - name: Build countable hull and rank tests
+        working-directory: research/rank-pilot
+        run: |
+          cp -R ../../Erdos1218 .
+          mapfile -t modules < <(sed -nE 's/^(public )?import (Mathlib[^ ]*).*/\2/p' Erdos1218/*.lean | sort -u)
+          lake exe cache get "${modules[@]}" Mathlib.SetTheory.Cardinal.Regular
+          lake build HullWitness RankPilot
+          lake env lean Audit.lean | tee audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          names = re.findall(r'^#print axioms (\S+)', pathlib.Path('Audit.lean').read_text(), re.M)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", pathlib.Path('audit.log').read_text())
+          assert sorted(names) == sorted(n for n, _ in rows), rows
+          for n, axioms in rows:
+              assert set(filter(None, map(str.strip, axioms.split(',')))) <= {'propext', 'Classical.choice', 'Quot.sound'}, (n, axioms)
+          PY
+          git diff --exit-code -- lake-manifest.json

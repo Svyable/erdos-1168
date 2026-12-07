@@ -1,0 +1,18 @@
+{
+  "challenge_module": "LocalizationDualChallenge",
+  "solution_module": "Erdos1218.FiniteLocalizationDual",
+  "theorem_names": [
+    "Erdos1168.FiniteLocalization.finite_successor_small_iff"
+  ],
+  "definition_names": [
+    "Erdos1168.FiniteLocalization.up",
+    "Erdos1168.FiniteLocalization.Alph",
+    "Erdos1168.FiniteLocalization.SmallLoc",
+    "Erdos1168.FiniteLocalization.SmallDom"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

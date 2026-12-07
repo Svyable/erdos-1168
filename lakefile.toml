@@ -21,3 +21,19 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "TransversalChallenge"
+roots = ["TransversalChallenge"]
+
+[[lean_lib]]
+name = "LocalizationDualChallenge"
+roots = ["LocalizationDualChallenge"]
+
+[[lean_lib]]
+name = "FilterLocalizationChallenge"
+roots = ["FilterLocalizationChallenge"]
+
+[[lean_lib]]
+name = "VariableLocalizationChallenge"
+roots = ["VariableLocalizationChallenge"]

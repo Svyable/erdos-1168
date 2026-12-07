@@ -1,0 +1,22 @@
+{
+  "challenge_module": "FilterLocalizationChallenge",
+  "solution_module": "Erdos1218.FilterLocalization",
+  "theorem_names": [
+    "Erdos1168.FilterLocalization.finite_successor_iff",
+    "Erdos1168.FilterLocalization.finite_successor_small_iff"
+  ],
+  "definition_names": [
+    "Erdos1168.FiniteLocalization.up",
+    "Erdos1168.FilterLocalization.Alph",
+    "Erdos1168.FilterLocalization.EventualCover",
+    "Erdos1168.FilterLocalization.HasLoc",
+    "Erdos1168.FilterLocalization.HasDom",
+    "Erdos1168.FilterLocalization.SmallLoc",
+    "Erdos1168.FilterLocalization.SmallDom"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
