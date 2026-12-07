@@ -53,7 +53,7 @@ theorem single_value_bound (μ : Cardinal.{u})
   have hlarge (q : Q) (hq : q ≤ q₀) : μ < #(values d p₀ q) :=
     lt_of_not_ge (fun hs => hbad ⟨q, hq, hs⟩)
   have hne : (values d p₀ q₀).Nonempty :=
-    mk_set_ne_zero_iff.mp (ne_of_gt ((zero_le μ).trans_lt (hlarge q₀ le_rfl)))
+    mk_set_ne_zero_iff.mp (ne_of_gt ((show (0 : Cardinal.{u}) ≤ μ from zero_le).trans_lt (hlarge q₀ le_rfl)))
   obtain ⟨x₀, _⟩ := hne
   let J := (Order.succ μ).ord.ToType
   have hJ : #J = Order.succ μ := mk_ord_toType _
