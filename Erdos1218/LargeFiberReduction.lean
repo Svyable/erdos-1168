@@ -175,9 +175,19 @@ theorem cardinalCountableColorRamsey_iff_sparse_traces {μ : Cardinal.{0}} (hμ 
       push_neg at ht
       exact Or.inr ht
 
+/-- The sparse-region existence statement in exactly the cardinal of Erdős #1168. -/
+theorem erdos1168_iff_sparse_traces :
+    CardinalCountableColorRamsey (ℵ_ (Ordinal.omega0 + 1) : Cardinal.{0}) ↔
+      ∀ c : Sym2 (ℵ_ (Ordinal.omega0 + 1) : Cardinal.{0}).ord.ToType → ℕ,
+        NoPositiveTriangle c → ∃ A, HasSparseTraces c (ℵ_ Ordinal.omega0) A := by
+  simpa only [succ_aleph, Order.succ_eq_add_one] using
+    (cardinalCountableColorRamsey_iff_sparse_traces (μ := ℵ_ Ordinal.omega0) (by simp))
+
 end Erdos1168.RainbowClique
 
 #print axioms Erdos1168.RainbowClique.fans_after_small_deletions
 #print axioms Erdos1168.RainbowClique.fans_with_large_fibers
 #print axioms Erdos1168.RainbowClique.large_zero_of_sparse_traces
 #print axioms Erdos1168.RainbowClique.cardinalCountableColorRamsey_iff_sparse_traces
+
+#print axioms Erdos1168.RainbowClique.erdos1168_iff_sparse_traces
