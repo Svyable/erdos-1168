@@ -85,7 +85,7 @@ theorem not_every_selection_of_noncofinal_envelopes
         exact hmiss β h
       obtain ⟨x, hx, hxu⟩ := hh
       exact ⟨x, hxu, hx⟩
-  choose D hD hhit using hex
+  choose D hD using hex
   have hne (β : Vtx) (n : ℕ) : ((U β n)ᶜ).Nonempty := hproper β n
   obtain ⟨r, hr, Y, hY, hfree⟩ :=
     bad_selection_of_independent_hits X adj hirr (fun β n => (U β n)ᶜ)
