@@ -173,10 +173,10 @@ theorem backward_height_obstruction (μ θ κ : Cardinal.{0})
       exact ih (a (n+1)) (hn ▸ step n) (n+1) rfl
   exact descend (a 0) 0 rfl
 
-/-- Exact backward threshold for infinite degree bound and infinite block count.
+/-- Exact backward threshold for positive degree bound and infinite block count.
 No GCH or regularity assumption is needed. -/
 theorem backward_transversal_iff (μ θ κ : Cardinal.{0})
-    (hμ : ℵ₀ ≤ μ) (hθ : ℵ₀ ≤ θ) :
+    (hμ : 1 ≤ μ) (hθ : ℵ₀ ≤ θ) :
     BackwardTransversalProperty μ θ κ ↔ Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ := by
 
   constructor
@@ -185,17 +185,29 @@ theorem backward_transversal_iff (μ θ κ : Cardinal.{0})
     · by_contra hn
       have hle : κ ≤ Order.succ μ :=
         Order.lt_succ_iff.mp (lt_of_not_ge hn)
-      exact backward_height_obstruction μ θ κ hμ hθ hle h
+      by_cases hi : ℵ₀ ≤ μ
+      · exact backward_height_obstruction μ θ κ hi hθ hle h
+      · have hm : μ < ℵ₀ := lt_of_not_ge hi
+        have hs : Order.succ μ < ℵ₀ := by
+          rw [Cardinal.succ_eq_of_lt_aleph0 hm]
+          exact Cardinal.add_lt_aleph0 hm Cardinal.one_lt_aleph0
+        exact backward_future_block_obstruction μ θ κ hμ hθ
+          (hle.trans (hs.le.trans hθ)) h
     · by_contra hn
       have hle : κ ≤ θ := Order.lt_succ_iff.mp (lt_of_not_ge hn)
-      exact backward_future_block_obstruction μ θ κ
-        ((show (1 : Cardinal) ≤ ℵ₀ by simp).trans hμ) hθ hle h
+      exact backward_future_block_obstruction μ θ κ hμ hθ hle h
   · rintro ⟨ha,hb⟩ V W c hW hdis hsmall
     have hh : Order.succ (max (Order.succ μ) θ) ≤ κ := by
       rcases le_total (Order.succ μ) θ with h | h
       · rw [max_eq_right h]; exact hb
       · rw [max_eq_left h]; exact ha
-    exact backward_transversal_sharper_upper μ θ κ hμ hh V W c hW hdis hsmall
+    let ρ := max (Order.succ μ) θ
+    have hρ : ℵ₀ ≤ ρ := hθ.trans (le_max_right _ _)
+    have hμρ : μ < ρ := (Order.lt_succ_of_le (le_refl μ)).trans_le (le_max_left _ _)
+    have hI : #(θ.ord.ToType) ≤ ρ := by rw [mk_ord_toType]; exact le_max_right _ _
+    exact backward_transversal_parallel μ ρ hρ hμρ hI
+      (fun i => (Erdos1218.EHR.mk_Iio_toType_lt i).trans_le (le_max_right _ _))
+      W c (fun i => hh.trans (hW i)) hdis hsmall
 
 end Erdos1168.TransversalSharpness
 

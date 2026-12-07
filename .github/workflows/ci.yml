@@ -33,6 +33,7 @@ jobs:
           lake env lean research/CardinalTransversalWitness.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/TransversalThreshold.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/OrderedTransversalThreshold.lean | tee -a sharpness-audit.txt
+          lake env lean Erdos1218/ForwardTransversalReduction.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/BackwardParallelTransversals.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/BackwardExactThreshold.lean | tee -a sharpness-audit.txt
           python3 - <<'PY'
@@ -43,13 +44,14 @@ jobs:
                       'every_finite_prefix', 'block_cardinal', 'backward_cardinal',
                       'no_cardinal_transversal', 'weakened_block_bound_false', 'countable_transversal_iff',
                       'ordered_transversal_one_sided_iff', 'positive_transversal_two_sided',
-                      'ordered_transversal_two_sided_iff', 'exists_sparse_failure_embedding',
+                      'ordered_transversal_two_sided_iff', 'positive_transversal_forward_local',
+                      'forward_transversal_iff', 'forward_binary_iff', 'exists_sparse_failure_embedding',
                       'backward_transversal_parallel', 'backward_transversal_sharper_upper',
                       'backward_future_block_obstruction', 'backward_height_obstruction', 'backward_transversal_iff'}
           reported = re.findall(r"'Erdos1168\.TransversalSharpness\.(\w+)' (?:depends on axioms|does not depend on any axioms)", s)
           assert len(reported) == len(expected) and set(reported) == expected, s
           groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
-          assert len(groups) + s.count('does not depend on any axioms') == 18, s
+          assert len(groups) + s.count('does not depend on any axioms') == 21, s
           for group in groups:
               assert set(x.strip() for x in group.split(',') if x.strip()) <= {'propext', 'Classical.choice', 'Quot.sound'}, group
           PY

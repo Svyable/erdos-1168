@@ -104,7 +104,7 @@ theorem exists_sparse_failure_embedding (ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ
 cardinality suffices, even when the total number of blocks is `ρ`. -/
 theorem backward_transversal_parallel
     {I V : Type} [LinearOrder I] [WellFoundedLT I]
-    (μ ρ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) (hμρ : μ < ρ)
+    (μ ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ) (hμρ : μ < ρ)
     (hI : #I ≤ ρ) (hpred : ∀ i : I, #(Set.Iio i) < ρ)
     (W : I → Set V) (c : Sym2 V → ℕ)
     (hW : ∀ i, Order.succ ρ ≤ #(W i))
@@ -114,7 +114,6 @@ theorem backward_transversal_parallel
     ∃ f : I → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
       ∀ i j, i < j → c s(f i, f j) ≠ 0 := by
   classical
-  have hρ : ℵ₀ ≤ ρ := hμ.trans hμρ.le
   let L := (Order.succ ρ).ord.ToType
   let bad (i : I) (prev : ∀ j : I, j < i → L ↪ W j) (x : W i) : Set L :=
     ⋃ j : Set.Iio i, {t : L | c s((prev j.1 j.2 t).1, x.1) = 0}
@@ -131,14 +130,8 @@ theorem backward_transversal_parallel
         have h1 : (e a).1 = (e b).1 := congrArg Subtype.val hab
         exact (prev j.1 j.2).injective (Subtype.ext h1)
       exact (Cardinal.mk_le_of_injective he).trans (hsmall j.1 i j.2 x.1 x.2)
-    let ν := max (#(Set.Iio i)) μ
-    have hν : ν < ρ := max_lt (hpred i) hμρ
-    have hνinf : ℵ₀ ≤ ν := hμ.trans (le_max_right _ _)
-    calc #(bad i prev x) ≤ #(Set.Iio i) * μ :=
-          Erdos1218.EHR.mk_iUnion_le_mul _ hlocal
-      _ ≤ ν * ν := mul_le_mul' (le_max_left _ _) (le_max_right _ _)
-      _ = ν := mul_eq_self hνinf
-      _ < ρ := hν
+    exact (Erdos1218.EHR.mk_iUnion_le_mul _ hlocal).trans_lt
+      (Cardinal.mul_lt_of_lt hρ (hpred i) hμρ)
   let choose (i : I) (prev : ∀ j : I, j < i → L ↪ W j) : L ↪ W i :=
     (exists_sparse_failure_embedding ρ hρ (hW i) (bad i prev) (hbad i prev)).choose
   let g : ∀ i : I, L ↪ W i := wellFounded_lt.fix choose
@@ -188,7 +181,7 @@ theorem backward_transversal_sharper_upper
   let ρ := max (Order.succ μ) θ
   have hμρ : μ < ρ := (Order.lt_succ_of_le (le_refl μ)).trans_le (le_max_left _ _)
   have hI : #(θ.ord.ToType) ≤ ρ := by rw [mk_ord_toType]; exact le_max_right _ _
-  exact backward_transversal_parallel μ ρ hμ hμρ hI
+  exact backward_transversal_parallel μ ρ (hμ.trans hμρ.le) hμρ hI
     (fun i => (Erdos1218.EHR.mk_Iio_toType_lt i).trans_le (le_max_right _ _))
     W c (fun i => hκ.trans (hW i)) hdis hsmall
 

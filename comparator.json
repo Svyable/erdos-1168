@@ -9,6 +9,8 @@
     "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff",
     "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff",
     "Erdos1168.FiniteLocalization.finite_successor_iff",
+    "Erdos1168.TransversalSharpness.forward_transversal_iff",
+    "Erdos1168.TransversalSharpness.forward_binary_iff",
     "Erdos1168.TransversalSharpness.backward_transversal_parallel",
     "Erdos1168.TransversalSharpness.backward_transversal_sharper_upper",
     "Erdos1168.TransversalSharpness.backward_transversal_iff"
@@ -24,6 +26,8 @@
     "Erdos1168.FiniteLocalization.HasDom",
     "Erdos1168.FiniteLocalization.up",
     "Erdos1168.FiniteLocalization.Alph",
+    "Erdos1168.TransversalSharpness.ForwardTransversalProperty",
+    "Erdos1168.TransversalSharpness.BinaryForwardTransversalProperty",
     "Erdos1168.TransversalSharpness.BackwardTransversalProperty"
   ],
   "permitted_axioms": [

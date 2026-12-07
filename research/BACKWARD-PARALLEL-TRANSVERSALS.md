@@ -87,3 +87,19 @@ upper bound, the exact least sufficient κ is max(μ⁺⁺,θ⁺) for infinite �
 The two independent obstructions work with binary colors. The formal
 candidate in BackwardExactThreshold.lean is selected in Comparator.
 CI remains required; no novelty or parent-problem solution asserted.
+
+## Positive finite degree bounds (strengthened candidate)
+
+The exact theorem now permits **every positive cardinal μ**, not only
+infinite ones, when the block count θ is infinite. The multiplication
+bound is Cardinal.mul_lt_of_lt: if ρ is infinite and both factors are <ρ,
+the product is <ρ even if either or both factors are finite. In the parallel
+lemma replace the redundant assumption ℵ₀≤μ by ℵ₀≤ρ. In the exact theorem,
+if μ is finite then μ⁺⁺ is finite and dominated by θ⁺; the one-neighbor
+future-block obstruction supplies necessity. Thus for every finite positive
+μ, the exact threshold is θ⁺, including θ=ℵ₀. The zero-degree case is
+separate: all cross-pairs are allowed, so the threshold is 1. For a finite
+number n≥2 of blocks, reverse greedy selection suffices at κ>(n−1)μ;
+sharpness is obtained by blocks consisting of n−1 label groups each of
+size μ, with equal labels forbidden. The finite-block and zero-degree
+statements are paper consequences only at this revision.

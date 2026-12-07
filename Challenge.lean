@@ -183,6 +183,50 @@ theorem finite_successor_iff (μ : ℕ → Cardinal.{u}) (κ : Cardinal.{u})
   sorry
 
 end Erdos1168.FiniteLocalization
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- For an initial-ordinal family of exactly `θ` disjoint blocks, each
+of size at least `κ`, require zero-neighborhoods into later blocks
+to have size at most `μ`. If `twoSided` is true also require the
+backward bounds. -/
+def ForwardTransversalProperty (μ θ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- The binary restriction of the forward transversal property, with
+the same forbidden color zero. -/
+def BinaryForwardTransversalProperty (μ θ κ : Cardinal.{0}) (twoSided : Bool) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ p, c p ≤ 1) →
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i ≠ j → Disjoint (W i) (W j)) →
+    (∀ i j, (if twoSided then i ≠ j else j < i) → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y, x) = 0} : Set V) ≤ μ) →
+    ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
+      ∀ i j, i < j → c s(f i, f j) ≠ 0
+
+/-- The exact threshold with forward bounds, with or without additional
+backward bounds, is `max μ⁺ θ` for infinite `μ, θ`. -/
+theorem forward_transversal_iff (μ θ κ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
+    (hθ : ℵ₀ ≤ θ) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔ μ < κ ∧ θ ≤ κ := by
+  sorry
+
+/-- Every local positive-transversal question reduces to two colors
+without changing the zero-neighborhoods. -/
+theorem forward_binary_iff (μ θ κ : Cardinal.{0}) (twoSided : Bool) :
+    ForwardTransversalProperty μ θ κ twoSided ↔
+      BinaryForwardTransversalProperty μ θ κ twoSided := by
+  sorry
+
+end Erdos1168.TransversalSharpness
 
 namespace Erdos1168.TransversalSharpness
 
@@ -192,7 +236,7 @@ open Cardinal Ordinal Set
 cardinality suffices, even when the total number of blocks is `ρ`. -/
 theorem backward_transversal_parallel
     {I V : Type} [LinearOrder I] [WellFoundedLT I]
-    (μ ρ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ) (hμρ : μ < ρ)
+    (μ ρ : Cardinal.{0}) (hρ : ℵ₀ ≤ ρ) (hμρ : μ < ρ)
     (hI : #I ≤ ρ) (hpred : ∀ i : I, #(Set.Iio i) < ρ)
     (W : I → Set V) (c : Sym2 V → ℕ)
     (hW : ∀ i, Order.succ ρ ≤ #(W i))
@@ -234,10 +278,10 @@ def BackwardTransversalProperty (μ θ κ : Cardinal.{0}) : Prop :=
     ∃ f : θ.ord.ToType → V, Function.Injective f ∧ (∀ i, f i ∈ W i) ∧
       ∀ i j, i < j → c s(f i, f j) ≠ 0
 
-/-- Exact backward threshold for infinite degree bound and infinite block count.
+/-- Exact backward threshold for positive degree bound and infinite block count.
 No GCH or regularity assumption is needed. -/
 theorem backward_transversal_iff (μ θ κ : Cardinal.{0})
-    (hμ : ℵ₀ ≤ μ) (hθ : ℵ₀ ≤ θ) :
+    (hμ : 1 ≤ μ) (hθ : ℵ₀ ≤ θ) :
     BackwardTransversalProperty μ θ κ ↔ Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ := by
   sorry
 
