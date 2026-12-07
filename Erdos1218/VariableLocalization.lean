@@ -57,7 +57,7 @@ private theorem cap_card (c : Cardinal.{u}) (d : ℕ) (g : Level c d) :
     #(Cap g) ≤ #(Level c d.pred) := by
   cases d with
   | zero =>
-    have he : Cap g = univ := by
+    have he : Cap g = Set.univ := by
       ext x
       simp [Cap]
     rw [he, mk_univ]
