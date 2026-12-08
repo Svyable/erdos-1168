@@ -91,7 +91,9 @@ theorem prune_idempotent (c : Sym2 V → ℕ) (θ μ : Cardinal.{0}) :
   · have hz : prune c θ μ p = 0 := by simp [prune,h]
     by_cases h' : InCore (prune c θ μ) θ μ p
     · exact prune_eq_of_core _ _ _ _ h'
-    · simp [prune,h']
+    · calc
+        prune (prune c θ μ) θ μ p = 0 := by simp [prune,h']
+        _ = prune c θ μ p := hz.symm
 
 /-- If rectangles occur in every large set, pruning cannot create a
 large zero set or a positive monochromatic triangle. -/
