@@ -37,6 +37,8 @@ jobs:
           lake env lean Erdos1218/BackwardParallelTransversals.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/BackwardExactThreshold.lean | tee -a sharpness-audit.txt
           lake env lean Erdos1218/AsymmetricTransversalThreshold.lean | tee -a sharpness-audit.txt
+          lake env lean Erdos1218/PackedTransversalThreshold.lean | tee -a sharpness-audit.txt
+          lake env lean Erdos1218/TransversalFactorization.lean | tee -a sharpness-audit.txt
           python3 - <<'PY'
           import pathlib, re
           s = pathlib.Path('sharpness-audit.txt').read_text()
@@ -49,11 +51,11 @@ jobs:
                       'forward_transversal_iff', 'forward_binary_iff', 'exists_sparse_failure_embedding',
                       'backward_transversal_parallel', 'backward_transversal_sharper_upper',
                       'backward_future_block_obstruction', 'backward_height_obstruction', 'backward_transversal_iff', 'forward_transversal_positive_iff',
-                      'backward_of_asymmetric_of_le', 'asymmetric_transversal_iff'}
+                      'backward_of_asymmetric_of_le', 'asymmetric_transversal_iff', 'exists_disjoint_cardinal_refinement', 'packed_transversal_iff', 'positive_transversal_extend', 'positive_transversal_factorization'}
           reported = re.findall(r"'Erdos1168\.TransversalSharpness\.(\w+)' (?:depends on axioms|does not depend on any axioms)", s)
           assert len(reported) == len(expected) and set(reported) == expected, s
           groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
-          assert len(groups) + s.count('does not depend on any axioms') == 24, s
+          assert len(groups) + s.count('does not depend on any axioms') == 28, s
           for group in groups:
               assert set(x.strip() for x in group.split(',') if x.strip()) <= {'propext', 'Classical.choice', 'Quot.sound'}, group
           PY
