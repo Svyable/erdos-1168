@@ -1,6 +1,7 @@
 module
 
 public import Erdos1218.RainbowClique
+public import Erdos1218.CoordinateCollision
 
 /-! # Large rectangle cores of negative colorings
 Separate the small-catalogue ideal argument from the cardinal
@@ -115,9 +116,104 @@ theorem negative_of_hereditary_rectangles (κ μ θ : Cardinal.{0})
       (prune_positive_original c θ μ _ n h₂)
       (prune_positive_original c θ μ _ n h₃)
 
+section Ordered
+
+variable [LinearOrder V] {J : Type}
+
+/-- Each edge is oriented from the earlier vertex to the later one. -/
+def rectEdge (L R : J → Set V) : Sym2 V → Prop :=
+  Sym2.lift ⟨fun x y => ∃ j, min x y ∈ L j ∧ max x y ∈ R j,
+    fun x y => by rw [min_comm x y, max_comm x y]⟩
+
+theorem rectEdge_mk (L R : J → Set V) {x y : V} (h : x < y) :
+    rectEdge L R s(x,y) ↔ ∃ j, x ∈ L j ∧ y ∈ R j := by
+  change (∃ j, min x y ∈ L j ∧ max x y ∈ R j) ↔ _
+  rw [min_eq_left h.le, max_eq_right h.le]
+
+/-- Exactly the three intersections required for a monochromatic
+triangle between edges supplied by three possibly different rectangles. -/
+def NoRoleCycle (L R : J → Set V) : Prop :=
+  ∀ i j k, (L i ∩ L j).Nonempty → (R i ∩ L k).Nonempty →
+    (R j ∩ R k).Nonempty → False
+
+theorem rectEdge_triangle (L R : J → Set V) (h : NoRoleCycle L R)
+    (x y z : V) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (h₁ : rectEdge L R s(x,y)) (h₂ : rectEdge L R s(x,z))
+    (h₃ : rectEdge L R s(y,z)) : False := by
+  have key : ∀ p q r : V, p < q → q < r →
+      ({s(p,q), s(p,r), s(q,r)} : Set (Sym2 V)) =
+        {s(x,y), s(x,z), s(y,z)} → False := by
+    intro p q r hpq hqr he
+    have hall : ∀ e ∈ ({s(x,y), s(x,z), s(y,z)} : Set (Sym2 V)),
+        rectEdge L R e := by
+      intro e hm
+      rcases hm with rfl | rfl | rfl <;> assumption
+    rw [← he] at hall
+    obtain ⟨i,hi,hq⟩ := (rectEdge_mk L R hpq).mp (hall _ (by simp))
+    obtain ⟨j,hj,hr⟩ := (rectEdge_mk L R (hpq.trans hqr)).mp (hall _ (by simp))
+    obtain ⟨k,hk,hr'⟩ := (rectEdge_mk L R hqr).mp (hall _ (by simp))
+    exact h i j k ⟨p,hi,hj⟩ ⟨q,hq,hk⟩ ⟨r,hr,hr'⟩
+  rcases lt_or_gt_of_ne hxy with h1 | h1 <;> rcases lt_or_gt_of_ne hxz with h2 | h2 <;>
+    rcases lt_or_gt_of_ne hyz with h3 | h3
+  · exact key x y z h1 h3 (by ext; simp)
+  · exact key x z y h2 h3 (by ext; simp [Sym2.eq_swap]; tauto)
+  · exact absurd (h1.trans h3) (not_lt.mpr h2.le)
+  · exact key z x y h2 h1 (by ext; simp [Sym2.eq_swap]; tauto)
+  · exact key y x z h1 h2 (by ext; simp [Sym2.eq_swap]; tauto)
+  · exact absurd (h3.trans h1) (not_lt.mpr h2.le)
+  · exact key y z x h3 h2 (by ext; simp [Sym2.eq_swap]; tauto)
+  · exact key z y x h3 h1 (by ext; simp [Sym2.eq_swap]; tauto)
+
+/-- For separated rectangles the three-intersection test is necessary
+as well as sufficient. No requirement on the sizes of the sides enters
+this exact local criterion. -/
+theorem noRoleCycle_iff_triangleFree (L R : J → Set V)
+    (hsep : ∀ i x, x ∈ L i → ∀ y, y ∈ R i → x < y) :
+    NoRoleCycle L R ↔
+    ∀ x y z : V, x ≠ y → x ≠ z → y ≠ z →
+      rectEdge L R s(x,y) → rectEdge L R s(x,z) →
+      rectEdge L R s(y,z) → False := by
+  constructor
+  · exact rectEdge_triangle L R
+  · intro ht i j k h₁ h₂ h₃
+    obtain ⟨x,hxi,hxj⟩ := h₁
+    obtain ⟨y,hyi,hyk⟩ := h₂
+    obtain ⟨z,hzj,hzk⟩ := h₃
+    have hxy := hsep i x hxi y hyi
+    have hyz := hsep k y hyk z hzk
+    have hxz := hxy.trans hyz
+    exact ht x y z hxy.ne hxz.ne hyz.ne
+      ((rectEdge_mk L R hxy).mpr ⟨i,hxi,hyi⟩)
+      ((rectEdge_mk L R hxz).mpr ⟨j,hxj,hzj⟩)
+      ((rectEdge_mk L R hyz).mpr ⟨k,hyk,hzk⟩)
+
+end Ordered
+
+/-- A direct rectangle-system construction of a negative partition
+relation. One need only hit each full-sized set on both sides of a
+single rectangle, not contain a whole rectangle in that set. -/
+theorem negative_of_role_rectangles (κ : Cardinal.{0}) {J : Type}
+    (L R : ℕ → J → Set κ.ord.ToType)
+    (hsep : ∀ n i x, x ∈ L n i → ∀ y, y ∈ R n i → x < y)
+    (hrole : ∀ n, NoRoleCycle (L n) (R n))
+    (hhit : ∀ A : Set κ.ord.ToType, #A = κ →
+      ∃ n i, (A ∩ L n i).Nonempty ∧ (A ∩ R n i).Nonempty) :
+    ¬ CardinalCountableColorRamsey κ := by
+  apply CoordinateCollision.negative_of_cover κ
+    (fun n => rectEdge (L n) (R n))
+  · intro n
+    exact rectEdge_triangle (L n) (R n) (hrole n)
+  · intro A hA
+    obtain ⟨n,i,⟨x,hx,hxl⟩,⟨y,hy,hyr⟩⟩ := hhit A hA
+    have hlt := hsep n i x hxl y hyr
+    exact ⟨n,x,hx,y,hy,hlt.ne,(rectEdge_mk _ _ hlt).mpr ⟨i,hxl,hyr⟩⟩
+
 end Erdos1168.RectangleCore
 
 #print axioms Erdos1168.RectangleCore.positive_rectangle_of_catalogue
 #print axioms Erdos1168.RectangleCore.rectangle_survives
 #print axioms Erdos1168.RectangleCore.prune_idempotent
 #print axioms Erdos1168.RectangleCore.negative_of_hereditary_rectangles
+
+#print axioms Erdos1168.RectangleCore.noRoleCycle_iff_triangleFree
+#print axioms Erdos1168.RectangleCore.negative_of_role_rectangles
