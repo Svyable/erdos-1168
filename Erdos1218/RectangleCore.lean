@@ -189,6 +189,28 @@ theorem noRoleCycle_iff_triangleFree (L R : J → Set V)
       ((rectEdge_mk L R hxz).mpr ⟨j,hxj,hzj⟩)
       ((rectEdge_mk L R hyz).mpr ⟨k,hyk,hzk⟩)
 
+/-- Intersecting right sides forbid the cross-role overlap. This
+restricts candidate rectangle systems before any cardinal arithmetic. -/
+theorem cross_role_disjoint_of_right_overlap (L R : J → Set V)
+    (h : NoRoleCycle L R) {i k : J} (hL : (L i).Nonempty)
+    (hR : (R i ∩ R k).Nonempty) : Disjoint (R i) (L k) := by
+  apply Set.disjoint_left.mpr
+  intro x hx hxl
+  exact h i i k (by simpa using hL) ⟨x,hx,hxl⟩ hR
+
+/-- One intersecting class of right sides contributes only a single
+bipartite cut, regardless of the number of rectangles in the class. -/
+theorem bipartite_of_intersecting_rights (L R : J → Set V)
+    (h : NoRoleCycle L R) (hL : ∀ i, (L i).Nonempty)
+    (hR : ∀ i j, (R i ∩ R j).Nonempty) :
+    Disjoint (⋃ i, L i) (⋃ i, R i) := by
+  apply Set.disjoint_left.mpr
+  intro x hx hy
+  obtain ⟨i,hi⟩ := mem_iUnion.mp hx
+  obtain ⟨j,hj⟩ := mem_iUnion.mp hy
+  exact Set.disjoint_left.mp
+    (cross_role_disjoint_of_right_overlap L R h (hL j) (hR j i)) hj hi
+
 end Ordered
 
 /-- A direct rectangle-system construction of a negative partition
@@ -219,3 +241,6 @@ end Erdos1168.RectangleCore
 
 #print axioms Erdos1168.RectangleCore.noRoleCycle_iff_triangleFree
 #print axioms Erdos1168.RectangleCore.negative_of_role_rectangles
+
+#print axioms Erdos1168.RectangleCore.cross_role_disjoint_of_right_overlap
+#print axioms Erdos1168.RectangleCore.bipartite_of_intersecting_rights
