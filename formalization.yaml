@@ -78,7 +78,7 @@ status:
   scope: >-
     The GCH, local power equality, and stick variants, with explicit hypotheses.
     The GCH proof passed Lean and Comparator at commit
-    6d04951 (Verify Lean proof and Comparator, run 47946418565, 2026-12-07;
+    0dab93e (Verify Lean proof and Comparator, run 47965301071, 2026-12-08;
     Focused directional transversal replay also green at the same commit).
     NanoDa and con-ron last passed at commit
     14b3cdc7d803a143e762a5b6d96f5e2f280aff98; registry-side re-verification
@@ -127,7 +127,7 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: ["none"]
-  notes: "No external review asserted. Human maintainer and provenance review remain pending. Standalone CI passed at 6d04951 (Verify Lean proof and Comparator, run 47946418565, 2026-12-07)."
+  notes: "No external review asserted. Human maintainer and provenance review remain pending. Standalone CI passed at 0dab93e (Verify Lean proof and Comparator, run 47965301071, 2026-12-08)."
 
 alignment:
   namespace: "Erdos1168"

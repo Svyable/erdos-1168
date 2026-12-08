@@ -8,8 +8,9 @@ Nothing here submits anything. The registry entry does not exist yet.
 **One entry only: the GCH variant of Erdős 1168**, from `formalization.yaml`
 (the repo's main entry file).
 
-- **Repo / commit to submit:** `Svyable/erdos-1168` @ `6d04951`
-  ("Merge pull request #56 …", 2026-12-07). This is current `main`.
+- **Repo / commit to submit:** `Svyable/erdos-1168` @ `0dab93e`
+  ("Reduce #1168 to an exact sparse color-fiber criterion (#52)",
+  2026-12-08). This is current `main`.
 - **Toolchain:** `leanprover/lean4:v4.35.0-rc2` (`lean-toolchain`) — exactly
   Palomar's minimum supported release.
 - **Entry file:** `formalization.yaml` (v0.4, parses; `sorry_count: 0`).
@@ -28,20 +29,20 @@ Nothing here submits anything. The registry entry does not exist yet.
   (`countable_transversal_iff`) is listed `in-progress` in this file and is
   **not** claimed as proved here.
 
-## Verification state at 6d04951 (checked live 2026-12-07)
+## Verification state at 0dab93e (checked live 2026-12-08)
 
 | Check | Result |
 |---|---|
-| `Verify Lean proof and Comparator` (push on `main`) | ✅ completed/success — run 47946418565, job `verify`, 2026-12-07 23:39 UTC |
-| `Focused directional transversal replay` (push on `main`) | ✅ completed/success at the same commit |
-| `formalization.yaml` scope note | ✅ updated to cite 6d04951 + run 47946418565 (PR below) |
-| NanoDa / con-ron (registry-side) | ⚠️ last passed at `14b3cdc`; re-verification at 6d04951 is pending at submit time — the yaml says so explicitly |
+| `Verify Lean proof and Comparator` (push on `main`) | ✅ completed/success — run 47965301071, job `verify` (re-dispatched 2026-12-08 after the 30fec6b run was cancelled by the #52 merge) |
+| `Focused directional transversal replay` (push on `main`) | ✅ completed/success at the same commit (run 47962640204) |
+| `formalization.yaml` scope note | ✅ updated to cite 0dab93e + run 47965301071 (PR below) |
+| NanoDa / con-ron (registry-side) | ⚠️ last passed at `14b3cdc`; re-verification at 0dab93e is pending at submit time — the yaml says so explicitly |
 | Human maintainer / provenance review | ⚠️ still pending (yaml `review.notes`) — no external review asserted |
 
 Note on CI noise: many workflow runs are currently queued repo-wide
 (e.g. head `3a7fa09` on branch `research/blown-up-star-rectangles`, a PR
 branch — not main). The two runs that matter for this submission are the
-`main`-branch push runs at 6d04951, and both are green.
+`main`-branch push runs at 0dab93e, and both are green.
 
 ## What must NOT be submitted
 
@@ -64,8 +65,8 @@ negative partition relations…"), **not** `formalization-transversal.yaml`
 ## Submission checklist for Sven's click
 
 1. **Merge the yaml-refresh PR first** (see below) so the registry sees the
-   6d04951 verification claim, not the stale 14b3cdc one. After the merge,
-   re-confirm `main` is still `6d04951` (or note the new merge SHA and
+   0dab93e verification claim, not the stale 6d04951 one. After the merge,
+   re-confirm `main` is still `0dab93e` (or note the new merge SHA and
    re-check that the verify workflow is green at it before submitting).
 2. **Pre-submit green check** (run before clicking submit):
    ```
@@ -75,7 +76,7 @@ negative partition relations…"), **not** `formalization-transversal.yaml`
    Expect `Verify Lean proof and Comparator` = `completed/success` at the
    commit being submitted.
 3. **At submit.palomar-registry.org** (GitHub sign-in):
-   - Repository: `Svyable/erdos-1168`, commit `6d04951` (or the post-PR-merge main).
+   - Repository: `Svyable/erdos-1168`, commit `0dab93e` (or the post-PR-merge main).
    - Entry file: `formalization.yaml`.
    - Comparator: root `comparator.json` (under_GCH first).
    - Toolchain: `v4.35.0-rc2`.
@@ -97,9 +98,10 @@ negative partition relations…"), **not** `formalization-transversal.yaml`
 
 ## Yaml-refresh PR
 
-Branch `research/palomar-yaml-refresh-6d04951`, PR:
-https://github.com/Svyable/erdos-1168/pull/60 (commit `9bba935`).
-Changes only `formalization.yaml`: status scope now cites the 6d04951
-Lean+Comparator pass (run 47946418565) and keeps the 14b3cdc NanoDa/con-ron
-claim as the last registry-side pass; review notes now record standalone CI
-passed at 6d04951.
+Branch `research/palomar-yaml-refresh-0dab93e`, PR:
+https://github.com/Svyable/erdos-1168/pull/63 (commit `b3ce40b`).
+Changes only `formalization.yaml` and `research/PalomarSubmission.md`:
+status scope now cites the 0dab93e Lean+Comparator pass (run 47965301071)
+and keeps the 14b3cdc NanoDa/con-ron claim as the last registry-side pass;
+review notes now record standalone CI passed at 0dab93e. (Replaces PR #60,
+which refreshed the claim to 6d04951.)
