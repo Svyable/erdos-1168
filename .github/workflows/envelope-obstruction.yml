@@ -58,7 +58,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           s = pathlib.Path('envelope-audit.log').read_text()
-          rows = re.findall(r"'Erdos1168.ActivationBox.(?:bad_selection_of_independent_hits|not_every_selection_of_noncofinal_envelopes)' depends on axioms: \[(.*?)\]", s, re.S)
+          rows = re.findall(r"'Erdos1168.EnvelopeObstruction.(?:bad_selection_of_independent_hits|not_every_selection_of_noncofinal_envelopes)' depends on axioms: \[(.*?)\]", s, re.S)
           assert len(rows) == 2, s
           for row in rows:
               assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
