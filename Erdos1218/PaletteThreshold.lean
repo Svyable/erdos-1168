@@ -2,7 +2,7 @@ module
 
 public import Erdos1218.CommonFiberSchedule
 public import Erdos1218.CoordinateCollision
-public import Mathlib.Data.Finset.Encodable
+public import Mathlib.SetTheory.Cardinal.Arithmetic
 
 /-!
 # Exact continuum threshold for sharing infinitely many colors
@@ -27,12 +27,16 @@ private noncomputable def prefix (a : Set ℕ) (i : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range i).filter (· ∈ a)
 
+private noncomputable def label : (ℕ × Finset ℕ) ↪ ℕ :=
+  ((Cardinal.le_def _ _).mp (by
+    simp only [mk_prod, mk_finset_of_infinite, mk_nat, Cardinal.lift_id, mul_eq_self le_rfl, le_refl])).some
+
 private noncomputable def node (a : Set ℕ) (i : ℕ) : ℕ :=
-  Encodable.encode (i, prefix a i)
+  label (i, prefix a i)
 
 private theorem same_node {a b : Set ℕ} {i j : ℕ} (h : node a i = node b j) :
     i = j ∧ prefix a i = prefix b j := by
-  have he : (i, prefix a i) = (j, prefix b j) := Encodable.encode_injective h
+  have he : (i, prefix a i) = (j, prefix b j) := label.injective h
   exact ⟨congrArg Prod.fst he,congrArg Prod.snd he⟩
 
 private def splits (a b : Set ℕ) (n : ℕ) : Prop :=
