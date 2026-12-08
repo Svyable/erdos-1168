@@ -77,8 +77,12 @@ related_formalizations:
 status:
   scope: >-
     The GCH, local power equality, and stick variants, with explicit hypotheses.
-    The GCH proof passed Lean, Comparator, NanoDa, and con-ron at commit
-    14b3cdc7d803a143e762a5b6d96f5e2f280aff98. The local and stick proof modules
+    The GCH proof passed Lean and Comparator at commit
+    6d04951 (Verify Lean proof and Comparator, run 47946418565, 2026-12-07;
+    Focused directional transversal replay also green at the same commit).
+    NanoDa and con-ron last passed at commit
+    14b3cdc7d803a143e762a5b6d96f5e2f280aff98; registry-side re-verification
+    at the current commit is pending at submit time. The local and stick proof modules
     built with the three standard axioms at 4ea2a0d6a58e9a896a99ececc4e50aa074c3f116.
     The countable sharpness witness passed Lean and standard-axiom checks at
     b860f441cc42ca6ec8dc54164538dd6d09085c04. The exact threshold combines
@@ -123,7 +127,7 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: ["none"]
-  notes: "No external review asserted. Human maintainer and provenance review and standalone CI remain pending."
+  notes: "No external review asserted. Human maintainer and provenance review remain pending. Standalone CI passed at 6d04951 (Verify Lean proof and Comparator, run 47946418565, 2026-12-07)."
 
 alignment:
   namespace: "Erdos1168"
