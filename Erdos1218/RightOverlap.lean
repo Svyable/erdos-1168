@@ -104,44 +104,24 @@ The cutoff assumption is local to the selected sequence, while hitting
 only needs to be checked for its full-sized subsets. -/
 theorem negative_of_selected_right_labels (κ : Cardinal.{u})
     {V : Type u} [LinearOrder V]
-    (e : κ.ord.ToType ↪ V) (R : ℕ → V → Set V)
+    (e : κ.ord.ToType ↪ V) (he : StrictMono (e : κ.ord.ToType → V))
+    (R : ℕ → V → Set V)
     (ok : ℕ → V → V → Prop)
     (hcut : ∀ n (x y z : κ.ord.ToType), e x < e y → e y < e z →
       ok n (e x) (e y) → e z ∈ R n (e x) → e z ∈ R n (e y) → False)
     (hhit : ∀ A : Set κ.ord.ToType, #A = κ →
-      ∃ n x, x ∈ A ∧ ∃ y ∈ A, e x < e y ∧
+      ∃ n x, x ∈ A ∧ ∃ y ∈ A, x < y ∧
         e y ∈ R n (e x) ∧ ok n (e x) (e y)) :
     ¬ CardinalCountableColorRamsey κ := by
-  let adj (n : ℕ) : Sym2 κ.ord.ToType → Prop :=
-    Sym2.lift ⟨fun x y => edgeOfRights (R n) (ok n) s(e x,e y),
-      fun x y => by rw [Sym2.eq_swap]⟩
-  apply CoordinateCollision.negative_of_cover κ adj
-  · intro n x y z hxy hxz hyz h₁ h₂ h₃
-    let S := range e
-    let R' (v : S) : Set S := {w | w.1 ∈ R n v.1}
-    let ok' (v w : S) := ok n v.1 w.1
-    have cut (p q r : S) (hpq : p < q) (hqr : q < r)
-        (ho : ok' p q) (hp : r ∈ R' p) (hq : r ∈ R' q) : False := by
-      obtain ⟨a,ha⟩ := p.2
-      obtain ⟨b,hb⟩ := q.2
-      obtain ⟨d,hd⟩ := r.2
-      exact hcut n a b d (by simpa only [ha,hb] using hpq)
-        (by simpa only [hb,hd] using hqr)
-        (by simpa only [ok',ha,hb] using ho)
-        (by simpa only [R',mem_setOf_eq,ha,hd] using hp)
-        (by simpa only [R',mem_setOf_eq,hb,hd] using hq)
-    let v (a : κ.ord.ToType) : S := ⟨e a,mem_range_self a⟩
-    have hv : Function.Injective v := fun a b h => e.injective (congrArg Subtype.val h)
-    have he (a b : κ.ord.ToType) :
-        adj n s(a,b) ↔ edgeOfRights R' ok' s(v a,v b) := by
-      rfl
-    exact right_triangle_free R' ok' cut (v x) (v y) (v z)
-      (fun h => hxy (hv h)) (fun h => hxz (hv h)) (fun h => hyz (hv h))
-      ((he x y).mp h₁) ((he x z).mp h₂) ((he y z).mp h₃)
+  let R' (n : ℕ) (x : κ.ord.ToType) : Set κ.ord.ToType := e ⁻¹' R n (e x)
+  let ok' (n : ℕ) (x y : κ.ord.ToType) := ok n (e x) (e y)
+  apply CoordinateCollision.negative_of_cover κ (fun n => edgeOfRights (R' n) (ok' n))
+  · intro n
+    exact right_triangle_free (R' n) (ok' n)
+      (fun x y z hxy hyz => hcut n x y z (he hxy) (he hyz))
   · intro A hA
     obtain ⟨n,x,hx,y,hy,hlt,hm,ho⟩ := hhit A hA
-    refine ⟨n,x,hx,y,hy,fun h => hlt.ne (congrArg e h),?_⟩
-    exact (edgeOfRights_mk (R n) (ok n) hlt).mpr ⟨hm,ho⟩
+    exact ⟨n,x,hx,y,hy,hlt.ne,(edgeOfRights_mk (R' n) (ok' n) hlt).mpr ⟨hm,ho⟩⟩
 
 end Erdos1168.RightOverlap
 
