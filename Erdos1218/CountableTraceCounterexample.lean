@@ -33,7 +33,8 @@ private noncomputable def predColor : Sym2 Vert → ℕ :=
 private theorem predColor_of_lt {x y : Vert} (h : x < y) :
     predColor s(x,y) = predIndex y ⟨x,h⟩ + 1 := by
   change orderedIndex (min x y) (max x y) = _
-  simp [min_eq_left h.le,max_eq_right h.le,orderedIndex,h]
+  rw [min_eq_left h.le, max_eq_right h.le]
+  exact dif_pos h
 
 private theorem eq_of_predColor {x x' y : Vert} (hx : x < y) (hx' : x' < y)
     (he : predColor s(x,y) = predColor s(x',y)) : x = x' := by
@@ -52,13 +53,13 @@ theorem countable_sparse_trace_counterexample :
     rcases lt_or_gt_of_ne hxy with h | h
     · rcases lt_or_gt_of_ne hyz with t | t
       · exact hxy (eq_of_predColor (h.trans t) t (e₂.trans e₃.symm))
-      · have e : predColor s(z,y) = n+1 := by rwa [Sym2.eq_swap z y]
+      · have e : predColor s(z,y) = n+1 := by rw [Sym2.eq_swap]; exact e₃
         exact hxz (eq_of_predColor h t (e₁.trans e.symm))
     · rcases lt_or_gt_of_ne hxz with t | t
       · exact hxy (eq_of_predColor t (h.trans t) (e₂.trans e₃.symm))
       · have e : predColor s(y,x) = predColor s(z,x) := by
-          rw [Sym2.eq_swap y x,Sym2.eq_swap z x]
-          exact e₁.trans e₂.symm
+          exact (congrArg predColor (Sym2.eq_swap : s(y,x) = s(x,y))).trans
+            ((e₁.trans e₂.symm).trans (congrArg predColor (Sym2.eq_swap : s(x,z) = s(z,x))))
         exact hyz (eq_of_predColor h t e)
   · intro D _ hD
     have bounded : ∃ y : Vert, ∀ x ∈ D, x < y := by
@@ -79,7 +80,7 @@ theorem countable_sparse_trace_counterexample :
     by_contra h
     rcases lt_or_gt_of_ne h with hlt | hgt
     · exact Nat.succ_ne_zero _ ((predColor_of_lt hlt).symm.trans (hB x hx y hy h))
-    · exact Nat.succ_ne_zero _ ((predColor_of_lt hgt).symm.trans (hB y hy x hx h.symm))
+    · exact Nat.succ_ne_zero _ ((predColor_of_lt hgt).symm.trans (hB y hy x hx hgt.ne))
 
 end Erdos1168.RainbowClique
 

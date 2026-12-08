@@ -1,0 +1,45 @@
+name: Convex role compression local replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/ConvexRoleCompression.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/convex-role-compression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: convex-role-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build and audit the three local statements
+        run: |
+          lake exe cache get
+          lake build Erdos1218.ConvexRoleCompression
+          set -o pipefail
+          lake env lean Erdos1218/ConvexRoleCompression.lean | tee convex-role-audit.txt
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('convex-role-audit.txt').read_text()
+          expected = {'forward_map_of_role_separated',
+                      'no_forward_of_first_pair_role',
+                      'no_forward_of_last_pair_role'}
+          rows = re.findall(r"'Erdos1168\.ConvexRoleCompression\.(\w+)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", s, re.S)
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected, s
+          for _, axioms in rows:
+              assert {a.strip() for a in axioms.split(',') if a.strip()} <= {'propext', 'Classical.choice', 'Quot.sound'}, s
+          PY
