@@ -29,7 +29,7 @@ theorem positive_rectangle_of_catalogue {J : Type}
     (hsplit : ∀ F : J → Set V, Pos (⋃ j, F j) → ∃ j, Pos (F j))
     (hA : Pos (A \ D)) (hDA : D ⊆ A) (hL : ∀ j, L j ⊆ D)
     (hcover : ∀ y ∈ A \ D, ∃ j, ∀ x ∈ L j, c s(x,y) = n j + 1) :
-    ∃ j (R : Set V), L j ⊆ A ∧ R ⊆ A ∧ Pos R ∧
+    ∃ (j : J) (R : Set V), L j ⊆ A ∧ R ⊆ A ∧ Pos R ∧
       Disjoint (L j) R ∧ ∀ x ∈ L j, ∀ y ∈ R, c s(x,y) = n j + 1 := by
   let R (j : J) : Set V := {y | y ∈ A \ D ∧
     ∀ x ∈ L j, c s(x,y) = n j + 1}
@@ -125,7 +125,10 @@ variable [LinearOrder V] {J : Type}
 /-- Each edge is oriented from the earlier vertex to the later one. -/
 def rectEdge (L R : J → Set V) : Sym2 V → Prop :=
   Sym2.lift ⟨fun x y => ∃ j, min x y ∈ L j ∧ max x y ∈ R j,
-    fun x y => by rw [min_comm x y, max_comm x y]⟩
+    fun x y => by
+      change (∃ j, min x y ∈ L j ∧ max x y ∈ R j) =
+        (∃ j, min y x ∈ L j ∧ max y x ∈ R j)
+      rw [min_comm x y, max_comm x y]⟩
 
 theorem rectEdge_mk (L R : J → Set V) {x y : V} (h : x < y) :
     rectEdge L R s(x,y) ↔ ∃ j, x ∈ L j ∧ y ∈ R j := by
