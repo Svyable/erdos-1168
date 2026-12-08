@@ -24,7 +24,7 @@ theorem independent_of_small_signed_labels {I J V : Type u}
     (hJ : ℵ₀ ≤ #J) (hI : #I ≤ 2 ^ ((2 : Cardinal.{u}) ^ #J))
     (hsmall : 2 ^ #J ≤ μ)
     (P N : V → Set I) (hdis : ∀ v, Disjoint (P v) (N v))
-    (hsize : ∀ v, #(P v ∪ N v) ≤ #J)
+    (hsize : ∀ v, #(↥(P v ∪ N v)) ≤ #J)
     (edge : V → V → Prop)
     (hlabel : ∀ x y, edge x y →
       ∃ i, (i ∈ P x ∧ i ∈ N y) ∨ (i ∈ N x ∧ i ∈ P y)) :
