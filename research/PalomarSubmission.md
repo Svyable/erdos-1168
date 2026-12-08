@@ -98,9 +98,10 @@ negative partition relations…"), **not** `formalization-transversal.yaml`
 
 ## Yaml-refresh PR
 
-Branch `research/palomar-yaml-refresh-0dab93e`, PR: (to be filled in after
-opening — replaces PR #60, which refreshed the claim to 6d04951).
+Branch `research/palomar-yaml-refresh-0dab93e`, PR:
+https://github.com/Svyable/erdos-1168/pull/63 (commit `b3ce40b`).
 Changes only `formalization.yaml` and `research/PalomarSubmission.md`:
 status scope now cites the 0dab93e Lean+Comparator pass (run 47965301071)
 and keeps the 14b3cdc NanoDa/con-ron claim as the last registry-side pass;
-review notes now record standalone CI passed at 0dab93e.
+review notes now record standalone CI passed at 0dab93e. (Replaces PR #60,
+which refreshed the claim to 6d04951.)
