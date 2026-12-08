@@ -29,14 +29,14 @@ Nothing here submits anything. The registry entry does not exist yet.
   (`countable_transversal_iff`) is listed `in-progress` in this file and is
   **not** claimed as proved here.
 
-## Verification state at 0dab93e (checked live 2026-12-08)
+## Verification state at 4388cd4 (checked live 2026-12-08)
 
 | Check | Result |
 |---|---|
-| `Verify Lean proof and Comparator` (push on `main`) | ✅ completed/success — run 47965301071, job `verify` (re-dispatched 2026-12-08 after the 30fec6b run was cancelled by the #52 merge) |
-| `Focused directional transversal replay` (push on `main`) | ✅ completed/success at the same commit (run 47962640204) |
-| `formalization.yaml` scope note | ✅ updated to cite 0dab93e + run 47965301071 (PR below) |
-| NanoDa / con-ron (registry-side) | ⚠️ last passed at `14b3cdc`; re-verification at 0dab93e is pending at submit time — the yaml says so explicitly |
+| `Verify Lean proof and Comparator` (push on `main`) | ✅ completed/success — run 48008550981, job `verify` (re-dispatched 2026-12-08 after the #63/#29 merges) |
+| `Focused directional transversal replay` (push on `main`) | ✅ completed/success at the same commit (run 48008550991) |
+| `formalization.yaml` scope note | ✅ updated to cite 4388cd4 + run 48008550981 (PR below) |
+| NanoDa / con-ron (registry-side) | ⚠️ last passed at `14b3cdc`; re-verification at 4388cd4 is pending at submit time — the yaml says so explicitly |
 | Human maintainer / provenance review | ⚠️ still pending (yaml `review.notes`) — no external review asserted |
 
 Note on CI noise: many workflow runs are currently queued repo-wide
