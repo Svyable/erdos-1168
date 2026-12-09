@@ -122,7 +122,83 @@ theorem negative_of_slalom (D : Data) (hD : Guesses D) :
   · exact Erdos1168.ScheduledStick.no_triangle (schedule D)
       n x y z hxy hxz hyz h₁ h₂ h₃
 
+section UniversalBarrier
+
+variable {X Y J : Type}
+
+/-- A weak box hit requires infinitely many intersections with a sequence
+of full-sized sets. -/
+def WeakBoxHit (W : J → ℕ → Set X) : Prop :=
+  ∀ B : ℕ → Set X, (∀ n, #(B n) = #X) →
+    ∃ j : J, ∀ m : ℕ, ∃ n : ℕ, m ≤ n ∧ (W j n ∩ B n).Nonempty
+
+def WeakPointHit (W : J → ℕ → Set X) : Prop :=
+  ∀ f : ℕ → X, ∃ j : J, ∀ m : ℕ, ∃ n : ℕ, m ≤ n ∧ f n ∈ W j n
+
+/-- Full-sized fibers encode arbitrary point sequences into full boxes.
+This rules out treating universal box hitting as a weaker point
+localization principle. -/
+theorem point_hit_of_box_hit (π : X → Y)
+    (hπ : ∀ y : Y, #(↥(π ⁻¹' {y})) = #X)
+    (W : J → ℕ → Set X) (hW : WeakBoxHit W) :
+    WeakPointHit (fun j n => π '' W j n) := by
+  intro f
+  obtain ⟨j,hj⟩ := hW (fun n => π ⁻¹' {f n}) (fun n => hπ (f n))
+  refine ⟨j,?_⟩
+  intro m
+  obtain ⟨n,hmn,x,hxW,hxB⟩ := hj m
+  exact ⟨n,hmn,x,hxW,hxB⟩
+
+/-- Projection cannot increase the local cardinal width. -/
+theorem projected_width (π : X → Y) (W : J → ℕ → Set X) (j : J) (n : ℕ) :
+    #(↥(π '' W j n)) ≤ #(W j n) := by
+  have he : π '' W j n = range (fun x : W j n => π x.1) := by
+    ext y
+    constructor
+    · rintro ⟨x,hx,rfl⟩
+      exact ⟨⟨x,hx⟩,rfl⟩
+    · rintro ⟨x,rfl⟩
+      exact ⟨x.1,x.2,rfl⟩
+  rw [he]
+  exact mk_range_le
+
+/-- The easy reverse direction needs only that each box is nonempty. -/
+theorem box_hit_of_point_hit (W : J → ℕ → Set X) (hW : WeakPointHit W)
+    (B : ℕ → Set X) (hB : ∀ n, (B n).Nonempty) :
+    ∃ j : J, ∀ m : ℕ, ∃ n : ℕ, m ≤ n ∧ (W j n ∩ B n).Nonempty := by
+  choose f hf using hB
+  obtain ⟨j,hj⟩ := hW f
+  refine ⟨j,?_⟩
+  intro m
+  obtain ⟨n,hmn,hn⟩ := hj m
+  exact ⟨n,hmn,f n,hn,hf n⟩
+
+/-- Abstract form of the PCF barrier: a common eventual upper bound
+for all local ordinal bounds yields a row escaping every window on
+a tail. The PCF directedness input is deliberately a hypothesis. -/
+theorem eventual_escape_of_directed_bounds
+    (R : ℕ → Type) [∀ n, LinearOrder (R n)]
+    (W : (j : J) → (n : ℕ) → Set (R n))
+    (hb : ∀ j n, ∃ t : R n, ∀ x ∈ W j n, x < t)
+    (hd : ∀ g : J → (n : ℕ) → R n, ∃ f : (n : ℕ) → R n,
+      ∀ j, ∃ m : ℕ, ∀ n, m ≤ n → g j n ≤ f n) :
+    ∃ f : (n : ℕ) → R n, ∀ j, ∃ m : ℕ,
+      ∀ n, m ≤ n → f n ∉ W j n := by
+  choose g hg using hb
+  obtain ⟨f,hf⟩ := hd g
+  refine ⟨f,?_⟩
+  intro j
+  obtain ⟨m,hm⟩ := hf j
+  exact ⟨m,fun n hmn hmem => (hg j n (f n) hmem).not_ge (hm n hmn)⟩
+
+end UniversalBarrier
+
 end Erdos1168.SlalomSmallStick
 
 #print axioms Erdos1168.SlalomSmallStick.tail_hits
 #print axioms Erdos1168.SlalomSmallStick.negative_of_slalom
+
+#print axioms Erdos1168.SlalomSmallStick.point_hit_of_box_hit
+#print axioms Erdos1168.SlalomSmallStick.projected_width
+#print axioms Erdos1168.SlalomSmallStick.box_hit_of_point_hit
+#print axioms Erdos1168.SlalomSmallStick.eventual_escape_of_directed_bounds
