@@ -232,10 +232,88 @@ Jech, *Set Theory*, Chapter 24, section on singular cardinal
 arithmetic (max pcf and the generator theorem).
 No external PCF theorem is asserted to be kernel-certified here.
 
+## 6. Small stick is free in the strong-limit case; local correlation still fails
+
+There is a simple ZFC construction of each fixed-size small-stick
+family in §1 when λ is strong limit. For every β<κ cover β by
+countably many chunks of size <λ. Include all subsets of each
+chunk of size ℵ_(n+2). Each chunk contributes fewer than λ
+sets, by strong limit; there are κ chunks overall, so the
+catalogue has size ≤κ. Given any full A, choose β with
+|A∩β|=λ. Some chunk has at least ℵ_(n+2) points of A
+(otherwise the countable union is at most ℵ_(n+1)).
+A subset of the required size was included. Hence no extra
+small-stick axiom is needed in this regime.
+
+However the natural plan to solve the correlated guessing problem
+LOCALLY on each λ-sized bounded region also has a PCF obstruction.
+
+**Local no-go theorem.** Assume 2^ω<λ and λ^ω>κ. Let
+(U_(r,n):r<κ,n<ω) be ANY family of windows of subsets of a set
+X of size λ, with |U_(r,n)|≤ℵ_n and every member S of the
+window of size >ℵ_(n+1). There exists A⊆X of size λ such that
+for every row r, all sufficiently late windows have NO member
+contained in A.
+
+Proof. Use the regular sequence ρ_m>ℵ_m from §5 whose product
+is κ⁺-directed modulo finite. Partition X into disjoint blocks
+
+    P_(m,ξ), m<ω, ξ<ρ_m, with |P_(m,ξ)|=ℵ_m.
+
+This is possible because the total cardinal of the disjoint
+union is λ. For f∈∏ρ_m, let A_f=⋃_m P_(m,f(m)).
+Each A_f has size λ. If a large requirement S∈U_(r,n) is
+contained in A_f, then some point of S must lie in a level
+m≥n+2: the union of the chosen earlier blocks has size at
+most ℵ_(n+1). This applies despite the fact that S may meet
+many different blocks before we know it is contained in A_f.
+
+For each S in each window choose one point in a level m≥n+2
+IF such a point exists in S. Requirements with no such point
+can never be contained in any A_f. For each row r and level m
+collect the labels ξ of all its chosen points in P_(m,ξ),
+taken over windows at n≤m-2. The number of labels is at most
+Σ_(n≤m-2)ℵ_n<ρ_m (zero for m<2). Take a strict bound g_r(m)
+on them by regularity of ρ_m.
+
+Use directedness to choose f∈∏ρ_m eventually above (or equal
+to) every g_r. For each r take its own eventual cutoff N_r.
+If n≥N_r and S∈U_(r,n) were contained in A_f, its chosen
+point at m≥n+2 would have label ξ<g_r(m)≤f(m). This is a
+different block from P_(m,f(m)), contrary to containment.
+Thus A=A_f defeats every row eventually. QED.
+
+This is a genuine correlated-box obstruction: the target
+sets A_f are ordinary subsets of the SAME underlying space,
+not arbitrary sequences of index sets. It rules out any
+universal local catalogue of the given growing widths and
+sizes on λ, including arbitrary overlapping windows. In
+particular it rules out the plan of installing one κ-sized
+such local catalogue on every bounded initial segment of κ
+and demanding that it guess every λ-sized subset there.
+
+The theorem is LOCAL: A_f has size λ, NOT κ. It does not
+refute Guesses in §2, which only requires success on κ-sized
+sets. Nor does it rule out globally tailored windows that use
+requirements spread over many bounded regions. A future
+construction must exploit this gap rather than solve the
+stronger impossible local problem. For instance, splitting
+κ into λ-sized blocks allows local avoidance on each block,
+but a large requirement may be a transversal across many
+blocks, so the local argument cannot simply be repeated
+to obtain a full κ-sized counterexample.
+
+The local obstruction generalizes to arbitrary row number
+less than the directedness threshold and arbitrary increasing
+finite-aleph widths if requirement sizes force each successful
+guess to involve a sufficiently late selected block, so that
+the aggregate label width at each block is below ρ_m.
+The explicit ℵ_n, ℵ_(n+2) formulation is sufficient here.
+
 ## Verification and sources
 
 The Lean candidates depend on the prior verified ScheduledStick
-free-transversal construction. Sections 1 and 3–5 are paper
+free-transversal construction. Sections 1 and 3–6 are paper
 proofs; only the abstract transfer in §2 is targeted for Lean.
 For the original stick theorem and its small-size question see
 Garti–Hayut–Shelah, *On a problem of Erdős and Hajnal*,
