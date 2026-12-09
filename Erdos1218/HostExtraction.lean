@@ -408,8 +408,9 @@ theorem zero_rectangle_of_small_traces {V : Type} (host : Sym2 V → ℕ)
   have hcof : (#R).ord.cof = ℵ_ (ω+1) := by
     rw [hR,← succ_aleph_omega,hreg]
   obtain ⟨n,hn⟩ := infinite_pigeonhole g (by rw [hR]; exact aleph0_le_aleph _)
-    (by rw [mk_nat,hcof]; exact (aleph0_le_aleph ω).trans_lt
-      (aleph_lt_aleph.mpr (lt_add_one (ω : Ordinal))))
+    (by
+      rw [mk_nat,hcof]
+      exact (aleph0_le_aleph ω).trans_lt (aleph_lt_aleph.mpr (lt_add_one (ω : Ordinal))))
   let R' : Set V := Subtype.val '' (g ⁻¹' {n})
   have hRR : R' ⊆ R := by rintro _ ⟨y,_,rfl⟩; exact y.2
   have hR' : #R' = ℵ_ (ω+1) := by
@@ -479,8 +480,7 @@ theorem zero_region_has_host_rectangle {F : Set Req}
     apply le_antisymm ((mk_le_mk_of_subset inter_subset_left).trans hX.le)
     by_contra! h
     have hYle : #Y ≤ ℵ_ ω := by
-      rw [← succ_aleph_omega] at h
-      exact Order.lt_succ_iff.mp h
+      exact Order.lt_succ_iff.mp (h.trans_eq succ_aleph_omega.symm)
     have hinit : #(Iic t) ≤ ℵ_ ω := by
       apply Order.lt_succ_iff.mp
       rw [succ_aleph_omega]
