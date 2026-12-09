@@ -352,6 +352,184 @@ theorem extract_of_power_eq
       (show neighbors host D β ⊆ Q.1.1.1 ∩ {a | host s(a,β) ≠ 0}
         from fun _ h => ⟨h.1,h.2.2⟩))⟩
 
+/-- If each right endpoint has at most μ neighbors in the union of a
+pairwise disjoint family of more than μ left blocks, it misses a
+whole block. A regular-sized right set then gives a common block. -/
+theorem rectangle_of_disjoint_blocks {V J : Type} (host : Sym2 V → ℕ)
+    (L : J → Set V) (R : Set V) (μ : Cardinal.{0})
+    (hdis : Pairwise (fun i j => Disjoint (L i) (L j)))
+    (hJ : μ < #J) (hR : ℵ₀ ≤ #R) (hcof : #J < (#R).ord.cof)
+    (hsmall : ∀ y ∈ R, #(↥{x | x ∈ ⋃ j, L j ∧ host s(x,y) ≠ 0}) ≤ μ) :
+    ∃ (j : J) (B : Set V), B ⊆ R ∧ #B = #R ∧
+      ∀ x ∈ L j, ∀ y ∈ B, host s(x,y) = 0 := by
+  classical
+  have miss (y : R) : ∃ j, ∀ x ∈ L j, host s(x,y.1) = 0 := by
+    by_contra! hn
+    choose x hx hp using hn
+    let e (j : J) : {x | x ∈ ⋃ j, L j ∧ host s(x,y.1) ≠ 0} :=
+      ⟨x j,mem_iUnion.mpr ⟨j,hx j⟩,hp j⟩
+    have hi : Function.Injective e := by
+      intro i j he
+      by_contra hne
+      have h : x i = x j := congrArg Subtype.val he
+      exact Set.disjoint_left.mp (hdis hne) (hx i) (h.symm ▸ hx j)
+    exact hJ.not_ge ((mk_le_of_injective hi).trans (hsmall y.1 y.2))
+  choose g hg using miss
+  obtain ⟨j,hj⟩ := infinite_pigeonhole g hR hcof
+  let B : Set V := Subtype.val '' (g ⁻¹' {j})
+  refine ⟨j,B,?_,?_,?_⟩
+  · rintro _ ⟨y,_,rfl⟩
+    exact y.2
+  · rw [show #B = #(g ⁻¹' {j}) from mk_image_eq Subtype.val_injective]
+    exact hj
+  · intro x hx y hy
+    obtain ⟨z,hz,rfl⟩ := hy
+    have he : g z = j := hz
+    exact hg z x (he.symm ▸ hx)
+
+/-- At aleph omega, a λ-by-κ graph rectangle with all right traces
+smaller than λ has a λ-by-κ all-zero subrectangle. No strong-limit
+assumption is needed. -/
+theorem zero_rectangle_of_small_traces {V : Type} (host : Sym2 V → ℕ)
+    (S R : Set V) (hS : #S = ℵ_ ω) (hR : #R = ℵ_ (ω+1))
+    (hsmall : ∀ y ∈ R, #(↥(S ∩ {x | host s(x,y) ≠ 0})) < ℵ_ ω) :
+    ∃ L B : Set V, L ⊆ S ∧ B ⊆ R ∧ #L = ℵ_ ω ∧ #B = ℵ_ (ω+1) ∧
+      ∀ x ∈ L, ∀ y ∈ B, host s(x,y) = 0 := by
+  classical
+  have hbound (y : R) : ∃ n : ℕ,
+      #(↥(S ∩ {x | host s(x,y.1) ≠ 0})) ≤ ℵ_ (n : Ordinal) := by
+    have h := hsmall y.1 y.2
+    rw [aleph_limit isSuccLimit_omega0] at h
+    obtain ⟨o,ho⟩ := exists_lt_of_lt_ciSup' h
+    obtain ⟨n,hn⟩ := lt_omega0.mp o.2
+    exact ⟨n,by rw [← hn]; exact ho.le⟩
+  choose g hg using hbound
+  have hreg := (isRegular_succ (aleph0_le_aleph ω : ℵ₀ ≤ ℵ_ ω)).cof_ord
+  have hcof : (#R).ord.cof = ℵ_ (ω+1) := by
+    rw [hR,← succ_aleph_omega,hreg]
+  obtain ⟨n,hn⟩ := infinite_pigeonhole g (by rw [hR]; exact aleph0_le_aleph _)
+    (by rw [mk_nat,hcof]; exact (aleph0_le_aleph ω).trans_lt
+      (aleph_lt_aleph.mpr (lt_add_one (ω : Ordinal))))
+  let R' : Set V := Subtype.val '' (g ⁻¹' {n})
+  have hRR : R' ⊆ R := by rintro _ ⟨y,_,rfl⟩; exact y.2
+  have hR' : #R' = ℵ_ (ω+1) := by
+    rw [show #R' = #(g ⁻¹' {n}) from mk_image_eq Subtype.val_injective,hn,hR]
+  have hs (y : V) (hy : y ∈ R') :
+      #(↥(S ∩ {x | host s(x,y) ≠ 0})) ≤ ℵ_ (n : Ordinal) := by
+    obtain ⟨z,hz,rfl⟩ := hy
+    have he : g z = n := hz
+    simpa only [he] using hg z
+  let J := (Order.succ (ℵ_ (n : Ordinal) : Cardinal.{0})).ord.ToType
+  let K := (ℵ_ ω : Cardinal.{0}).ord.ToType
+  have hJ : #J = Order.succ (ℵ_ (n : Ordinal) : Cardinal.{0}) := mk_ord_toType _
+  have hK : #K = ℵ_ ω := mk_ord_toType _
+  have hprod : #(J × K) ≤ #S := by
+    rw [mk_prod,hJ,hK,hS]
+    exact ((mul_le_mul' (succ_aleph_nat_lt n).le le_rfl).trans
+      (mul_eq_self (aleph0_le_aleph ω)).le)
+  obtain ⟨e⟩ := (Cardinal.le_def (J × K) S).mp hprod
+  let L (j : J) : Set V := range (fun k : K => (e (j,k)).1)
+  have hL (j : J) : L j ⊆ S := by rintro _ ⟨k,rfl⟩; exact (e (j,k)).2
+  have hsize (j : J) : #(L j) = ℵ_ ω := by
+    have hinj : Function.Injective (fun k : K => (e (j,k)).1) := by
+      intro a b he
+      exact congrArg Prod.snd (e.injective (Subtype.ext he))
+    rw [show #(L j) = #K from mk_range_eq hinj,hK]
+  have hdis : Pairwise (fun i j => Disjoint (L i) (L j)) := by
+    intro i j hij
+    apply Set.disjoint_left.mpr
+    rintro x ⟨a,rfl⟩ ⟨b,hb⟩
+    exact hij (congrArg Prod.fst (e.injective (Subtype.ext hb.symm)))
+  have hsub : ⋃ j, L j ⊆ S := iUnion_subset hL
+  obtain ⟨j,B,hB,hBcard,hzero⟩ := rectangle_of_disjoint_blocks host L R'
+    (ℵ_ (n : Ordinal)) hdis
+    (by rw [hJ]; exact Order.lt_succ _)
+    (by rw [hR']; exact aleph0_le_aleph _)
+    (by rw [hR',← succ_aleph_omega,hreg,hJ, succ_aleph_omega]
+        exact (succ_aleph_nat_lt n).trans
+          (aleph_lt_aleph.mpr (lt_add_one (ω : Ordinal))))
+    (fun y hy => (mk_le_mk_of_subset (show {x | x ∈ ⋃ j, L j ∧ host s(x,y) ≠ 0} ⊆
+      S ∩ {x | host s(x,y) ≠ 0} from fun _ hx => ⟨hsub hx.1,hx.2⟩)).trans (hs y hy))
+  exact ⟨L j,B,hL j,hB.trans hRR,hsize j,hBcard.trans hR',hzero⟩
+
+/-- Every full zero region of the masked stick construction yields a
+full-sized nonedge rectangle on the host. -/
+theorem zero_region_has_host_rectangle {F : Set Req}
+    (index : F ↪ Vtx) (host : Sym2 Vtx → ℕ)
+    (X : Set Vtx) (hX : #X = ℵ_ (ω+1))
+    (hz : ZeroOn (maskColouring index (fun b => {a | host s(a,b) ≠ 0})) X)
+    (S : F) (hSX : S.1.1 ⊆ X) :
+    ∃ L R : Set Vtx, L ⊆ S.1.1 ∧ R ⊆ X ∧ #L = ℵ_ ω ∧ #R = ℵ_ (ω+1) ∧
+      (∀ x ∈ L, ∀ y ∈ R, x < y) ∧
+      ∀ x ∈ L, ∀ y ∈ R, host s(x,y) = 0 := by
+  classical
+  have hbdd : ∃ a : Vtx, ∀ x ∈ S.1.1, x < a := by
+    by_contra! hn
+    have hcof : IsCofinal S.1.1 := fun a => by
+      obtain ⟨x,hx,hax⟩ := hn a
+      exact ⟨x,hx,hax⟩
+    have h := Order.cof_le hcof
+    rw [Ordinal.cof_toType, ← succ_aleph_omega,
+      (isRegular_succ (aleph0_le_aleph ω)).cof_ord, S.1.2] at h
+    exact (Order.lt_succ _).not_ge h
+  obtain ⟨a,ha⟩ := hbdd
+  let t := max a (index S)
+  let Y : Set Vtx := X ∩ Ioi t
+  have hY : #Y = ℵ_ (ω+1) := by
+    apply le_antisymm ((mk_le_mk_of_subset inter_subset_left).trans hX.le)
+    by_contra! h
+    have hYle : #Y ≤ ℵ_ ω := by
+      rw [← succ_aleph_omega] at h
+      exact Order.lt_succ_iff.mp h
+    have hinit : #(Iic t) ≤ ℵ_ ω := by
+      apply Order.lt_succ_iff.mp
+      rw [succ_aleph_omega]
+      have h := mk_Iic_lt t (by rw [mk_Vtx,type_toType])
+        (by rw [mk_Vtx]; exact aleph0_le_aleph _)
+      rwa [mk_Vtx] at h
+    have hcov : X ⊆ Y ∪ Iic t := by
+      intro x hx
+      by_cases ht : t < x
+      · exact Or.inl ⟨hx,ht⟩
+      · exact Or.inr (le_of_not_gt ht)
+    have hbad := (mk_le_mk_of_subset hcov).trans
+      ((mk_union_le _ _).trans ((add_le_add hYle hinit).trans
+        (add_eq_self (aleph0_le_aleph ω)).le))
+    rw [hX,← succ_aleph_omega] at hbad
+    exact (Order.lt_succ _).not_ge hbad
+  have small (y : Vtx) (hy : y ∈ Y) :
+      #(↥(S.1.1 ∩ {x | host s(x,y) ≠ 0})) < ℵ_ ω := by
+    let Q : Erdos1168.Stick.Due index y :=
+      ⟨S,(le_max_right _ _).trans_lt hy.2,
+        fun x hx => ((ha x hx).trans_le (le_max_left _ _)).trans hy.2⟩
+    exact sparse_mask_of_zero index host X hz y hy.1 Q hSX
+  obtain ⟨L,R,hL,hR,hLc,hRc,hz'⟩ :=
+    zero_rectangle_of_small_traces host S.1.1 Y S.1.2 hY small
+  exact ⟨L,R,hL,hR.trans inter_subset_left,hLc,hRc,
+    fun x hx y hy => ((ha x (hL hx)).trans_le (le_max_left _ _)).trans (hR hy).2,hz'⟩
+
+/-- Ordinary stick suffices for host extraction whenever the host has
+no ordered λ-by-κ zero rectangle. This premise implies the no-large-
+independent-set condition but need not give a full clique. -/
+theorem extract_of_stick_no_zero_rectangle (hs : Erdos1168.Stick.Stick1168)
+    (host : Sym2 Vtx → ℕ)
+    (hrect : ∀ L R : Set Vtx, #L = ℵ_ ω → #R = ℵ_ (ω+1) →
+      (∀ x ∈ L, ∀ y ∈ R, x < y) →
+      (∀ x ∈ L, ∀ y ∈ R, host s(x,y) = 0) → False) :
+    ∃ c : Sym2 Vtx → ℕ,
+      (∀ x y, x ≠ y → c s(x,y) ≠ 0 → host s(x,y) ≠ 0) ∧
+      (∀ A : Set Vtx, #A = ℵ_ (ω + 1) → ¬ ZeroOn c A) ∧
+      (∀ n x y z, x ≠ y → x ≠ z → y ≠ z →
+        c s(x,y) = n+1 → c s(x,z) = n+1 → c s(y,z) = n+1 → False) := by
+  obtain ⟨F,hF,hcover⟩ := hs
+  obtain ⟨index⟩ := (Cardinal.le_def F Vtx).mp hF
+  let M (b : Vtx) : Set Vtx := {a | host s(a,b) ≠ 0}
+  refine ⟨maskColouring index M,host_support index host,?_,mask_no_triangle index M⟩
+  intro A hA hz
+  obtain ⟨S,hS⟩ := hcover A hA
+  obtain ⟨L,R,_,_,hL,hR,hsep,hzero⟩ := zero_region_has_host_rectangle index host A hA hz S hS
+  exact hrect L R hL hR hsep hzero
+
 end Erdos1168.HostExtraction
 
 #print axioms Erdos1168.HostExtraction.large_neighbor_pool
@@ -361,3 +539,8 @@ end Erdos1168.HostExtraction
 #print axioms Erdos1168.HostExtraction.extract_of_power_eq
 #print axioms Erdos1168.HostExtraction.sparse_mask_of_zero
 #print axioms Erdos1168.HostExtraction.extract_of_mask_catalogue
+
+#print axioms Erdos1168.HostExtraction.rectangle_of_disjoint_blocks
+#print axioms Erdos1168.HostExtraction.zero_rectangle_of_small_traces
+#print axioms Erdos1168.HostExtraction.zero_region_has_host_rectangle
+#print axioms Erdos1168.HostExtraction.extract_of_stick_no_zero_rectangle
