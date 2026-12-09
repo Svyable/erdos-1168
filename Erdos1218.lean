@@ -40,3 +40,5 @@ public import Erdos1218.CommonFiberSchedule
 
 public import Erdos1218.PackedTransversalThreshold
 public import Erdos1218.TransversalFactorization
+
+public import Erdos1218.HostExtraction
