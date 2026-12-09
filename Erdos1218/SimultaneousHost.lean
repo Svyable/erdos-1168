@@ -21,7 +21,7 @@ variable {F : Set Req}
 /-- Only earlier host indices and earlier contained requirements are
 eligible at a vertex. Their product still has cardinal at most λ. -/
 abbrev DuePair (index : F ↪ Vtx) (β : Vtx) : Type :=
-  (Iio β : Set Vtx) × Erdos1168.Stick.Due index β
+  (↥(Iio β) : Type) × Erdos1168.Stick.Due index β
 
 theorem duePair_le (index : F ↪ Vtx) (β : Vtx) :
     #(DuePair index β) ≤ ℵ_ ω := by
@@ -29,6 +29,7 @@ theorem duePair_le (index : F ↪ Vtx) (β : Vtx) :
     apply Order.lt_succ_iff.mp
     rw [succ_aleph_omega]
     exact mk_Iio_toType_lt β
+  change #(↥(Iio β) × Erdos1168.Stick.Due index β) ≤ ℵ_ ω
   rw [mk_prod]
   simp only [Cardinal.lift_id]
   exact (mul_le_mul' hi (Erdos1168.Stick.mk_Due_le index β)).trans
@@ -238,8 +239,8 @@ theorem simultaneous_extraction_of_power_eq
     ∃ c : Sym2 Vtx → ℕ,
       (∀ n x y z, x ≠ y → x ≠ z → y ≠ z →
         c s(x,y) = n+1 → c s(x,z) = n+1 → c s(y,z) = n+1 → False) ∧
-      ∀ i A, #A = ℵ_ (ω+1) →
-        (∀ B ⊆ A, #B = ℵ_ (ω+1) → ¬ ZeroOn (host i) B) →
+      ∀ (i : Vtx) (A : Set Vtx), #A = ℵ_ (ω+1) →
+        (∀ (B : Set Vtx), B ⊆ A → #B = ℵ_ (ω+1) → ¬ ZeroOn (host i) B) →
         ¬ HostZero c (host i) A := by
   have hF : #(Set.univ : Set Req) ≤ #Vtx := by
     simpa using mk_Req_le_of_power_eq hpow
