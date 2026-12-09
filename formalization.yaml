@@ -76,20 +76,11 @@ related_formalizations:
 
 status:
   scope: >-
-    The GCH, local power equality, and stick variants, with explicit hypotheses.
-    The GCH proof passed Lean and Comparator at commit
-    4388cd4 (Verify Lean proof and Comparator, run 48008550981, 2026-12-08;
-    Focused directional transversal replay also green at the same commit).
-    NanoDa and con-ron last passed at commit
-    14b3cdc7d803a143e762a5b6d96f5e2f280aff98; registry-side re-verification
-    at the current commit is pending at submit time. The local and stick proof modules
-    built with the three standard axioms at 4ea2a0d6a58e9a896a99ececc4e50aa074c3f116.
-    The countable sharpness witness passed Lean and standard-axiom checks at
-    b860f441cc42ca6ec8dc54164538dd6d09085c04. The exact threshold combines
-    this witness with the sufficiency theorem; expanded independent comparison
-    of the candidate revision is a separate verification gate.
-    No resolution of the unconditional problem or of the corrected triple
-    relation of Erdős 1218 is claimed.
+    Three negative partition relations under the explicit GCH, local power
+    equality, or stick hypotheses, plus local ZFC transversal, packing and
+    finite-successor localization results. The 18 selected statements and
+    15 definitions are listed in comparator.json. No resolution of the
+    unconditional Erdős 1168 problem or the main Erdős 1218 question is claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -110,14 +101,14 @@ automation:
     The conditional partition relations are classical or source-based. The local
     threshold is derived from the stated sufficient condition and the explicit
     ordinal witness; its mathematical priority has not been established.
-    The supplied source is preserved byte for byte. Standalone mechanical
-    verification and human source review must be completed before submission.
+    This snapshot updates metadata only. No independent human review or
+    historical priority is claimed for the ZFC variants.
 
 fidelity:
   divergences: >-
     Same definition bodies and theorem type as upstream at the pinned commit.
-    Each conditional variant uses its stated hypothesis; Comparator compares
-    the four named definitions and each theorem. The stick theorem specializes the
+    Each conditional variant retains its stated hypothesis; Comparator
+    compares the 15 definitions and 18 theorems named in comparator.json. The stick theorem specializes the
     general singular-cardinal statement to aleph omega; it is not a proof
     of the paper's full general theorem. The threshold is a local theorem
     for countably indexed blocks in universe zero, not an upstream Erdős
@@ -127,7 +118,13 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: ["none"]
-  notes: "No external review asserted. Human maintainer and provenance review remain pending. Standalone CI passed at 4388cd4 (Verify Lean proof and Comparator, run 48008550981, 2026-12-08)."
+  notes: >-
+    The identical Lean sources, dependencies and Comparator configuration
+    passed on commit 22c316dbea02ee8aecf23e1e1a5efc4c0ad86fc6, GitHub Actions run 48018382570.
+    The job log records successful con-ron, NanoDa and Lean kernel checks.
+    This is repository CI evidence, not Palomar acceptance.
+    Independent human review and source-level comparison with the earlier
+    Ian Qvist formalization remain pending.
 
 alignment:
   namespace: "Erdos1168"
@@ -152,14 +149,81 @@ alignment:
     - source: "Existing positive_transversal theorem and PR #5 ordinal counterexample"
       lean: "Erdos1168.TransversalSharpness.countable_transversal_iff"
       module: "Challenge"
-      status: "in-progress"
-      note: "Exact lower-bound threshold; independent comparison pending at candidate revision; no priority claim."
+      status: "proved"
+      note: "Exact local ZFC threshold for countably indexed blocks; no priority claim."
+
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact one-sided bound for countably indexed blocks."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact two-sided bound for countably indexed blocks."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.FiniteLocalization.finite_successor_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Finite-successor slalom localization reduces to the stated domination tests."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.forward_transversal_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact forward bound for infinite neighborhood bound."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.forward_binary_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Equivalence with the binary positive-color formulation."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.backward_transversal_parallel"
+      module: "Challenge"
+      status: "proved"
+      note: "Sufficient condition via parallel transversals and strict predecessor bounds."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.backward_transversal_sharper_upper"
+      module: "Challenge"
+      status: "proved"
+      note: "Sharper sufficient bound for initial-ordinal indexing."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.backward_transversal_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact backward bound for positive neighborhood bound and infinite block count."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.forward_transversal_positive_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact forward bound for positive neighborhood bound."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.asymmetric_transversal_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact combined forward and backward bound."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.exists_disjoint_cardinal_refinement"
+      module: "Challenge"
+      status: "proved"
+      note: "Disjoint cardinal refinements for infinite cardinals, including singular cardinals."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.packed_transversal_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact packing threshold for infinite block-size bound."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.positive_transversal_extend"
+      module: "Challenge"
+      status: "proved"
+      note: "Extension of compatible partial positive transversals under the stated degree bounds."
+    - source: "Companion ZFC result (not an Erdős problem statement)"
+      lean: "Erdos1168.TransversalSharpness.positive_transversal_factorization"
+      module: "Challenge"
+      status: "proved"
+      note: "Positive transversal factorization of equal-sized disjoint blocks."
 
 acknowledgements: >-
   Erdős, Hajnal and Rado for the mathematics; Ian Qvist for the prior Lean
   formalization and argument; The Formal Conjectures Authors for definitions;
   Mathlib; the Palomar starter template.
-
-# Candidate extension: see research/ordered-transversal-dichotomy.md.
-# The two new local equivalences are independently stated in Challenge.
-# No priority or registry status is asserted; fresh CI is required.
