@@ -98,9 +98,9 @@ def HostZero (c host : Sym2 Vtx → ℕ) (A : Set Vtx) : Prop :=
 
 theorem sparse_of_hostZero (index : F ↪ Vtx) (host : Vtx → Sym2 Vtx → ℕ)
     (A : Set Vtx) (i β : Vtx) (hi : i < β) (hβ : β ∈ A)
-    (S : Erdos1168.Stick.Due index β) (hS : S.1.1 ⊆ A)
+    (S : Erdos1168.Stick.Due index β) (hS : S.1.1.1 ⊆ A)
     (hz : HostZero (colour index host) (host i) A) :
-    #(↥(S.1.1 ∩ {x | host i s(x,β) ≠ 0})) < ℵ_ ω := by
+    #(↥(S.1.1.1 ∩ {x | host i s(x,β) ≠ 0})) < ℵ_ ω := by
   by_contra! h
   obtain ⟨x,hx,hxβ,hhost,hpos⟩ := hits_full_pair index host β
     (⟨i,hi⟩,S) h
@@ -150,8 +150,6 @@ theorem rectangle_of_hostZero (index : F ↪ Vtx) (host : Vtx → Sym2 Vtx → �
         (add_eq_self (aleph0_le_aleph ω)).le))
     rw [hA,← succ_aleph_omega] at hbad
     exact (Order.lt_succ _).not_ge hbad
-  have ha' (x : Vtx) (hx : x ∈ S.1.1) : x < t ∨ x = t :=
-    lt_or_eq_of_le ((ha x hx).le.trans ((le_max_left _ _).trans (le_max_right _ _)))
   have small (y : Vtx) (hy : y ∈ Y) :
       #(↥(S.1.1 ∩ {x | host i s(x,y) ≠ 0})) < ℵ_ ω := by
     let Q : Erdos1168.Stick.Due index y :=
@@ -224,10 +222,10 @@ theorem shared_reflects_of_full_catalogue (index : (Set.univ : Set Req) ↪ Vtx)
   have hnot : β ∉ D := fun h =>
     ((ha β h).trans_le ((le_max_left _ _).trans
       (le_max_right _ _))).not_ge htβ.le
-  have hfull : ℵ_ ω ≤ #(↥(Q.1.1 ∩ {x | host i s(x,β) ≠ 0})) :=
+  have hfull : ℵ_ ω ≤ #(↥(Q.1.1.1 ∩ {x | host i s(x,β) ≠ 0})) :=
     (hpool β hβA hnot).trans (mk_le_mk_of_subset
       (show HostExtraction.neighbors (host i) D β ⊆
-        Q.1.1 ∩ {x | host i s(x,β) ≠ 0} from fun _ h => ⟨h.1,h.2.2⟩))
+        Q.1.1.1 ∩ {x | host i s(x,β) ≠ 0} from fun _ h => ⟨h.1,h.2.2⟩))
   exact (sparse_of_hostZero index host A i β ((le_max_left _ _).trans_lt htβ)
     hβA Q hDA hz).not_ge hfull
 
