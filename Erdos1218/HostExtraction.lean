@@ -426,6 +426,7 @@ theorem zero_rectangle_of_small_traces {V : Type} (host : Sym2 V → ℕ)
   have hK : #K = ℵ_ ω := mk_ord_toType _
   have hprod : #(J × K) ≤ #S := by
     rw [mk_prod,hJ,hK,hS]
+    simp only [Cardinal.lift_id]
     exact ((mul_le_mul' (succ_aleph_nat_lt n).le le_rfl).trans
       (mul_eq_self (aleph0_le_aleph ω)).le)
   obtain ⟨e⟩ := (Cardinal.le_def (J × K) S).mp hprod
@@ -435,7 +436,7 @@ theorem zero_rectangle_of_small_traces {V : Type} (host : Sym2 V → ℕ)
     have hinj : Function.Injective (fun k : K => (e (j,k)).1) := by
       intro a b he
       exact congrArg Prod.snd (e.injective (Subtype.ext he))
-    rw [show #(L j) = #K from mk_range_eq hinj,hK]
+    rw [show #(L j) = #K from mk_range_eq _ hinj,hK]
   have hdis : Pairwise (fun i j => Disjoint (L i) (L j)) := by
     intro i j hij
     apply Set.disjoint_left.mpr
