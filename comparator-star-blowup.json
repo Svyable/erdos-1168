@@ -1,0 +1,22 @@
+{
+  "challenge_module": "StarBlowupChallenge",
+  "solution_module": "Erdos1218.StarBlowup",
+  "theorem_names": [
+    "Erdos1168.StarBlowup.large_projection",
+    "Erdos1168.StarBlowup.rectangle_sizes",
+    "Erdos1168.StarBlowup.layer_edge_projects",
+    "Erdos1168.StarBlowup.layer_triangle_free",
+    "Erdos1168.StarBlowup.rectangles_hit"
+  ],
+  "definition_names": [
+    "Erdos1168.StarBlowup.LaterStar",
+    "Erdos1168.StarBlowup.LeftBlock",
+    "Erdos1168.StarBlowup.RightBlock",
+    "Erdos1168.StarBlowup.LayerEdge"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

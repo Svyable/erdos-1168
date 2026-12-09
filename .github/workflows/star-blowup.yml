@@ -1,0 +1,72 @@
+name: Block-expanded rectangle independent replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/StarBlowup.lean'
+      - 'Erdos1218/RainbowClique.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/CoordinateCollision.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'StarBlowupChallenge.lean'
+      - 'comparator-star-blowup.json'
+      - 'scripts/verify-star-blowup.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/star-blowup.yml'
+  push:
+    branches: [main, 'research/blown-up-star-rectangles']
+    paths:
+      - 'Erdos1218/StarBlowup.lean'
+      - 'Erdos1218/RainbowClique.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/CoordinateCollision.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'StarBlowupChallenge.lean'
+      - 'comparator-star-blowup.json'
+      - 'scripts/verify-star-blowup.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/star-blowup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: star-blowup-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build block expansion theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.StarBlowup
+          set -o pipefail
+          lake env lean Erdos1218/StarBlowup.lean | tee star-blowup-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('star-blowup-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168.StarBlowup.(?:large_projection|rectangle_sizes|layer_edge_projects|layer_triangle_free|rectangles_hit)' depends on axioms: \[(.*?)\]", s, re.S)
+          assert len(rows) == 5, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay block-expanded rectangle theorems
+        run: bash scripts/verify-star-blowup.sh
