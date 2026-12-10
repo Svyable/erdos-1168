@@ -1,0 +1,60 @@
+name: Degree profile replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/DegreeProfile.lean'
+      - 'Erdos1218/ScheduledStick.lean'
+      - 'Erdos1218/Stick.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'Erdos1218.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/degree-profile.yml'
+  push:
+    branches: [main, 'research/degree-profile']
+    paths:
+      - 'Erdos1218/DegreeProfile.lean'
+      - 'Erdos1218/ScheduledStick.lean'
+      - 'Erdos1218/Stick.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'Erdos1218.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/degree-profile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: degree-profile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build degree profile theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.DegreeProfile
+          set -o pipefail
+          lake env lean Erdos1218/DegreeProfile.lean | tee degree-profile-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('degree-profile-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168\.DegreeProfile\.(?:exists_proper_colouring|exists_large_piece|small_degree_lt|small_degree_lt_aleph_omega|degree_profile|no_bounded_schedule|no_bounded_schedule_of_lt)' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", s, re.S)
+          assert len(rows) == 7, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Quot.sound','Classical.choice'}, s
+          assert 'sorry' not in s, s
+          PY
