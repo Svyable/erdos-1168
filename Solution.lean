@@ -3,6 +3,7 @@ module
 public import Erdos1218.EHR1168
 public import Erdos1218.LocalArithmetic
 public import Erdos1218.Stick
+public import Erdos1218.LargeContinuum
 public import Erdos1218.TransversalThreshold
 public import Erdos1218.OrderedTransversalThreshold
 public import Erdos1218.FiniteLocalization
@@ -106,6 +107,18 @@ theorem under_stick (hstick : StickAtAlephOmega) :
   rw [← succ_aleph]
   simpa only [Cardinal.lift_succ, Cardinal.lift_aleph, Ordinal.lift_omega0] using hLift
 
+/-- The classical large-continuum case: if `ℵ_(ω+1) ≤ 2 ^ ℵ₀` the negative relation
+holds in ZFC (Garti–Hayut–Shelah, arXiv:2502.16625v2, introduction). -/
+theorem under_large_continuum (hc : ℵ_ (ω + 1) ≤ (2 : Cardinal.{0}) ^ ℵ₀) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) :=
+  Erdos1168.LargeContinuum.negative_of_le_continuum hc
+
+/-- The negative relation under stick at `ℵ_ω` or a large continuum. -/
+theorem under_stick_or_large_continuum
+    (h : StickAtAlephOmega ∨ ℵ_ (ω + 1) ≤ (2 : Cardinal.{0}) ^ ℵ₀) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) :=
+  h.elim under_stick under_large_continuum
+
 end erdos_1168.variants
 
 end Erdos1168
@@ -114,3 +127,5 @@ end Erdos1168
 
 #print axioms Erdos1168.erdos_1168.variants.under_local_power_eq
 #print axioms Erdos1168.erdos_1168.variants.under_stick
+#print axioms Erdos1168.erdos_1168.variants.under_large_continuum
+#print axioms Erdos1168.erdos_1168.variants.under_stick_or_large_continuum

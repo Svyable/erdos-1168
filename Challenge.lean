@@ -80,6 +80,18 @@ theorem under_stick (hstick : StickAtAlephOmega) :
     ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
   sorry
 
+/-- The classical large-continuum case: if `ℵ_(ω+1) ≤ 2 ^ ℵ₀` the negative relation
+holds in ZFC (Garti–Hayut–Shelah, arXiv:2502.16625v2, introduction). -/
+theorem under_large_continuum (hc : ℵ_ (ω + 1) ≤ (2 : Cardinal.{0}) ^ ℵ₀) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
+  sorry
+
+/-- The negative relation under stick at `ℵ_ω` or a large continuum. -/
+theorem under_stick_or_large_continuum
+    (h : StickAtAlephOmega ∨ ℵ_ (ω + 1) ≤ (2 : Cardinal.{0}) ^ ℵ₀) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{v}) := by
+  sorry
+
 end erdos_1168.variants
 
 end Erdos1168
