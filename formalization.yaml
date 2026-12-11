@@ -9,8 +9,11 @@ project:
     transversals and a countable coloring by transfinite recursion. This is
     the solved GCH variant of Erdős Problem 1168, the classical local power
     equality variant (2^aleph_omega = aleph_(omega+1) alone, without global
-    GCH), and the stick-based conditional result of Garti, Hayut and Shelah
-    (Theorem 3.3, specialized to aleph omega). Also isolates exact local ZFC
+    GCH), the stick-based conditional result of Garti, Hayut and Shelah
+    (Theorem 3.3, specialized to aleph omega), and the classical
+    large-continuum case (aleph_(omega+1) <= 2^aleph_0, by the
+    first-difference coloring of binary codes), with stick or large continuum
+    combined in one statement. Also isolates exact local ZFC
     directional transversal thresholds for general infinite block counts:
     for exactly theta blocks indexed by the initial ordinal of theta, the
     backward-only threshold, the forward threshold (with or without added
@@ -99,9 +102,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Three negative partition relations under the explicit GCH, local power
-    equality, or stick hypotheses, plus local ZFC transversal, packing and
-    finite-successor localization results. The 18 selected statements and
+    Five negative partition relations under the explicit GCH, local power
+    equality, stick, large-continuum, or stick-or-large-continuum hypotheses, plus local ZFC transversal, packing and
+    finite-successor localization results. The 20 selected statements and
     15 definitions are listed in comparator.json. No resolution of the
     unconditional Erdős 1168 problem or the main Erdős 1218 question is claimed.
   sorry_count: 0
@@ -131,7 +134,7 @@ fidelity:
   divergences: >-
     Same definition bodies and theorem type as upstream at the pinned commit.
     Each conditional variant retains its stated hypothesis; Comparator
-    compares the 15 definitions and 18 theorems named in comparator.json. The stick theorem specializes the
+    compares the 15 definitions and 20 theorems named in comparator.json. The stick theorem specializes the
     general singular-cardinal statement to aleph omega; it is not a proof
     of the paper's full general theorem. The countable threshold is a local
     theorem for countably indexed blocks in universe zero, not an upstream
@@ -171,6 +174,16 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Aleph-omega specialization; explicit stick hypothesis."
+    - source: "Classical large-continuum case (2^(cf lambda) >= lambda^+), recorded in the introduction of Garti–Hayut–Shelah arXiv:2502.16625v2 and going back to Erdős–Hajnal–Máté–Rado"
+      lean: "Erdos1168.erdos_1168.variants.under_large_continuum"
+      module: "Challenge"
+      status: "proved"
+      note: "Hypothesis aleph_(omega+1) <= 2^aleph_0. Coloring by one plus the first index where binary codes differ; no novelty claimed."
+    - source: "Combination of Garti–Hayut–Shelah Theorem 3.3 and the classical large-continuum case"
+      lean: "Erdos1168.erdos_1168.variants.under_stick_or_large_continuum"
+      module: "Challenge"
+      status: "proved"
+      note: "Disjunction of the stick and large-continuum hypotheses; follows from the two variants above."
 
     - source: "Existing positive_transversal theorem and PR #5 ordinal counterexample"
       lean: "Erdos1168.TransversalSharpness.countable_transversal_iff"
