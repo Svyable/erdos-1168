@@ -8,12 +8,27 @@ project:
     relation at aleph_(omega+1) under GCH. The proof constructs small free
     transversals and a countable coloring by transfinite recursion. This is
     the solved GCH variant of Erdős Problem 1168, the classical local power
-    equality variant, and the stick-based conditional result of Garti, Hayut
-    and Shelah (Theorem 3.3, specialized to aleph omega). Also isolates the exact
-    local ZFC threshold for countable backward-zero transversals: a uniform
-    lower block-size bound κ suffices for all such families exactly when
-    κ > μ⁺, for infinite μ and backward neighborhood bound μ. The unconditional
-    Erdős 1168 problem remains open.
+    equality variant (2^aleph_omega = aleph_(omega+1) alone, without global
+    GCH), and the stick-based conditional result of Garti, Hayut and Shelah
+    (Theorem 3.3, specialized to aleph omega). Also isolates exact local ZFC
+    directional transversal thresholds for general infinite block counts:
+    for exactly theta blocks indexed by the initial ordinal of theta, the
+    backward-only threshold, the forward threshold (with or without added
+    backward bounds), and the combined asymmetric forward/backward threshold
+    are each characterized exactly, as is the countable backward-zero case
+    (uniform lower block-size bound kappa suffices exactly when kappa > mu^+,
+    for infinite mu and backward neighborhood bound mu). Ordered thresholds
+    are stated for well-ordered families of at most mu blocks. The package
+    also proves transversal packing (kappa pairwise disjoint positive
+    transversals at the same exact threshold, blocks allowed to overlap) and
+    factorization (partition of equal-sized disjoint blocks into independent
+    transversals, under the index bounds stated in the alignment entries),
+    extension of compatible partial positive transversals, disjoint cardinal
+    refinement, and a finite-successor slalom localization criterion
+    (localization at finite successor width reduces exactly to the stated
+    domination tests). These are local ZFC companion results, not Erdős
+    problem statements. The unconditional Erdős 1168 problem remains open;
+    no unconditional solve is claimed.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -31,7 +46,15 @@ sources:
     type: "article"
     location: "https://doi.org/10.1007/BF01886396"
     relationship: "formalizes"
-    note: "Classical negative relation under GCH, Acta Math. Acad. Sci. Hungar. 16 (1965), 93–196."
+    note: "EHR65. Classical negative relation under GCH, Acta Math. Acad. Sci. Hungar. 16 (1965), 93–196. Role in attribution: original source of the GCH negative relation and, per Garti–Hayut–Shelah Theorem 0.1/introduction, of the classical local-power-equality form (singular lambda with 2^lambda = lambda^+) specialized here to lambda = aleph_omega."
+    author_endorsement: "n/a"
+  - title: "Combinatorial set theory: partition relations for cardinals"
+    authors: ["Paul Erdős", "András Hajnal", "Attila Máté", "Richard Rado"]
+    id: "EHMR84"
+    type: "book"
+    location: "Studies in Logic and the Foundations of Mathematics 106, North-Holland (1984)"
+    relationship: "formalizes"
+    note: "EHMR84. Role in attribution: monograph form of the classical negative relation; Garti–Hayut–Shelah cite its Theorem 20.2 as the stronger singular-cardinal form (2^lambda = lambda^+) supporting the local power equality variant under_local_power_eq, and its Lemma 20.3 for classical free-transversal sufficiency. Bibliographic identity verified; the monograph chapter itself was not directly accessed in preparing this package, so theorem numbering is reported via Garti–Hayut–Shelah and flagged as such."
     author_endorsement: "n/a"
   - title: "On a problem of Erdos and Hajnal"
     authors: ["Shimon Garti", "Yair Hayut", "Saharon Shelah"]
@@ -46,8 +69,8 @@ sources:
     id: "https://github.com/Svyable/erdos-1168/pull/5"
     type: "web page"
     location: "https://github.com/Svyable/erdos-1168/pull/5"
-    relationship: "background"
-    note: "AI-assisted explicit ordinal counterexample, combined here with the existing free-transversal sufficiency theorem. No mathematical priority claim."
+    relationship: "formalizes"
+    note: "Source relationship: PR #5 supplies the construction this submission formalizes/adapts, not merely background or development history. Its AI-assisted explicit ordinal counterexample (blocks of size mu^+ on an initial ordinal; a positive transversal would yield a strictly decreasing ordinal sequence) is the construction used for the necessary direction of the exact countable threshold countable_transversal_iff, combined here with the existing free-transversal sufficiency theorem. No mathematical priority claim."
     author_endorsement: "n/a"
   - title: "Erdős Problem #1168"
     contributors:
@@ -110,10 +133,13 @@ fidelity:
     Each conditional variant retains its stated hypothesis; Comparator
     compares the 15 definitions and 18 theorems named in comparator.json. The stick theorem specializes the
     general singular-cardinal statement to aleph omega; it is not a proof
-    of the paper's full general theorem. The threshold is a local theorem
-    for countably indexed blocks in universe zero, not an upstream Erdős
-    statement; its independent Challenge explicitly quantifies over all
-    vertex types in that universe and imposes no triangle-free hypothesis.
+    of the paper's full general theorem. The countable threshold is a local
+    theorem for countably indexed blocks in universe zero, not an upstream
+    Erdős statement; the ordered thresholds quantify over well-ordered
+    families of at most mu blocks, and the directional thresholds over
+    exactly theta blocks indexed by an initial ordinal, as stated in the
+    alignment entries. The independent Challenge explicitly quantifies over
+    all vertex types in that universe and imposes no triangle-free hypothesis.
 
 review:
   status: "self-assessed"
@@ -135,11 +161,11 @@ alignment:
       status: "proved"
       note: "Solution wraps the imported proof from the supplied bundle; not the open ZFC assertion."
 
-    - source: "EHR65/EHMR84; local power equality at aleph omega"
+    - source: "EHR65/EHMR84 classical negative relation, local power equality form (singular lambda, 2^lambda = lambda^+; EHMR84 Theorem 20.2 as cited by Garti–Hayut–Shelah Theorem 0.1), specialized to lambda = aleph_omega"
       lean: "Erdos1168.erdos_1168.variants.under_local_power_eq"
       module: "Challenge"
       status: "proved"
-      note: "Local cardinal arithmetic, rather than global GCH."
+      note: "Hypothesis is the single local equality 2^aleph_omega = aleph_(omega+1), rather than global GCH. EHR65 is the original 1965 source; EHMR84 is the 1984 monograph form cited for the stronger singular-cardinal statement. Monograph chapter not directly accessed; numbering via Garti–Hayut–Shelah."
     - source: "Garti–Hayut–Shelah, Theorem 3.3"
       lean: "Erdos1168.erdos_1168.variants.under_stick"
       module: "Challenge"
@@ -156,12 +182,12 @@ alignment:
       lean: "Erdos1168.TransversalSharpness.ordered_transversal_one_sided_iff"
       module: "Challenge"
       status: "proved"
-      note: "Exact one-sided bound for countably indexed blocks."
+      note: "Exact one-sided bound for well-ordered families of at most mu blocks (index type linearly ordered, well-founded, cardinality at most mu; includes uncountable families when mu is uncountable): property holds iff succ mu < kappa, for infinite mu."
     - source: "Companion ZFC result (not an Erdős problem statement)"
       lean: "Erdos1168.TransversalSharpness.ordered_transversal_two_sided_iff"
       module: "Challenge"
       status: "proved"
-      note: "Exact two-sided bound for countably indexed blocks."
+      note: "Exact two-sided bound for well-ordered families of at most mu blocks (index type linearly ordered, well-founded, cardinality at most mu; includes uncountable families when mu is uncountable): property holds iff mu < kappa, for infinite mu."
     - source: "Companion ZFC result (not an Erdős problem statement)"
       lean: "Erdos1168.FiniteLocalization.finite_successor_iff"
       module: "Challenge"
@@ -216,12 +242,12 @@ alignment:
       lean: "Erdos1168.TransversalSharpness.positive_transversal_extend"
       module: "Challenge"
       status: "proved"
-      note: "Extension of compatible partial positive transversals under the stated degree bounds."
+      note: "Extension of a compatible partial positive transversal defined on fewer than kappa indices to a full positive transversal. Index bound: every index has fewer than kappa predecessors (#(Iio i) < kappa). Both directional neighborhood bounds are below kappa (mu < kappa backward, nu < kappa forward); blocks pairwise disjoint, each of size at least kappa, kappa infinite."
     - source: "Companion ZFC result (not an Erdős problem statement)"
       lean: "Erdos1168.TransversalSharpness.positive_transversal_factorization"
       module: "Challenge"
       status: "proved"
-      note: "Positive transversal factorization of equal-sized disjoint blocks."
+      note: "Positive transversal factorization (partition into kappa independent transversals, bijective in each block) of equal-sized pairwise disjoint blocks. Index bound: at most kappa blocks indexed by an initial ordinal (theta <= kappa, index type theta.ord.ToType), each block of size exactly kappa. Both directional neighborhood bounds are below kappa (mu < kappa backward, nu < kappa forward), kappa infinite."
 
 acknowledgements: >-
   Erdős, Hajnal and Rado for the mathematics; Ian Qvist for the prior Lean
