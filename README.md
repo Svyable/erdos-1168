@@ -76,6 +76,32 @@ Read [Palomar's instructions](https://palomar-registry.org/how-to-submit).
 After verification and maintainer review, use the full immutable commit SHA in
 https://submit.palomar-registry.org/. Retain the private status URL. Once registered, open a small Formal Conjectures PR adding the real Palomar link to the GCH variant only; leave the open main theorem unchanged. See [CONTRIBUTION-PIPELINE.md](CONTRIBUTION-PIPELINE.md).
 
-## Directional transversal thresholds (candidate extension)
+## Directional thresholds, packing, factorization, localization
 
-See [the ordered transversal dichotomy](research/ordered-transversal-dichotomy.md): the proposed exact bound is μ⁺⁺ for backward-only neighborhoods and μ⁺ for two-sided neighborhoods, uniformly over well-ordered index families of size at most μ. Fresh independent verification required; no change to Erdős problem status.
+The comparator package also checks exact local ZFC directional thresholds
+for general infinite block counts (exactly θ blocks indexed by the initial
+ordinal of θ: backward-only, forward with or without added backward bounds,
+and combined asymmetric bounds), ordered thresholds over well-ordered
+families of at most μ blocks (including uncountable families when μ is
+uncountable), transversal packing (κ pairwise disjoint positive transversals
+at the same exact threshold, blocks allowed to overlap), extension of
+compatible partial positive transversals (every index has fewer than κ
+predecessors; both directional bounds below κ), factorization into
+independent transversals (at most κ blocks indexed by an initial ordinal,
+each of size exactly κ; both directional bounds below κ), disjoint cardinal
+refinement, and a finite-successor slalom localization criterion. See
+[the ordered transversal dichotomy](research/ordered-transversal-dichotomy.md).
+These are companion ZFC results, not Erdős problem statements; no change to
+Erdős problem status, and the unconditional problem remains open.
+
+Attribution for the local power equality variant: EHR65 is the original
+1965 source of the classical negative relation; EHMR84 (Erdős–Hajnal–Máté–Rado,
+*Combinatorial set theory: partition relations for cardinals*, North-Holland,
+1984) is the monograph form cited by Garti–Hayut–Shelah (Theorem 0.1) for the
+stronger singular-cardinal statement 2^λ = λ⁺, specialized here to
+λ = ℵ_ω. The monograph chapter was not directly accessed in preparing this
+package; theorem numbering is reported via Garti–Hayut–Shelah.
+
+PR #5 supplies the ordinal counterexample construction formalized/adapted
+for the necessary direction of the exact countable threshold; it is a
+construction source for this submission, not merely background.
