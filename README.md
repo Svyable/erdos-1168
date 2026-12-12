@@ -1,6 +1,6 @@
-# Erdős 1168 — the classical GCH variant
+# Erdős 1168 — conditional negative partition relations and transversal thresholds
 
-**Expanded research snapshot: three conditional partition relations and an exact local transversal threshold. Candidate revisions require fresh independent comparison.**
+**Selected Comparator configuration: five conditional negative partition relations plus fifteen local ZFC transversal, packing, factorization, and localization results — 20 theorems and 15 definitions in `comparator.json`.**
 
 This repository formalizes the known negative pair partition relation
 at ℵ_(ω+1), assuming GCH, from Erdős, Hajnal and Rado (1965).
@@ -21,7 +21,14 @@ GCH is an explicit hypothesis, not a new axiom.
 
 ## Additional conditional results
 
-The local power equality and stick-family hypotheses each suffice for the negative relation. The latter is a specialization of [Garti–Hayut–Shelah, Theorem 3.3](https://arxiv.org/abs/2502.16625). Both proof modules built with standard axioms at `4ea2a0d6a58e9a896a99ececc4e50aa074c3f116`; the expanded Comparator now checks both additional universe-polymorphic statements and the independent stick definition. The previously verified GCH-only snapshot remains `14b3cdc7d803a143e762a5b6d96f5e2f280aff98`. No new mathematics or unconditional solution is claimed.
+Four further hypotheses each suffice for the same negative relation, and all five conditional variants are in the selected Comparator configuration:
+
+- `under_local_power_eq`: the single local equality 2^ℵ_ω = ℵ_(ω+1), without global GCH;
+- `under_stick`: the stick hypothesis at ℵ_ω, a specialization of [Garti–Hayut–Shelah, Theorem 3.3](https://arxiv.org/abs/2502.16625);
+- `under_large_continuum`: ℵ_(ω+1) ≤ 2^ℵ_0, by the first-difference coloring of binary codes;
+- `under_stick_or_large_continuum`: the disjunction of the stick and large-continuum hypotheses.
+
+No new mathematics or unconditional solution is claimed for these classical/source-based variants.
 
 ## Exact countable transversal threshold
 
@@ -37,21 +44,21 @@ ordinal sequence. This is a local ZFC result, not a resolution of either
 parent Erdős problem, and no mathematical priority is asserted.
 
 The independent Mathlib-only Challenge states `CountableTransversalProperty`
-and `countable_transversal_iff`; Comparator is configured to compare both
-in addition to the three existing conditional variants. See
+and `countable_transversal_iff`. This is one of the fifteen local ZFC results
+in the selected Comparator configuration (see the directional-threshold
+section below for the full list). See
 [the construction and scope](research/transversal-sharpness.md).
-The threshold candidate requires fresh CI and registry preflight.
 
 ## Layout and evidence
 
 - Challenge.lean: independent Mathlib-only statement.
 - Solution.lean: proved wrapper matching the exact upstream declaration.
-- Erdos1218/EHR1168.lean: the 434-line proof, preserved byte for byte from the supplied research bundle (commit 0199b3af540eeb5fd845db008a6f0bdede549d44, blob cc1d4276ada30691a7e9311a33810ce2bf2ecd19).
+- Erdos1218/EHR1168.lean: the 434-line proof, adapted from the supplied research bundle (commit 0199b3af540eeb5fd845db008a6f0bdede549d44, blob cc1d4276ada30691a7e9311a33810ce2bf2ecd19). It is **not** byte-for-byte identical: the submitted file is blob 0a58967bc1f274ae7b5cc4bd0e17e8415e13399b, and the only difference from the bundle blob is adding the `noncomputable` keyword to the definition of `backOf` (one line, +14 bytes). No proof step, statement, or other line was changed.
 - Erdos1218/FCDefs.lean: Apache-2.0 definition bodies from Formal Conjectures, preserved from that bundle.
 - comparator.json: exact declaration and definition names, standard three axioms.
 - formalization.yaml: source, authorship, scope, automation, and limitations.
 
-The supplied archive reports a successful Lean 4.35.0-rc2 build and standard axioms for its proof. Separately, the eight local sharpness declarations and existing Comparator targets passed CI at `b860f441cc42ca6ec8dc54164538dd6d09085c04`; that evidence does not certify the new threshold candidate. Two deprecated tactic-name warnings occur in the original proof. They are not changed in this extraction. Challenge intentionally contains a statement-only sorry; Solution must not depend on sorryAx or any custom axiom.
+Palomar mechanical verification passed for the selected Comparator configuration at submitted commit `207a91a28e961b3668079cfafd2054af4682f29d` (verification success recorded 2026-12-12), covering all 20 theorems and 15 definitions named in `comparator.json` — the five conditional variants and the fifteen local ZFC results — with only the standard three axioms permitted. Earlier candidate snapshots (for example the GCH-only snapshot `14b3cdc7d803a143e762a5b6d96f5e2f280aff98` and intermediate three-variant descriptions) are historical and do not describe the selected configuration. Two deprecated tactic-name warnings occur in the original proof. Challenge intentionally contains statement-only sorries; Solution must not depend on sorryAx or any custom axiom.
 
 ## Reproduce
 
@@ -62,7 +69,7 @@ python3 scripts/check-lean-sources.py
 bash scripts/verify-comparator.sh
 ```
 
-Comparator requires bubblewrap and the bundled independent kernels. CI runs build and Comparator on the candidate branch. Do not submit until both succeed and the exact proof provenance has been checked.
+Comparator requires bubblewrap and the bundled independent kernels. CI runs build and Comparator on the submission branch.
 
 ## Credits and scope
 
@@ -72,13 +79,17 @@ Both source and target repositories currently report Apache-2.0, but a full comp
 
 ## Registry and upstream
 
-Read [Palomar's instructions](https://palomar-registry.org/how-to-submit).
-After verification and maintainer review, use the full immutable commit SHA in
-https://submit.palomar-registry.org/. Retain the private status URL. Once registered, open a small Formal Conjectures PR adding the real Palomar link to the GCH variant only; leave the open main theorem unchanged. See [CONTRIBUTION-PIPELINE.md](CONTRIBUTION-PIPELINE.md).
+Submitted to Palomar at commit `207a91a28e961b3668079cfafd2054af4682f29d`;
+mechanical verification passed and automated editorial review found no blocking
+problems (2026-12-12). Any README-only refinement after that commit does not
+change the Lean sources or Comparator configuration, but registration should
+use whichever exact commit is finally confirmed. Once registered, open a small
+Formal Conjectures PR adding the real Palomar link to the GCH variant only;
+leave the open main theorem unchanged. See [CONTRIBUTION-PIPELINE.md](CONTRIBUTION-PIPELINE.md).
 
 ## Directional thresholds, packing, factorization, localization
 
-The comparator package also checks exact local ZFC directional thresholds
+The selected Comparator configuration also checks exact local ZFC directional thresholds
 for general infinite block counts (exactly θ blocks indexed by the initial
 ordinal of θ: backward-only, forward with or without added backward bounds,
 and combined asymmetric bounds), ordered thresholds over well-ordered
