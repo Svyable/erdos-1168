@@ -33,6 +33,7 @@ public import Erdos1218.PrescribedEndpoints
 public import Erdos1218.RectangleCore
 
 public import Erdos1218.ConvexRoleCompression
+public import Erdos1218.RightOverlap
 
 public import Erdos1218.CountableTraceCounterexample
 public import Erdos1218.EHRFiberSharpness
