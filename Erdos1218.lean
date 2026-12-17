@@ -22,7 +22,6 @@ public import Erdos1218.ForwardTransversalReduction
 public import Erdos1218.BackwardParallelTransversals
 public import Erdos1218.BackwardExactThreshold
 public import Erdos1218.AsymmetricTransversalThreshold
-
 public import Erdos1218.CohenDestruction
 public import Erdos1218.RadoClubDomination
 public import Erdos1218.FirstDifference
@@ -33,3 +32,17 @@ public import Erdos1218.RainbowClique
 public import Erdos1218.PrescribedEndpoints
 
 public import Erdos1218.ConvexRoleCompression
+
+public import Erdos1218.CountableTraceCounterexample
+public import Erdos1218.EHRFiberSharpness
+
+public import Erdos1218.CommonFiberSchedule
+
+public import Erdos1218.PackedTransversalThreshold
+public import Erdos1218.TransversalFactorization
+
+public import Erdos1218.HostExtraction
+
+public import Erdos1218.SimultaneousHost
+
+public import Erdos1218.SlalomSmallStick
