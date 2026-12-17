@@ -30,6 +30,7 @@ public import Erdos1218.CutSlalomSufficiency
 public import Erdos1218.RainbowClique
 
 public import Erdos1218.PrescribedEndpoints
+public import Erdos1218.RectangleCore
 
 public import Erdos1218.ConvexRoleCompression
 
@@ -46,4 +47,6 @@ public import Erdos1218.HostExtraction
 public import Erdos1218.SimultaneousHost
 
 public import Erdos1218.SlalomSmallStick
-public import Erdos1218.RectangleCore
+public import Erdos1218.LinkRefinement
+public import Erdos1218.EngelkingKarlowicz
+public import Erdos1218.KnasterPreservation
