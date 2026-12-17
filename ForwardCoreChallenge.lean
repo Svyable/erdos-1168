@@ -54,7 +54,7 @@ theorem forward_core_small_complement (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
     (c : Sym2 V → ℕ) (htri : ∀ n x y z, x ≠ y → x ≠ z → y ≠ z →
       c s(x,y) = n+1 → c s(x,z) = n+1 → c s(y,z) = n+1 → False)
     (hhit : ∀ A : Set V, μ < #A → ¬ ZeroOn c A) (A : Set V) :
-    #(A \ ForwardCore μ c A) ≤ μ := by
+    #(↥(A \ ForwardCore μ c A)) ≤ μ := by
   sorry
 
 theorem forward_core_large (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)

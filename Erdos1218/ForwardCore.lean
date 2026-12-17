@@ -96,8 +96,8 @@ theorem large_forward_fiber_after_prefix (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ �
       by_contra! hlt
       have hne : (ForwardFiber c B x n).Nonempty := by
         by_contra! h
-        rw [Set.not_nonempty_iff_eq_empty.mp h, mk_empty] at hf
-        exact (not_lt_of_ge (zero_le μ)) hf
+        rw [h] at hf
+        simp at hf
       obtain ⟨y, hy⟩ := hne
       exact havoid n hlt x hx y hy.1 hy.2.1.ne hy.2.2
     exact ⟨x, hBA hx, n, hn, hf.trans_le
@@ -110,7 +110,7 @@ theorem forward_core_small_complement (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
     (c : Sym2 V → ℕ) (htri : ∀ n x y z, x ≠ y → x ≠ z → y ≠ z →
       c s(x,y) = n+1 → c s(x,z) = n+1 → c s(y,z) = n+1 → False)
     (hhit : ∀ A : Set V, μ < #A → ¬ ZeroOn c A) (A : Set V) :
-    #(A \ ForwardCore μ c A) ≤ μ := by
+    #(↥(A \ ForwardCore μ c A)) ≤ μ := by
   classical
   let E (m : ℕ) : Set V :=
     {x | x ∈ A ∧ ∀ n ≥ m, #(ForwardFiber c A x n) ≤ μ}
