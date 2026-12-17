@@ -320,3 +320,86 @@ theorem asymmetric_transversal_iff (μ ν θ κ : Cardinal.{0})
   sorry
 
 end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- A family of at most κ sets of size at least κ has pairwise disjoint
+subsets of size exactly κ, for every infinite cardinal κ (including singular
+ones). This is a pure cardinal refinement lemma. -/
+theorem exists_disjoint_cardinal_refinement {I V : Type}
+    (κ : Cardinal.{0}) (hκ : ℵ₀ ≤ κ) (hI : #I ≤ κ)
+    (W : I → Set V) (hW : ∀ i, κ ≤ #(W i)) :
+    ∃ U : I → Set V, (∀ i, U i ⊆ W i) ∧
+      (∀ i, #(U i) = κ) ∧ (∀ i j, i ≠ j → Disjoint (U i) (U j)) := by
+  sorry
+
+/-- Strong version: blocks may overlap, and one asks for κ pairwise
+vertex-disjoint transversals, encoded by one jointly injective map. -/
+def PackedTransversalProperty (μ ν θ κ : Cardinal.{0}) : Prop :=
+  ∀ (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ),
+    (∀ i, κ ≤ #(W i)) →
+    (∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ μ) →
+    (∀ i j, j < i → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ ν) →
+    ∃ f : κ.ord.ToType × θ.ord.ToType → V,
+      Function.Injective f ∧ (∀ t i, f (t,i) ∈ W i) ∧
+      ∀ t i j, i < j → c s(f (t,i), f (t,j)) ≠ 0
+
+/-- Removing disjointness and requiring a full packing of κ transversals
+does not increase the exact threshold, for infinite κ. -/
+theorem packed_transversal_iff (μ ν θ κ : Cardinal.{0})
+    (hμ : 1 ≤ μ) (hν : 1 ≤ ν) (hθ : ℵ₀ ≤ θ) (hκ : ℵ₀ ≤ κ) :
+    PackedTransversalProperty μ ν θ κ ↔
+      (Order.succ (Order.succ μ) ≤ κ ∧ Order.succ θ ≤ κ) ∨
+      (ν < κ ∧ θ ≤ κ) := by
+  sorry
+
+end Erdos1168.TransversalSharpness
+
+namespace Erdos1168.TransversalSharpness
+
+open Cardinal Ordinal Set
+
+/-- A compatible partial transversal on fewer than κ indices extends
+to a full positive transversal when both directional bounds are <κ. -/
+theorem positive_transversal_extend
+    {I V : Type} [LinearOrder I] [WellFoundedLT I]
+    (κ μ ν : Cardinal.{0}) (hκ : ℵ₀ ≤ κ)
+    (hμ : μ < κ) (hν : ν < κ)
+    (hpred : ∀ i : I, #(Set.Iio i) < κ)
+    (W : I → Set V) (c : Sym2 V → ℕ)
+    (hW : ∀ i, κ ≤ #(W i))
+    (hdis : ∀ i j, i ≠ j → Disjoint (W i) (W j))
+    (hback : ∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ μ)
+    (hfor : ∀ i j, j < i → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ ν)
+    (S : Set I) (hS : #S < κ) (p : ∀ i : S, W i.1)
+    (hp : ∀ i j : S, i.1 < j.1 → c s((p i).1,(p j).1) ≠ 0) :
+    ∃ f : ∀ i : I, W i,
+      (∀ i : S, f i.1 = p i) ∧
+      ∀ i j, i < j → c s((f i).1,(f j).1) ≠ 0 := by
+  sorry
+
+/-- Strong coloring (a partition into independent transversals) for
+equal-sized disjoint blocks. Every vertex occurs at exactly one label
+within its block. The proof works for singular κ. -/
+theorem positive_transversal_factorization
+    (κ μ ν θ : Cardinal.{0}) (hκ : ℵ₀ ≤ κ)
+    (hμ : μ < κ) (hν : ν < κ) (hθ : θ ≤ κ)
+    (V : Type) (W : θ.ord.ToType → Set V) (c : Sym2 V → ℕ)
+    (hW : ∀ i, #(W i) = κ)
+    (hdis : ∀ i j, i ≠ j → Disjoint (W i) (W j))
+    (hback : ∀ i j, i < j → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ μ)
+    (hfor : ∀ i j, j < i → ∀ x ∈ W j,
+      #({y : V | y ∈ W i ∧ c s(y,x) = 0} : Set V) ≤ ν) :
+    ∃ f : κ.ord.ToType → ∀ i : θ.ord.ToType, W i,
+      (∀ i, Function.Bijective (fun t => f t i)) ∧
+      ∀ t i j, i < j → c s((f t i).1,(f t j).1) ≠ 0 := by
+  sorry
+
+end Erdos1168.TransversalSharpness

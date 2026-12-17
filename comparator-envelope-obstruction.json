@@ -1,0 +1,17 @@
+{
+  "challenge_module": "EnvelopeObstructionChallenge",
+  "solution_module": "Erdos1218.EnvelopeObstruction",
+  "theorem_names": [
+    "Erdos1168.EnvelopeObstruction.bad_selection_of_independent_hits",
+    "Erdos1168.EnvelopeObstruction.not_every_selection_of_noncofinal_envelopes"
+  ],
+  "definition_names": [
+    "Erdos1218.EHR.Vtx",
+    "Erdos1168.ActivationBox.EverySelectionWorks"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
