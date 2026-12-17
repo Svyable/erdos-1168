@@ -61,3 +61,7 @@ roots = ["ActivationStabilityChallenge"]
 [[lean_lib]]
 name = "EnvelopeObstructionChallenge"
 roots = ["EnvelopeObstructionChallenge"]
+
+[[lean_lib]]
+name = "StarBlowupChallenge"
+roots = ["StarBlowupChallenge"]
