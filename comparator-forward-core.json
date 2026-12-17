@@ -1,0 +1,22 @@
+{
+  "challenge_module": "ForwardCoreChallenge",
+  "solution_module": "Erdos1218.ForwardCore",
+  "theorem_names": [
+    "Erdos1168.ForwardCore.large_subset_avoids_prefix",
+    "Erdos1168.ForwardCore.large_forward_fiber_after_prefix",
+    "Erdos1168.ForwardCore.forward_core_small_complement",
+    "Erdos1168.ForwardCore.forward_core_large",
+    "Erdos1168.ForwardCore.forward_core_idempotent"
+  ],
+  "definition_names": [
+    "Erdos1168.RainbowClique.ZeroOn",
+    "Erdos1168.ForwardCore.ForwardFiber",
+    "Erdos1168.ForwardCore.AvoidsPrefix",
+    "Erdos1168.ForwardCore.ForwardCore"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

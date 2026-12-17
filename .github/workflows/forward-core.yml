@@ -1,0 +1,72 @@
+name: Hereditary forward core independent replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/ForwardCore.lean'
+      - 'Erdos1218/RainbowClique.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/CoordinateCollision.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'ForwardCoreChallenge.lean'
+      - 'comparator-forward-core.json'
+      - 'scripts/verify-forward-core.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/forward-core.yml'
+  push:
+    branches: [main, 'research/hereditary-forward-core']
+    paths:
+      - 'Erdos1218/ForwardCore.lean'
+      - 'Erdos1218/RainbowClique.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/CoordinateCollision.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'Erdos1218/FCDefs.lean'
+      - 'ForwardCoreChallenge.lean'
+      - 'comparator-forward-core.json'
+      - 'scripts/verify-forward-core.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/forward-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: forward-core-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build forward core theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.ForwardCore
+          set -o pipefail
+          lake env lean Erdos1218/ForwardCore.lean | tee forward-core-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('forward-core-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168.ForwardCore.(?:large_subset_avoids_prefix|large_forward_fiber_after_prefix|forward_core_small_complement|forward_core_large|forward_core_idempotent)' depends on axioms: \[(.*?)\]", s, re.S)
+          assert len(rows) == 5, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay hereditary forward core theorems
+        run: bash scripts/verify-forward-core.sh
