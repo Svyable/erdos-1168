@@ -53,7 +53,7 @@ theorem large_projection (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
     apply Subtype.ext
     apply Prod.ext
     · exact congrArg (fun z : Q × B => z.1.1) he
-    · exact congrArg Prod.snd he
+    · simpa [f] using congrArg Prod.snd he
   have h := mk_le_of_injective hf
   simp only [mk_prod, lift_id] at h
   exact (not_le_of_gt hA) (h.trans
@@ -146,8 +146,8 @@ theorem rectangles_hit (μ : Cardinal.{0}) (hμ : ℵ₀ ≤ μ)
       hS.trans_le (mk_le_mk_of_subset (show S ⊆ LaterStar c x n from inter_subset_right))
     have hne : S.Nonempty := by
       by_contra! hn
-      rw [Set.not_nonempty_iff_eq_empty.mp hn, mk_empty] at hS
-      exact (not_lt_of_ge (zero_le μ)) hS
+      rw [hn] at hS
+      simp at hS
     obtain ⟨y, hyQ, hy⟩ := hne
     obtain ⟨p, hp, hpx⟩ := hx
     obtain ⟨q, hq, hqy⟩ := hyQ
