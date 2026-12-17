@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RowwiseBoxCoverChallenge",
+  "solution_module": "Erdos1218.RowwiseBoxCover",
+  "theorem_names": [
+    "Erdos1168.RowwiseBoxCover.negative_of_rowwise_box_cover"
+  ],
+  "definition_names": [
+    "CardinalCountableColorRamsey",
+    "Erdos1168.RowwiseBoxCover.IndependentBox",
+    "Erdos1168.RowwiseBoxCover.WeakHit"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

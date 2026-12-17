@@ -1,0 +1,66 @@
+name: Activation stability obstruction replay
+on:
+  pull_request:
+    paths:
+      - 'Erdos1218/ActivationStability.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'ActivationStabilityChallenge.lean'
+      - 'comparator-activation-stability.json'
+      - 'scripts/verify-activation-stability.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/activation-stability.yml'
+  push:
+    branches: [main, 'research/activation-stability-obstruction']
+    paths:
+      - 'Erdos1218/ActivationStability.lean'
+      - 'Erdos1218/RadoReduction.lean'
+      - 'Erdos1218/EHR1168.lean'
+      - 'ActivationStabilityChallenge.lean'
+      - 'comparator-activation-stability.json'
+      - 'scripts/verify-activation-stability.sh'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/activation-stability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: activation-stability-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build stability obstruction theorems and inspect exact axiom report
+        run: |
+          lake exe cache get
+          lake build Erdos1218.ActivationStability
+          set -o pipefail
+          lake env lean Erdos1218/ActivationStability.lean | tee stability-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('stability-audit.log').read_text()
+          rows = re.findall(r"'Erdos1168.ActivationStability.(?:tail_common_row_of_stable|tail_common_row_of_antitone|bad_selection_of_stable)' depends on axioms: \[(.*?)\]", s, re.S)
+          assert len(rows) == 3, s
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently replay activation stability obstructions
+        run: bash scripts/verify-activation-stability.sh

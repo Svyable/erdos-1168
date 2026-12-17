@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ActivationStabilityChallenge",
+  "solution_module": "Erdos1218.ActivationStability",
+  "theorem_names": [
+    "Erdos1168.ActivationStability.tail_common_row_of_stable",
+    "Erdos1168.ActivationStability.tail_common_row_of_antitone",
+    "Erdos1168.ActivationStability.bad_selection_of_stable"
+  ],
+  "definition_names": [
+    "Erdos1218.EHR.Vtx"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

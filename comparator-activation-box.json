@@ -1,0 +1,22 @@
+{
+  "challenge_module": "ActivationBoxChallenge",
+  "solution_module": "Erdos1218.ActivationBox",
+  "theorem_names": [
+    "Erdos1168.ActivationBox.every_selection_iff_small_bad_boxes",
+    "Erdos1168.ActivationBox.negative_of_small_bad_boxes",
+    "Erdos1168.ActivationBox.negative_of_tail_active_union"
+  ],
+  "definition_names": [
+    "CardinalCountableColorRamsey",
+    "Erdos1218.EHR.Vtx",
+    "Erdos1168.ActivationBox.IndependentBox",
+    "Erdos1168.ActivationBox.BadVertices",
+    "Erdos1168.ActivationBox.SmallBadBoxes",
+    "Erdos1168.ActivationBox.EverySelectionWorks"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
