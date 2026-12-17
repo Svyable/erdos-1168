@@ -39,6 +39,7 @@ public import Erdos1218.CountableTraceCounterexample
 public import Erdos1218.EHRFiberSharpness
 
 public import Erdos1218.CommonFiberSchedule
+public import Erdos1218.DegreeProfile
 
 public import Erdos1218.PackedTransversalThreshold
 public import Erdos1218.TransversalFactorization
