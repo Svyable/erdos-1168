@@ -61,7 +61,7 @@ appears in [Pinto, Biclique Covers and Partitions](https://arxiv.org/abs/1307.63
 No originality claim is made.
 
 
-### Exact cofinality threshold (paper)
+### Exact cofinality threshold
 
 For every infinite cardinal κ, a binary meet-node witness with κ
 distinct branches exists **if and only if cf κ ≤ 2^ℵ₀**.
@@ -134,5 +134,31 @@ node-dependent variants, rather than a construction of the
 required high-chromatic local graphs. In particular replacing
 binary splits by boundedly many alternatives or by local graphs
 with uniformly bounded chromatic number does not fix the problem.
-The multiway result and the converse at the cofinality threshold
-are paper proofs, not yet Lean-checked.
+The multiway tree argument remains a paper proof.
+
+### Lean scope and the remaining question
+
+`Erdos1218/CofinalPairLift.lean` proves the exact distinct-branch
+threshold in universe zero. Its general pair lift works in every
+universe. Choose a cofinal set of minimum size and send each vertex
+to a member above it. The image of a full set stays cofinal. Colour
+collapsed pairs zero, so a positive triangle projects to three distinct
+vertices. A full zero set would project to a full zero set.
+
+At ℵ_(ω+1) the cofinality is the cardinal itself. The general lift
+therefore needs the very witness sought in problem 1168. The binary
+construction supplies it exactly when the continuum reaches ℵ_(ω+1).
+
+`Erdos1218/ChromaticStars.lean` gives a further necessary condition
+when the continuum is smaller. In any full set, take proper real
+labels for every positive colour that admits them. Countably many
+real labels form a single real code. A full fibre avoids all these
+colours at once. The large-star theorem supplies a centre with a full
+neighbourhood in a remaining colour. Repeat inside that neighbourhood.
+Each chosen colour needs more than continuum many labels on the
+current set, and triangle-freeness prevents its reuse. The general
+theorem allows different palettes at each stage provided the product
+at that stage has size at most the predecessor cardinal.
+
+This gives no witness in the remaining case. The construction needs
+no common point of all the nested sets. No priority claim is made.
