@@ -58,3 +58,5 @@ public import Erdos1218.EngelkingKarlowicz
 public import Erdos1218.KnasterPreservation
 public import Erdos1218.TrianglePools
 public import Erdos1218.ZeroCopies
+public import Erdos1218.PoolRefinement
+public import Erdos1218.SynchronizedCopies
