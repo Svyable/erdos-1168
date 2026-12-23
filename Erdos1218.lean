@@ -63,3 +63,6 @@ public import Erdos1218.SynchronizedCopies
 public import Erdos1218.AdaptiveLinks
 public import Erdos1218.BinarySaturation
 public import Erdos1218.PatternCompactness
+public import Erdos1218.EdgeBudgets
+public import Erdos1218.TriangleCharges
+public import Erdos1218.TriangleMass
