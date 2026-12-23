@@ -56,3 +56,4 @@ public import Erdos1218.SlalomSmallStick
 public import Erdos1218.LinkRefinement
 public import Erdos1218.EngelkingKarlowicz
 public import Erdos1218.KnasterPreservation
+public import Erdos1218.TrianglePools
