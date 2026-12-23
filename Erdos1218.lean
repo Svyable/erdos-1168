@@ -31,6 +31,7 @@ public import Erdos1218.CutSlalomSufficiency
 public import Erdos1218.RainbowClique
 public import Erdos1218.ChromaticStars
 public import Erdos1218.DefectPruning
+public import Erdos1218.PersistentCentres
 
 public import Erdos1218.PrescribedEndpoints
 public import Erdos1218.RectangleCore
