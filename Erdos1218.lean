@@ -26,8 +26,12 @@ public import Erdos1218.CohenDestruction
 public import Erdos1218.RadoClubDomination
 public import Erdos1218.FirstDifference
 public import Erdos1218.FirstDifferenceWiring
+public import Erdos1218.CofinalPairLift
 public import Erdos1218.CutSlalomSufficiency
 public import Erdos1218.RainbowClique
+public import Erdos1218.ChromaticStars
+public import Erdos1218.DefectPruning
+public import Erdos1218.PersistentCentres
 
 public import Erdos1218.PrescribedEndpoints
 public import Erdos1218.RectangleCore
@@ -52,3 +56,13 @@ public import Erdos1218.SlalomSmallStick
 public import Erdos1218.LinkRefinement
 public import Erdos1218.EngelkingKarlowicz
 public import Erdos1218.KnasterPreservation
+public import Erdos1218.TrianglePools
+public import Erdos1218.ZeroCopies
+public import Erdos1218.PoolRefinement
+public import Erdos1218.SynchronizedCopies
+public import Erdos1218.AdaptiveLinks
+public import Erdos1218.BinarySaturation
+public import Erdos1218.PatternCompactness
+public import Erdos1218.EdgeBudgets
+public import Erdos1218.TriangleCharges
+public import Erdos1218.TriangleMass
