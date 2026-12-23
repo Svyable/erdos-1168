@@ -60,3 +60,5 @@ public import Erdos1218.TrianglePools
 public import Erdos1218.ZeroCopies
 public import Erdos1218.PoolRefinement
 public import Erdos1218.SynchronizedCopies
+public import Erdos1218.AdaptiveLinks
+public import Erdos1218.BinarySaturation
