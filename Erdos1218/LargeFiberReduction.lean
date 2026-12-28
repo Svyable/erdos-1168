@@ -29,17 +29,16 @@ def HasFan (D : Set V) (y : V) : Prop :=
     (∀ i, c s(x i,y) = n i + 1) ∧
     ∀ i j, i < j → c s(x i,x j) = n i + 1
 
-/-- For each endpoint outside a single small set, its fans survive any
-endpoint-dependent deletion of fewer than μ centers. -/
-theorem fans_after_small_deletions {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
-    (A : Set V) (hit : ∀ B ⊆ A, μ < #B → ¬ ZeroOn c B) (htri : NoPositiveTriangle c) :
+/-- Amplify a local covering property by taking μ disjoint pools.
+The endpoint may choose the deletion after seeing their union. -/
+theorem amplify_pools {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ) (A : Set V)
+    (Q : Set V → V → Prop)
+    (mono : ∀ {S T : Set V} {y}, S ⊆ T → Q S y → Q T y)
+    (localPool : ∀ R ⊆ A, ∃ P ⊆ R, #P ≤ μ ∧ ∀ y ∈ R, y ∉ P → Q P y) :
     ∃ D ⊆ A, #D ≤ μ ∧ ∀ y ∈ A, y ∉ D →
-      ∀ E : Set V, #E < μ → HasFan c (D \ E) y := by
+      ∀ E : Set V, #E < μ → Q (D \ E) y := by
   classical
   let J := μ.ord.ToType
-  have localPool (R : Set V) (hR : R ⊆ A) :
-      ∃ P ⊆ R, #P ≤ μ ∧ ∀ y ∈ R, y ∉ P → HasFan c P y :=
-    prescribed_rainbow_endpoints c hμ R (fun B hB => hit B (hB.trans hR)) htri
   let rest (j : J) (p : ∀ i : J, i < j → Set V) :=
     A \ ⋃ i : Iio j, p i.1 i.2
   let step (j : J) (p : ∀ i : J, i < j → Set V) :=
@@ -48,10 +47,10 @@ theorem fans_after_small_deletions {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
   have hp (j : J) : P j = step j (fun i _ => P i) := WellFounded.fix_eq wellFounded_lt step j
   have spec (j : J) :
       P j ⊆ rest j (fun i _ => P i) ∧ #(P j) ≤ μ ∧
-      ∀ y ∈ rest j (fun i _ => P i), y ∉ P j → HasFan c (P j) y := by
+      ∀ y ∈ rest j (fun i _ => P i), y ∉ P j → Q (P j) y := by
     have h := (localPool (rest j (fun i _ => P i)) (fun _ h => h.1)).choose_spec
     change step j (fun i _ => P i) ⊆ _ ∧ #(step j (fun i _ => P i)) ≤ μ ∧
-      ∀ y ∈ _, y ∉ step j (fun i _ => P i) → HasFan c (step j (fun i _ => P i)) y at h
+      ∀ y ∈ _, y ∉ step j (fun i _ => P i) → Q (step j (fun i _ => P i)) y at h
     rwa [← hp j] at h
   have separate {i j : J} (h : i < j) {x : V} (hi : x ∈ P i) (hj : x ∈ P j) : False :=
     ((spec j).1 hj).2 (mem_iUnion.mpr ⟨⟨i,h⟩,hi⟩)
@@ -79,8 +78,20 @@ theorem fans_after_small_deletions {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
     intro h
     obtain ⟨i,hi⟩ := mem_iUnion.mp h
     exact hout (mem_iUnion.mpr ⟨i.1,hi⟩)
-  obtain ⟨x,n,hx,hyx,hxx⟩ := (spec j).2.2 y hrest (fun h => hout (mem_iUnion.mpr ⟨j,h⟩))
-  exact ⟨x,n,fun i => ⟨mem_iUnion.mpr ⟨j,hx i⟩,hj _ (hx i)⟩,hyx,hxx⟩
+  exact mono (fun x hx => ⟨mem_iUnion.mpr ⟨j,hx⟩,hj x hx⟩)
+    ((spec j).2.2 y hrest (fun h => hout (mem_iUnion.mpr ⟨j,h⟩)))
+
+/-- For each endpoint outside a single small set, its fans survive any
+endpoint-dependent deletion of fewer than μ centers. -/
+theorem fans_after_small_deletions {μ : Cardinal.{0}} (hμ : ℵ₀ ≤ μ)
+    (A : Set V) (hit : ∀ B ⊆ A, μ < #B → ¬ ZeroOn c B) (htri : NoPositiveTriangle c) :
+    ∃ D ⊆ A, #D ≤ μ ∧ ∀ y ∈ A, y ∉ D →
+      ∀ E : Set V, #E < μ → HasFan c (D \ E) y := by
+  apply amplify_pools hμ A (HasFan c)
+  · rintro S T y h ⟨x,n,hx,hyx,hxx⟩
+    exact ⟨x,n,fun i => h (hx i),hyx,hxx⟩
+  · intro R hR
+    exact prescribed_rainbow_endpoints c hμ R (fun B hB => hit B (hB.trans hR)) htri
 
 /-- The positive color n+1 as seen from y into D. -/
 def fiber (D : Set V) (y : V) (n : ℕ) : Set V := {x | x ∈ D ∧ c s(x,y) = n+1}
@@ -112,7 +123,7 @@ theorem fans_with_large_fibers {μ : Cardinal.{0}} (hμ : ℵ₀ < μ)
   refine ⟨x,n,fun i => (hx i).1,fun i => ⟨he i,?_⟩,hxx⟩
   by_contra! hle
   apply (hx i).2
-  exact mem_iUnion.mpr ⟨n i, by simpa only [small, if_pos hle] using
+  exact mem_iUnion.mpr ⟨n i, by simpa only [small, ite_eq_left hle] using
     (show x i ∈ fiber c D y (n i) from ⟨(hx i).1,he i⟩)⟩
 
 /-- Every small pool has an outsider for which all sufficiently large color
